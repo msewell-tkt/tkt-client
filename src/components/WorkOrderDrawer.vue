@@ -148,10 +148,14 @@ function statusChanges(job: JobDraft) {
 
 /** The attachment's image source: its data when that is a URL, else the data as base64 of its type. */
 function attachmentSrc(attachment: JobAttachment) {
-  return /^(https?:|data:|blob:)/.test(attachment.data) ? attachment.data : `data:${attachment.type};base64,${attachment.data}`
+  if (/^(https?:|data:|blob:)/.test(attachment.data)) return attachment.data
+  // A bare `image` is not a MIME type; the browser reads the actual format from the bytes.
+  const mime = attachment.type === 'image' ? 'image/jpeg' : attachment.type
+  return `data:${mime};base64,${attachment.data}`
 }
 
-const isImage = (attachment: JobAttachment) => attachment.type.startsWith('image/')
+/** Uploads from the mobile app are typed `image`; files added here carry a MIME type such as `image/png`. */
+const isImage = (attachment: JobAttachment) => /^image(\/|$)/i.test(attachment.type)
 
 function blankJob(): JobDraft {
   return { source: null, id: `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, saved: false, serviceItem: null, num: '', status: 'New', scheduled: null, assignedTo: null, purchaseOrder: '', cost: 0, list: 0, dispatched: false, alert: false, techUpdated: false, description: '', extras: [], notes: [], attachments: [], statuses: [] }
