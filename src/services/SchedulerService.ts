@@ -137,7 +137,7 @@ class SchedulerService extends BaseApiService {
     )
   }
 
-  /** Returns a job to the unscheduled queue: clears its date and team member (`POST /scheduler/jobs/{jobId}/unschedule`). Requires the Admin or Super Admin role. */
+  /** Returns a job to the unscheduled queue: clears its date and team member (`POST /scheduler/jobs/{jobId}/unschedule`). Requires the Admin, Super Admin or Dispatcher role. */
   async unscheduleJob(jobId: string): Promise<void> {
     const response = await this.post(`/scheduler/jobs/${jobId}/unschedule`)
     if (!response.ok) throw new Error(await this.errorMessage(response, 'Unable to unschedule the job.'))

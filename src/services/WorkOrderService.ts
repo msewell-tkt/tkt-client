@@ -217,7 +217,7 @@ class WorkOrderService extends BaseApiService {
     await this.deleteAt(jobPath(workOrderId, jobId), 'Unable to delete the job.')
   }
 
-  /** Adds a note to a job, or updates it when `note.id` is set. Requires the Admin or Super Admin role. */
+  /** Adds a note to a job, or updates it when `note.id` is set. Requires the Admin, Super Admin or Dispatcher role. */
   async saveNote(workOrderId: string, jobId: string, note: Partial<JobNote>): Promise<JobNote> {
     return this.data<JobNote>(await this.post(`${jobPath(workOrderId, jobId)}/notes`, note), 'Unable to save the note.')
   }
@@ -226,7 +226,7 @@ class WorkOrderService extends BaseApiService {
     await this.deleteAt(`${jobPath(workOrderId, jobId)}/notes/${id}`, 'Unable to delete the note.')
   }
 
-  /** Adds an additional item to a job, or updates it when `extra.id` is set. Requires the Admin or Super Admin role. */
+  /** Adds an additional item to a job, or updates it when `extra.id` is set. Requires the Admin, Super Admin or Dispatcher role. */
   async saveExtra(workOrderId: string, jobId: string, extra: Partial<JobExtra>): Promise<JobExtra> {
     return this.data<JobExtra>(await this.post(`${jobPath(workOrderId, jobId)}/items`, extra), 'Unable to save the item.')
   }
@@ -235,7 +235,7 @@ class WorkOrderService extends BaseApiService {
     await this.deleteAt(`${jobPath(workOrderId, jobId)}/items/${id}`, 'Unable to delete the item.')
   }
 
-  /** Adds an attachment to a job, or updates it when `attachment.id` is set. Requires the Admin or Super Admin role. */
+  /** Adds an attachment to a job, or updates it when `attachment.id` is set. Requires the Admin, Super Admin or Dispatcher role. */
   async saveAttachment(workOrderId: string, jobId: string, attachment: Partial<JobAttachment>): Promise<JobAttachment> {
     return this.data<JobAttachment>(await this.post(`${jobPath(workOrderId, jobId)}/attachments`, attachment), 'Unable to save the attachment.')
   }
@@ -244,7 +244,7 @@ class WorkOrderService extends BaseApiService {
     await this.deleteAt(`${jobPath(workOrderId, jobId)}/attachments/${id}`, 'Unable to delete the attachment.')
   }
 
-  /** Saves the whole job (the API takes its status, PO, prices and flags; scheduling and assignment go through the scheduler). Requires the Admin or Super Admin role. */
+  /** Saves the whole job (the API takes its status, PO, prices and flags; scheduling and assignment go through the scheduler). Requires the Admin, Super Admin or Dispatcher role. */
   async updateJob(workOrderId: string, job: WorkOrderJob): Promise<WorkOrderJob> {
     return reviveJob(await this.data<WorkOrderJob>(
       await this.put(jobPath(workOrderId, job.id), job),

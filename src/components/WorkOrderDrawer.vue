@@ -386,6 +386,16 @@ function scheduleChanged(job: JobDraft, source: WorkOrderJob) {
   return (job.assignedTo?.id ?? null) !== (source.assignedTo?.id ?? null) || (job.scheduled?.getTime() ?? null) !== (source.scheduled?.getTime() ?? null)
 }
 
+/** Whether the drawer edited any of the fields the work order save takes. */
+function orderChanged(order: OrderDraft, source: WorkOrder) {
+  return (order.unit.trim() || null) !== (source.unit ?? null)
+    || order.occupied !== (source.occupied ?? false)
+    || (order.moveIn || null) !== (source.moveIn ?? null)
+    || (order.moveOut || null) !== (source.moveOut ?? null)
+    || (order.reportedBy?.id ?? null) !== (source.reportedBy?.id ?? null)
+    || (order.status || source.status) !== source.status
+}
+
 /** The whole work order with the drawer's edits applied. */
 function orderBody(order: OrderDraft, source: WorkOrder): WorkOrder {
   return {
@@ -455,7 +465,8 @@ async function saveOrder() {
       id = created.id
     } else {
       if (!order.source) throw new Error('Reload the work order and try again.')
-      await workOrderService.update(orderBody(order, order.source))
+      // only Admins may save the order itself, so leave it alone when only its jobs were edited
+      if (orderChanged(order, order.source)) await workOrderService.update(orderBody(order, order.source))
       for (const job of order.jobs) {
         if (job.source) {
           // the API logs a status history entry on every job save, so leave unedited jobs alone
