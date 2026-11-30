@@ -11,13 +11,13 @@ import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
-import { JOB_STATUSES, StatusEnum } from '../constants/jobStatus'
+import { JOB_STATUSES, StatusEnum, jobStatusStyle } from '../constants/jobStatus'
 import { DuplicateServiceItemError, propertyService, type Property, type ServiceItem } from '../services/PropertyService'
 import { schedulerService } from '../services/SchedulerService'
 import { userService } from '../services/UserService'
 import { userName, type User } from '../services/User'
 import { workOrderService, type JobAttachment, type JobExtra, type JobNote, type JobStatusEntry, type NewJob, type WorkOrder, type WorkOrderJob, type WorkOrderProperty } from '../services/WorkOrderService'
-import { formatDate, formatTimestamp, money, statusClass } from '../utils/workOrderFormat'
+import { formatDate, formatTimestamp, money } from '../utils/workOrderFormat'
 
 /**
  * Slide-out editor for a work order and its jobs. With no `orderId` it creates a new work order
@@ -713,7 +713,7 @@ async function removeAttachment(id: string) {
             <section v-if="activeJobId === 'overview'" class="grid grid-cols-2 gap-4 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-2 [&_label]:text-[.77rem] [&_label]:font-bold [&_label]:text-[#4c566a] [&_.p-inputtext]:w-full">
               <label>Property<Select v-if="isNew(editing.id)" :model-value="editing.property?.id" :options="selectableProperties" option-label="name" option-value="id" placeholder="Choose a property" filter @update:model-value="pickProperty" /><InputText v-else :model-value="editing.property?.name" disabled /></label><label>Unit<InputText v-model="editing.unit" placeholder="Unit or location" /></label><label>Move in<InputText v-model="editing.moveIn" type="date" /></label><label>Move out<InputText v-model="editing.moveOut" type="date" /></label><label v-if="!isNew(editing.id)" class="col-span-2 max-[620px]:col-span-1">Status<Select v-model="editing.status" :options="orderStatusOptions" /></label>
               <label class="col-span-2 flex !flex-row items-center gap-3 rounded-xl border border-[#e2e6ed] p-4 max-[620px]:col-span-1"><Checkbox v-model="editing.occupied" binary /><span><strong class="block text-[.84rem]">Occupied unit</strong><small class="mt-1 block font-normal text-[#858e9f]">Notify the technician before entry.</small></span></label>
-              <div class="col-span-2 mt-2 max-[620px]:col-span-1"><h3 class="mb-3 text-base">Jobs in this order</h3><div class="grid gap-2"><button v-for="job in editing.jobs" :key="job.id" type="button" class="flex items-center justify-between rounded-xl border border-[#e2e6ed] bg-white px-4 py-3 text-left text-inherit hover:border-[#b7bcef] hover:bg-[#fafaff]" @click="selectJob(job.id)"><span><strong class="block text-sm">{{ jobName(job) }}</strong><small class="mt-1 block text-[#858e9f]">{{ assignee(job) }} · {{ formatDate(job.scheduled) }}</small></span><span :class="['rounded-full px-2.5 py-1 text-[.7rem] font-bold', statusClass(job.status)]">{{ job.status }}</span></button></div></div>
+              <div class="col-span-2 mt-2 max-[620px]:col-span-1"><h3 class="mb-3 text-base">Jobs in this order</h3><div class="grid gap-2"><button v-for="job in editing.jobs" :key="job.id" type="button" class="flex items-center justify-between rounded-xl border border-[#e2e6ed] px-4 py-3 text-left hover:border-[#b7bcef] hover:brightness-95" :style="jobStatusStyle(job.status)" @click="selectJob(job.id)"><span><strong class="block text-sm">{{ jobName(job) }}</strong><small class="mt-1 block">{{ assignee(job) }} · {{ formatDate(job.scheduled) }}</small></span><span class="text-[.7rem] font-bold">{{ job.status }}</span></button></div></div>
             </section>
   
             <section v-else-if="activeJob">
@@ -748,7 +748,7 @@ async function removeAttachment(id: string) {
               </div>
   
               <div v-else>
-                <div class="relative ml-5 border-l-2 border-[#e0e4eb] pl-7"><article v-for="change in statusChanges(activeJob)" :key="change.id" class="relative mb-6 last:mb-0"><span class="absolute top-0 -left-[2.34rem] grid h-5 w-5 place-items-center rounded-full border-4 border-white bg-[#6972ea] shadow-sm" /><div class="rounded-xl border border-[#e2e6ed] bg-white p-4"><div class="flex flex-wrap items-center gap-2"><span v-if="change.from" :class="['rounded-full px-2.5 py-1 text-[.7rem] font-bold', statusClass(change.from)]">{{ change.from }}</span><i v-if="change.from" class="pi pi-arrow-right text-[.65rem] text-[#9aa2af]" /><span :class="['rounded-full px-2.5 py-1 text-[.7rem] font-bold', statusClass(change.to)]">{{ change.to }}</span></div><div class="mt-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-[#596276]">Changed by {{ authorName(change.user) }}</span><time class="text-xs text-[#8a93a4]">{{ formatTimestamp(change.created) }}</time></div></div></article></div>
+                <div class="relative ml-5 border-l-2 border-[#e0e4eb] pl-7"><article v-for="change in statusChanges(activeJob)" :key="change.id" class="relative mb-6 last:mb-0"><span class="absolute top-0 -left-[2.34rem] grid h-5 w-5 place-items-center rounded-full border-4 border-white bg-[#6972ea] shadow-sm" /><div class="rounded-xl border border-[#e2e6ed] bg-white p-4"><div class="flex flex-wrap items-center gap-2"><span v-if="change.from" class="rounded-full px-2.5 py-1 text-[.7rem] font-bold" :style="jobStatusStyle(change.from)">{{ change.from }}</span><i v-if="change.from" class="pi pi-arrow-right text-[.65rem] text-[#9aa2af]" /><span class="rounded-full px-2.5 py-1 text-[.7rem] font-bold" :style="jobStatusStyle(change.to)">{{ change.to }}</span></div><div class="mt-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-[#596276]">Changed by {{ authorName(change.user) }}</span><time class="text-xs text-[#8a93a4]">{{ formatTimestamp(change.created) }}</time></div></div></article></div>
               </div>
             </section>
   

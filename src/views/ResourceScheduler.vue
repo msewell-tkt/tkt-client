@@ -14,13 +14,11 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
-import { INITIAL_STATUS, StatusEnum } from '../constants/jobStatus'
+import { INITIAL_STATUS, jobStatusStyle } from '../constants/jobStatus'
 import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
 import { orderRequest } from '../services/inboxNavigation'
 import { schedulerService, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
-
-type JobTone = 'scheduled' | 'active' | 'ready'
 
 /** One card: a job from the API, scheduled or in the unscheduled queue. */
 interface ScheduleItem {
@@ -35,7 +33,6 @@ interface ScheduleItem {
   property: string
   detail: string
   status: string
-  tone: JobTone
   alert: boolean
   dispatched: boolean
   updatedByTech: boolean
@@ -110,17 +107,10 @@ const jobs = ref<ScheduleItem[]>([])
 const events = ref<ScheduleEvent[]>([])
 let loadSequence = 0
 
-const jobToneClasses: Record<JobTone, string> = {
-  active: 'bg-[#72dcad]',
-  scheduled: 'bg-[#a9e7ef]',
-  ready: 'bg-[#f2e85d]',
-}
-
 function jobClasses(item: ScheduleItem) {
   return [
-    'relative mb-[.38rem] block min-h-12 w-full cursor-grab overflow-hidden rounded-[.65rem] border border-[rgba(36,48,71,.7)] px-[.58rem] pt-2 pb-[.45rem] pr-[1.65rem] text-left font-[inherit] text-slate-800 shadow-sm hover:z-[1] hover:-translate-y-px hover:shadow-md active:cursor-grabbing',
-    jobToneClasses[item.tone],
-    item.alert ? 'border-2 border-[#ff4d4f] pt-[calc(.5rem-1px)]' : '',
+    'relative mb-[.38rem] block min-h-12 w-full cursor-grab overflow-hidden rounded-[.65rem] border border-[rgba(36,48,71,.7)] px-[.58rem] pt-2 pb-[.45rem] pr-[1.65rem] text-left font-[inherit] shadow-sm hover:z-[1] hover:-translate-y-px hover:shadow-md active:cursor-grabbing',
+    item.alert ? 'border-2 border-[#ff4d4f] pt-[calc(.5rem-1px)] ring-2 ring-white ring-inset' : '',
     draggedJobId.value === item.id ? 'opacity-35' : '',
     item.saving ? 'animate-pulse cursor-wait' : '',
   ]
@@ -192,20 +182,6 @@ function dayIndex(iso: string | null): number | null {
   return index >= 0 && index < 7 ? index : null
 }
 
-/** Card colour per status: blue until confirmed, green once confirmed, yellow when the work is done. */
-const STATUS_TONES: Partial<Record<string, JobTone>> = {
-  [StatusEnum.CONFIRMED]: 'active',
-  [StatusEnum.SERVICED]: 'ready',
-  [StatusEnum.REVIEWED]: 'ready',
-  [StatusEnum.READY_TO_BILL]: 'ready',
-  [StatusEnum.INVOICED]: 'ready',
-  [StatusEnum.COMPLETE]: 'ready',
-}
-
-function toneFor(status: string): JobTone {
-  return STATUS_TONES[status] ?? 'scheduled'
-}
-
 function personName(user: ScheduleUser) {
   return [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || 'Unnamed user'
 }
@@ -222,7 +198,6 @@ function toItem(job: ScheduleJob, resourceId: string | null): ScheduleItem | nul
     property: job.workOrder?.property?.name || 'Unknown property',
     detail: detail || (job.num ? `Job ${job.num}` : ''),
     status,
-    tone: toneFor(status),
     priority: job.priority ?? 0,
     saving: false,
     alert: job.alert,
@@ -330,7 +305,7 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
 
   const previous = {
     resourceId: item.resourceId, day: item.day, priority: item.priority,
-    status: item.status, tone: item.tone, dispatched: item.dispatched,
+    status: item.status, dispatched: item.dispatched,
   }
   const previousOrder = new Map(others.map((other) => [other, other.priority]))
   const scheduled = scheduledFor(item, day)
@@ -339,7 +314,6 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
   others.forEach((other, index) => { other.priority = index })
   if (item.resourceId === null) {
     item.status = item.source.status?.trim() || INITIAL_STATUS
-    item.tone = toneFor(item.status)
   }
   item.resourceId = resourceId
   item.day = day
@@ -626,15 +600,15 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 ><i class="pi pi-comment mt-[.12rem] text-[.7rem] text-[#7a84c8]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
                 <button
                   v-for="item in jobsFor(resource.id, day)" :key="item.id"
-                  :class="jobClasses(item)"
+                  :class="jobClasses(item)" :style="jobStatusStyle(item.status)"
                   draggable="true" :title="`${item.property}\n${item.detail}\nStatus: ${item.status}`" type="button"
                   @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)"
                   @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day, item.id)"
                 >
                   <span class="block overflow-hidden text-[.74rem] font-extrabold text-ellipsis whitespace-nowrap">{{ item.property }}</span>
                   <span v-if="item.detail.trim()" class="mt-[.18rem] block overflow-hidden text-[.68rem] font-semibold text-ellipsis whitespace-nowrap">{{ item.detail }}</span>
-                  <i v-if="item.dispatched" class="pi pi-send absolute top-[.43rem] right-[.42rem] text-[.68rem] text-red-500" aria-label="Dispatched" />
-                  <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.42rem] bottom-[.38rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
+                  <i v-if="item.dispatched" class="pi pi-send absolute top-[.3rem] right-[.3rem] rounded-full bg-white p-[.2rem] text-[.68rem] text-red-500" aria-label="Dispatched" />
+                  <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white p-[.15rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
                 </button>
               </div>
             </template>
@@ -650,8 +624,8 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
     <Drawer v-model:visible="queueOpen" header="Unscheduled jobs" position="right" :modal="false">
       <p class="mt-0 mb-4 leading-6 text-[#778195]">Drag a job from this queue onto a team member’s day.</p>
       <div v-if="unscheduledJobs.length" class="grid gap-[.65rem]">
-        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] bg-slate-50 p-[.85rem]" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
-          <span class="text-[.72rem] font-extrabold text-[#5962d8] uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small class="text-[#8b94a6]">{{ item.status }}</small>
+        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] p-[.85rem]" :style="jobStatusStyle(item.status)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
+          <span class="text-[.72rem] font-extrabold uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small>{{ item.status }}</small>
         </article>
       </div>
       <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="pi pi-check-circle" /><p>No unscheduled jobs.</p></div>
