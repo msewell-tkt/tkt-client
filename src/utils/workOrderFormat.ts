@@ -1,21 +1,22 @@
 import { isClosedStatus } from '../constants/jobStatus'
 import type { WorkOrder } from '../services/WorkOrderService'
+import { formatInZone } from './timeZone'
 
 export const jobCount = (order: Pick<WorkOrder, 'jobs' | 'jobCount'>) => order.jobCount ?? order.jobs.length
 
 export const openJobCount = (order: Pick<WorkOrder, 'jobs' | 'openJobCount'>) => order.openJobCount ?? order.jobs.filter((job) => !isClosedStatus(job.status)).length
 
-/** `YYYY-MM-DD` dates are shown as calendar dates (UTC, no shift); ISO instants and `Date`s in the viewer's time zone. */
+/** `YYYY-MM-DD` dates are shown as calendar dates (no shift); ISO instants and `Date`s in the tenant's time zone. */
 export function formatDate(value: string | Date | null) {
   if (!value) return 'Not scheduled'
   const calendarDate = typeof value === 'string' && value.length <= 10
   const date = calendarDate ? new Date(`${value}T00:00:00Z`) : new Date(value)
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: calendarDate ? 'UTC' : undefined }).format(date)
+  return formatInZone(date, { month: 'short', day: 'numeric', year: 'numeric' }, calendarDate ? 'UTC' : undefined)
 }
 
 export function formatTimestamp(value: string | null) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
+  return formatInZone(value, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
 /** How long ago an ISO instant was, briefly (`12 min`, `3 hr`, `2 days`); older than a week shows the date. */

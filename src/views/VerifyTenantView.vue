@@ -12,7 +12,6 @@
         <template v-else-if="loadError">
           <h2 class="m-0 text-[1.6rem] tracking-[-.035em]">Link unavailable</h2>
           <Message severity="error" :closable="false" class="mt-5">{{ loadError }}</Message>
-          <RouterLink class="mt-5 inline-block text-sm font-semibold text-[#5962d8] hover:underline" :to="{ name: 'register-tenant' }">Create a workspace</RouterLink>
         </template>
 
         <template v-else-if="result">
@@ -37,7 +36,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Message from 'primevue/message'

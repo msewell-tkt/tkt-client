@@ -151,11 +151,6 @@ function jobBody(job: NewJob) {
 
 const jobPath = (workOrderId: string, jobId: string) => `/work-orders/${workOrderId}/jobs/${jobId}`
 
-/** The browser's time zone, so a scheduled job lands on the right day for its technician. */
-function tzQuery() {
-  return `?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`
-}
-
 class WorkOrderService extends BaseApiService {
   constructor(authentication: ApiAuthentication) {
     super(authentication)
@@ -255,7 +250,7 @@ class WorkOrderService extends BaseApiService {
   /** Creates a work order and its jobs. Requires the Admin or Super Admin role. */
   async create(order: NewWorkOrder): Promise<WorkOrder> {
     return reviveOrder(await this.data<WorkOrder>(
-      await this.post(`/work-orders${tzQuery()}`, { ...order, jobs: order.jobs.map(jobBody) }),
+      await this.post(`/work-orders`, { ...order, jobs: order.jobs.map(jobBody) }),
       'Unable to create the work order.',
     ))
   }
@@ -263,7 +258,7 @@ class WorkOrderService extends BaseApiService {
   /** Adds a job to an existing work order. Requires the Admin or Super Admin role. */
   async addJob(workOrderId: string, job: NewJob): Promise<WorkOrderJob> {
     return reviveJob(await this.data<WorkOrderJob>(
-      await this.post(`/work-orders/${workOrderId}/jobs${tzQuery()}`, jobBody(job)),
+      await this.post(`/work-orders/${workOrderId}/jobs`, jobBody(job)),
       'Unable to add the job.',
     ))
   }

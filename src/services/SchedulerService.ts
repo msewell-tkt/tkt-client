@@ -102,14 +102,12 @@ class SchedulerService extends BaseApiService {
   }
 
   /**
-   * Technicians with their jobs for the 7 days starting at `weekStart`
-   * (local midnight). With `userTypes`, only the users in any of them, and their jobs, are included. The browser's time zone is sent so the API computes the same week end.
+   * Technicians with their jobs for the 7 calendar days starting at `weekStart` (`YYYY-MM-DD`). Days run from
+   * midnight to midnight in the tenant's time zone, which the API knows. With `userTypes`, only the users in any
+   * of them, and their jobs, are included.
    */
-  async weekly(weekStart: Date, userTypes: string[] = []): Promise<ScheduleUser[]> {
-    const params = new URLSearchParams({
-      startDate: String(weekStart.getTime()),
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    })
+  async weekly(weekStart: string, userTypes: string[] = []): Promise<ScheduleUser[]> {
+    const params = new URLSearchParams({ startDay: weekStart })
     userTypes.forEach((userType) => params.append('userType', userType))
     const payload = await this.data<ScheduleUser[] | null>(
       await this.get(`/scheduler/weekly?${params}`),
@@ -131,7 +129,6 @@ class SchedulerService extends BaseApiService {
         assignedTo: move.assignedTo,
         scheduled: move.scheduled.getTime(),
         priority: move.priority,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       }),
       'Unable to move the job.',
     )
@@ -173,10 +170,10 @@ class SchedulerService extends BaseApiService {
   }
 
   /**
-   * Sends the week's schedule to the given team members (`userIds`), for the 7 days starting at `weekStart`.
+   * Sends the week's schedule to the given team members (`userIds`), for the 7 days starting at `weekStart` (`YYYY-MM-DD`).
    * TODO: call the tkt-core endpoint once it exists; until then the scheduler shows this error.
    */
-  async send(weekStart: Date, userIds: string[]): Promise<void> {
+  async send(weekStart: string, userIds: string[]): Promise<void> {
     void weekStart
     void userIds
     throw new Error('Sending schedules isn’t available yet.')

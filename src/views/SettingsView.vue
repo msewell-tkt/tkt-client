@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import Button from 'primevue/button'
+import Message from 'primevue/message'
+import ProgressSpinner from 'primevue/progressspinner'
+import AppHeader from '../components/AppHeader.vue'
+import TimeZoneSelect from '../components/TimeZoneSelect.vue'
+import { hasAdminRole } from '../constants/roles'
+import { loadSession } from '../session'
+import { tenantSettingsService } from '../services/TenantSettingsService'
+import { formatInZone, setTenantTimeZone } from '../utils/timeZone'
+
+const loading = ref(true)
+const loadError = ref('')
+const saving = ref(false)
+const saveError = ref('')
+const saved = ref(false)
+const canEdit = ref(false)
+const tenantName = ref('')
+const savedZone = ref('')
+const timeZone = ref('')
+
+const changed = computed(() => !!timeZone.value && timeZone.value !== savedZone.value)
+const preview = computed(() => {
+  try {
+    return formatInZone(new Date(), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, timeZone.value)
+  } catch {
+    return ''
+  }
+})
+
+onMounted(async () => {
+  try {
+    const [session, settings] = await Promise.all([loadSession(), tenantSettingsService.load()])
+    canEdit.value = hasAdminRole(session.roles)
+    tenantName.value = settings.name
+    savedZone.value = settings.timeZone
+    timeZone.value = settings.timeZone
+  } catch (reason) {
+    loadError.value = reason instanceof Error ? reason.message : 'Couldn’t load the settings.'
+  } finally {
+    loading.value = false
+  }
+})
+
+async function save() {
+  if (!changed.value || saving.value) return
+  saving.value = true
+  saveError.value = ''
+  saved.value = false
+  try {
+    const settings = await tenantSettingsService.saveTimeZone(timeZone.value)
+    savedZone.value = settings.timeZone
+    timeZone.value = settings.timeZone
+    // Every time on screen follows the new zone from here on.
+    setTenantTimeZone(settings.timeZone)
+    saved.value = true
+  } catch (reason) {
+    saveError.value = reason instanceof Error ? reason.message : 'Unable to save the time zone.'
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#f7f8fc]">
+    <AppHeader />
+    <main class="mx-auto w-full max-w-[760px] px-4 py-8">
+      <h1 class="m-0 text-[1.9rem] tracking-[-.04em]">Settings</h1>
+      <p class="mt-3 mb-6 text-[#717b8f]">{{ tenantName ? `Settings for ${tenantName}.` : 'Settings for your workspace.' }}</p>
+
+      <div v-if="loading" class="grid place-items-center p-12"><ProgressSpinner style="width: 2rem; height: 2rem" /></div>
+      <Message v-else-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
+      <section v-else class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+        <h2 class="mt-0 mb-1 text-base">Time zone</h2>
+        <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597]">
+          Every time in Turnkey Tracker is shown in this zone, on the web and in the mobile apps, and a scheduler day runs from midnight to midnight in it.
+          Times are stored in UTC, so changing the zone never moves a job in time.
+        </p>
+        <Message v-if="saveError" severity="error" :closable="false" class="mb-4">{{ saveError }}</Message>
+        <Message v-if="saved" severity="success" :closable="false" class="mb-4">Time zone saved.</Message>
+        <label for="tenant-time-zone" class="mb-2 block text-sm font-bold text-[#323b50]">Workspace time zone</label>
+        <TimeZoneSelect v-model="timeZone" input-id="tenant-time-zone" :disabled="!canEdit || saving" />
+        <p v-if="preview" class="mt-3 mb-0 text-sm text-[#697386]">It is now {{ preview }} there.</p>
+        <p v-if="!canEdit" class="mt-3 mb-0 text-sm text-[#8a93a5]">Only an Admin can change this.</p>
+        <div v-else class="mt-5 flex justify-end">
+          <Button type="button" label="Save" icon="pi pi-check" :disabled="!changed" :loading="saving" @click="save" />
+        </div>
+      </section>
+    </main>
+  </div>
+</template>

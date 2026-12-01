@@ -7,6 +7,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { messageService, PAGE_SIZE, type JobChoice, type Message as ChatMessage } from '../services/MessageService'
 import { userName, type User } from '../services/User'
+import { formatInZone } from '../utils/timeZone'
 
 /** The conversation with one technician or QA user: what office staff wrote, their answers, photos both ways. */
 const props = defineProps<{ user: User }>()
@@ -33,7 +34,7 @@ const jobOptions = computed(() =>
 )
 
 function formatTime(value: number | string) {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
+  return formatInZone(value, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
 function authorName(message: ChatMessage) {

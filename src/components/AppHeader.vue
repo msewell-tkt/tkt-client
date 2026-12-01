@@ -64,7 +64,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { auth, type TenantOption } from '../auth'
-import { RoleEnum } from '../constants/roles'
+import { hasAdminRole, RoleEnum } from '../constants/roles'
 import { tenantSwitchService } from '../services/TenantSwitchService'
 import { loadSession } from '../session'
 import InboxBell from './InboxBell.vue'
@@ -75,6 +75,7 @@ const links = [
   { to: '/properties', label: 'Properties', icon: 'pi-building' },
   { to: '/work-orders', label: 'Work orders', icon: 'pi-briefcase' },
   { to: '/users', label: 'Users', icon: 'pi-users' },
+  { to: '/settings', label: 'Settings', icon: 'pi-cog', admin: true },
   { to: '/tenants', label: 'Tenants', icon: 'pi-sitemap', superAdmin: true },
 ]
 
@@ -87,6 +88,7 @@ onMounted(async () => {
   try {
     const session = await loadSession()
     superAdmin.value = session.roles.includes(RoleEnum.SUPER_ADMIN)
+    admin.value = hasAdminRole(session.roles)
     inbox.value = session.roles.some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN || role === RoleEnum.DISPATCHER)
     tenantId.value = session.tid
     tenantName.value = session.tenantName
@@ -117,7 +119,8 @@ async function switchTenant(id: string) {
   }
 }
 
-const visibleLinks = computed(() => links.filter((link) => !link.superAdmin || superAdmin.value))
+const admin = ref(false)
+const visibleLinks = computed(() => links.filter((link) => (!link.superAdmin || superAdmin.value) && (!link.admin || admin.value)))
 
 const route = useRoute()
 const router = useRouter()

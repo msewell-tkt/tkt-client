@@ -2,6 +2,7 @@ import { watch } from 'vue'
 import { auth } from './auth'
 import { RoleEnum } from './constants/roles'
 import { dashboardService, type Session } from './services/DashboardService'
+import { setTenantTimeZone } from './utils/timeZone'
 
 let cached: Promise<Session> | null = null
 
@@ -13,7 +14,10 @@ watch(() => auth.state.accessToken, (token) => {
 /** The signed-in user's session (`GET /dashboard`), loaded once per sign-in. */
 export function loadSession(): Promise<Session> {
   if (!cached) {
-    cached = dashboardService.load().catch((reason) => {
+    cached = dashboardService.load().then((session) => {
+      setTenantTimeZone(session.timeZone)
+      return session
+    }).catch((reason) => {
       cached = null
       throw reason
     })

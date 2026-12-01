@@ -19,6 +19,7 @@ import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
 import { orderRequest } from '../services/inboxNavigation'
 import { schedulerService, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
+import { addDays, dayOf, daysBetween, formatInZone, startOfDay, startOfWeekDay, today, zonedParts, zonedTime } from '../utils/timeZone'
 
 /** One card: a job from the API, scheduled or in the unscheduled queue. */
 interface ScheduleItem {
@@ -45,7 +46,6 @@ interface Resource {
   roles: string[]
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
 /** Time of day given to a job dropped from the queue when it has no scheduled time yet. */
 const DEFAULT_START_HOUR = 8
 
@@ -65,7 +65,8 @@ function writePreference(key: string, value: string) {
   }
 }
 
-const weekStart = ref(startOfWeek(new Date()))
+/** `YYYY-MM-DD` of the Sunday that starts the week shown, in the tenant's time zone. */
+const weekStart = ref(startOfWeekDay(today()))
 /** Selected user type names; none means no filter. */
 const selectedUserTypes = ref<string[]>([])
 const userTypes = ref<string[]>([])
@@ -128,57 +129,53 @@ const visibleDays = computed(() => {
 
 const monthLabel = computed(() => {
   const end = dateForDay(visibleDays.value.at(-1) ?? 6)
-  const startMonth = weekStart.value.toLocaleDateString(undefined, { month: 'long' })
-  const endMonth = end.toLocaleDateString(undefined, { month: 'long' })
+  const startMonth = formatInZone(dateForDay(0), { month: 'long' })
+  const endMonth = formatInZone(end, { month: 'long' })
   return startMonth === endMonth ? startMonth : `${startMonth} – ${endMonth}`
 })
 
 const weekRange = computed(() => {
   const start = dateForDay(visibleDays.value[0] ?? 0)
   const end = dateForDay(visibleDays.value.at(-1) ?? 6)
-  return `${formatShortDate(start)} – ${formatShortDate(end)}, ${end.getFullYear()}`
+  return `${formatShortDate(start)} – ${formatShortDate(end)}, ${formatInZone(end, { year: 'numeric' })}`
 })
 
 const jobCount = computed(() => jobs.value.filter((item) => item.source && item.resourceId !== null).length)
 const unscheduledJobs = computed(() => jobs.value.filter((item) => item.resourceId === null))
 
-function startOfWeek(value: Date) {
-  const result = new Date(value)
-  result.setHours(0, 0, 0, 0)
-  result.setDate(result.getDate() - result.getDay())
-  return result
+/** The calendar day (`YYYY-MM-DD`) of a day of the week shown. */
+function dayString(day: number) {
+  return addDays(weekStart.value, day)
 }
 
+/** Midnight, in the tenant's time zone, of a day of the week shown. */
 function dateForDay(day: number) {
-  const result = new Date(weekStart.value)
-  result.setDate(result.getDate() + day)
-  return result
+  return startOfDay(dayString(day))
 }
 
 function formatShortDate(date: Date) {
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return formatInZone(date, { month: 'short', day: 'numeric' })
 }
 
 function formatDateTime(iso: string | null) {
   if (!iso) return 'Not scheduled'
-  return new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  return formatInZone(iso, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
 function dayName(day: number) {
-  return dateForDay(day).toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()
+  return formatInZone(dateForDay(day), { weekday: 'short' }).toUpperCase()
 }
 
 function isToday(day: number) {
-  return dateForDay(day).toDateString() === new Date().toDateString()
+  return dayString(day) === today()
 }
 
-/** Index 0–6 of the job's local calendar day within the current week, or null if outside it. */
+/** Index 0–6 of the job's calendar day (in the tenant's time zone) within the week shown, or null if outside it. */
 function dayIndex(iso: string | null): number | null {
   if (!iso) return null
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return null
-  date.setHours(0, 0, 0, 0)
-  const index = Math.round((date.getTime() - weekStart.value.getTime()) / DAY_MS)
+  const index = daysBetween(weekStart.value, dayOf(date))
   return index >= 0 && index < 7 ? index : null
 }
 
@@ -257,14 +254,12 @@ function showNotice(severity: 'success' | 'error', text: string) {
 
 function shiftWeek(amount: number) {
   notice.value = null
-  const next = new Date(weekStart.value)
-  next.setDate(next.getDate() + amount * 7)
-  weekStart.value = next
+  weekStart.value = addDays(weekStart.value, amount * 7)
 }
 
 function goToToday() {
-  const today = startOfWeek(new Date())
-  if (today.getTime() !== weekStart.value.getTime()) weekStart.value = today
+  const thisWeek = startOfWeekDay(today())
+  if (thisWeek !== weekStart.value) weekStart.value = thisWeek
 }
 
 function startDrag(item: ScheduleItem, event: DragEvent) {
@@ -279,11 +274,13 @@ function startDrag(item: ScheduleItem, event: DragEvent) {
 
 /** The job's existing time of day on the target day, or DEFAULT_START_HOUR when it has none. */
 function scheduledFor(item: ScheduleItem, day: number): Date {
-  const result = dateForDay(day)
+  const [year, month, date] = dayString(day).split('-').map(Number)
   const current = item.source?.scheduled ? new Date(item.source.scheduled) : null
-  if (current && !Number.isNaN(current.getTime())) result.setHours(current.getHours(), current.getMinutes(), 0, 0)
-  else result.setHours(DEFAULT_START_HOUR, 0, 0, 0)
-  return result
+  if (current && !Number.isNaN(current.getTime())) {
+    const time = zonedParts(current)
+    return zonedTime(year, month, date, time.hour, time.minute)
+  }
+  return zonedTime(year, month, date, DEFAULT_START_HOUR, 0)
 }
 
 /**
@@ -400,21 +397,14 @@ function onOrderSaved() {
   void loadWeek()
 }
 
-/** `YYYY-MM-DD` of a local date, the format of the API's note dates and of date inputs. */
-function isoDate(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-/** Local midnight of an API date such as `2026-11-25`. */
+/** Midnight, in the tenant's time zone, of an API date such as `2026-11-25`. */
 function parseDate(value: string) {
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day)
+  return startOfDay(value)
 }
 
 /** Notes on a team member's row that cover the given day of the week (ISO dates compare as text). */
 function eventsFor(resourceId: string, day: number) {
-  const date = isoDate(dateForDay(day))
+  const date = dayString(day)
   return events.value.filter((note) => note.userId === resourceId && note.startDate <= date && date <= note.endDate)
 }
 
@@ -426,7 +416,7 @@ function noteTitle(note: ScheduleEvent) {
 function openEventDialog() {
   eventId.value = null
   eventResource.value = visibleResources.value[0]?.id ?? null
-  eventStart.value = isoDate(dateForDay(visibleDays.value[0] ?? 1))
+  eventStart.value = dayString(visibleDays.value[0] ?? 1)
   eventEnd.value = ''
   eventNote.value = ''
   eventError.value = ''

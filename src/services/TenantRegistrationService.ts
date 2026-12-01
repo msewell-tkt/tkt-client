@@ -7,6 +7,8 @@ export interface TenantRegistration {
   email: string
   phone: string
   mobile: string
+  /** IANA time zone of the new workspace, e.g. `America/New_York`. */
+  timeZone: string
 }
 
 /** What the confirmation page shows before the person confirms (`GET /tenant-registrations/{token}`). */
@@ -15,6 +17,7 @@ export interface TenantRegistrationView {
   tenantName: string
   existingUser: boolean
   expiresAt: string
+  timeZone?: string
 }
 
 /** The workspace created once the email is confirmed. A new user has been emailed a PIN; an existing one has not. */

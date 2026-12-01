@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { auth } from './auth'
-import { isSuperAdmin } from './session'
+import { isSuperAdmin, loadSession } from './session'
 import HomeView from './views/HomeView.vue'
 import LoginView from './views/LoginView.vue'
 
@@ -43,6 +43,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/settings',
+      name: 'settings',
+      component: () => import('./views/SettingsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/tenants',
       name: 'tenants',
       component: () => import('./views/TenantsView.vue'),
@@ -67,6 +73,8 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { redirect: to.fullPath, tenantId: loginTenantId(to.query) } }
   }
   if (to.name === 'login' && auth.isAuthenticated.value) return { name: 'home' }
+  // The tenant's time zone comes with the session; load it first so no page ever renders times in another zone.
+  if (to.meta.requiresAuth) await loadSession().catch(() => undefined)
   // The API enforces this too; the check just keeps everyone else off pages that would only show errors.
   if (to.meta.requiresSuperAdmin && !(await isSuperAdmin())) return { name: 'home' }
 })

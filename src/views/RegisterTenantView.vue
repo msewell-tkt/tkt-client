@@ -47,6 +47,7 @@
               <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="email">Email address</label><InputText id="email" v-model.trim="form.email" type="email" maxlength="128" placeholder="you@company.com" autocomplete="email" required fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Phone <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="mobile">Mobile <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="mobile" v-model.trim="form.mobile" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
+              <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="time-zone">Time zone <span class="font-normal text-[#8a93a5]">(shown everywhere in your workspace)</span></label><TimeZoneSelect v-model="form.timeZone" input-id="time-zone" /></div>
               <Button type="submit" label="Email me a confirmation link" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" class="col-span-full" fluid />
             </form>
 
@@ -65,9 +66,11 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
+import TimeZoneSelect from '../components/TimeZoneSelect.vue'
 import { tenantRegistrationService } from '../services/TenantRegistrationService'
+import { browserTimeZone } from '../utils/timeZone'
 
-const form = ref({ tenantName: '', firstName: '', lastName: '', email: '', phone: '', mobile: '' })
+const form = ref({ tenantName: '', firstName: '', lastName: '', email: '', phone: '', mobile: '', timeZone: browserTimeZone() })
 const loading = ref(false)
 const error = ref('')
 const sent = ref(false)

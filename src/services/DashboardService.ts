@@ -14,6 +14,8 @@ export interface Session {
   activePropertiesThisMonth: number
   openJobs: number
   completedJobsThisWeek: number
+  /** The tenant's IANA time zone. */
+  timeZone: string
 }
 
 class DashboardService extends BaseApiService {
