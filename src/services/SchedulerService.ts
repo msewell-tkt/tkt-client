@@ -1,3 +1,4 @@
+import { startOfDay, tenantTimeZone } from '../utils/timeZone'
 import { BaseApiService, type ApiAuthentication } from './BaseApiService'
 import { auth } from '../auth'
 import type { RoleEnum } from '../constants/roles'
@@ -107,7 +108,12 @@ class SchedulerService extends BaseApiService {
    * of them, and their jobs, are included.
    */
   async weekly(weekStart: string, userTypes: string[] = []): Promise<ScheduleUser[]> {
-    const params = new URLSearchParams({ startDay: weekStart })
+    // startDate and tz are what a server without tenant time zones still requires; a current one ignores them.
+    const params = new URLSearchParams({
+      startDay: weekStart,
+      startDate: String(startOfDay(weekStart).getTime()),
+      tz: tenantTimeZone.value,
+    })
     userTypes.forEach((userType) => params.append('userType', userType))
     const payload = await this.data<ScheduleUser[] | null>(
       await this.get(`/scheduler/weekly?${params}`),
@@ -129,6 +135,7 @@ class SchedulerService extends BaseApiService {
         assignedTo: move.assignedTo,
         scheduled: move.scheduled.getTime(),
         priority: move.priority,
+        tz: tenantTimeZone.value,
       }),
       'Unable to move the job.',
     )

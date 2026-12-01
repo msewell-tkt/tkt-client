@@ -23,6 +23,8 @@ export interface TenantDetail extends TenantSummary {
   userCount: number
   /** The tenant's billing contact (an Admin of it); null when it has none. */
   primaryUserId?: string | null
+  /** IANA time zone such as `America/New_York`; all of the tenant's times are shown in it. */
+  timeZone?: string
 }
 
 class TenantService extends BaseApiService {
@@ -60,8 +62,8 @@ class TenantService extends BaseApiService {
     return this.data<TenantDetail>(await this.delete(`/tenants/${tenantId}/logo`), 'Unable to remove the logo.')
   }
 
-  /** Changes the tenant's name and/or archived flag (`POST /tenants/{id}`). Super Admin only. */
-  async update(tenantId: string, changes: { name?: string; archived?: boolean }): Promise<TenantDetail> {
+  /** Changes the tenant's name, archived flag and/or time zone (`POST /tenants/{id}`). Super Admin only. */
+  async update(tenantId: string, changes: { name?: string; archived?: boolean; timeZone?: string }): Promise<TenantDetail> {
     return this.data<TenantDetail>(await this.post(`/tenants/${tenantId}`, changes), 'Unable to save the workspace.')
   }
 

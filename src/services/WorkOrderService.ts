@@ -1,3 +1,4 @@
+import { tenantTimeZone } from '../utils/timeZone'
 import { BaseApiService, type ApiAuthentication } from './BaseApiService'
 import { auth } from '../auth'
 import type { User } from './User'
@@ -149,6 +150,11 @@ function jobBody(job: NewJob) {
   }
 }
 
+/** The tenant's zone, for a server that still reads it from the request; a current one ignores it. */
+function tzQuery() {
+  return `?tz=${encodeURIComponent(tenantTimeZone.value)}`
+}
+
 const jobPath = (workOrderId: string, jobId: string) => `/work-orders/${workOrderId}/jobs/${jobId}`
 
 class WorkOrderService extends BaseApiService {
@@ -250,7 +256,7 @@ class WorkOrderService extends BaseApiService {
   /** Creates a work order and its jobs. Requires the Admin or Super Admin role. */
   async create(order: NewWorkOrder): Promise<WorkOrder> {
     return reviveOrder(await this.data<WorkOrder>(
-      await this.post(`/work-orders`, { ...order, jobs: order.jobs.map(jobBody) }),
+      await this.post(`/work-orders${tzQuery()}`, { ...order, jobs: order.jobs.map(jobBody) }),
       'Unable to create the work order.',
     ))
   }
@@ -258,7 +264,7 @@ class WorkOrderService extends BaseApiService {
   /** Adds a job to an existing work order. Requires the Admin or Super Admin role. */
   async addJob(workOrderId: string, job: NewJob): Promise<WorkOrderJob> {
     return reviveJob(await this.data<WorkOrderJob>(
-      await this.post(`/work-orders/${workOrderId}/jobs`, jobBody(job)),
+      await this.post(`/work-orders/${workOrderId}/jobs${tzQuery()}`, jobBody(job)),
       'Unable to add the job.',
     ))
   }

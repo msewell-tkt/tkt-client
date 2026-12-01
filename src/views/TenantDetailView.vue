@@ -10,6 +10,8 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import AppHeader from '../components/AppHeader.vue'
 import TenantLogo from '../components/TenantLogo.vue'
+import TimeZoneSelect from '../components/TimeZoneSelect.vue'
+import { setTenantTimeZone } from '../utils/timeZone'
 import { loadSession } from '../session'
 import { LOGO_TYPES, MAX_LOGO_BYTES, tenantService, type TenantDetail } from '../services/TenantService'
 import { userService } from '../services/UserService'
@@ -133,26 +135,33 @@ async function removeLogo() {
 const editOpen = ref(false)
 const archiveOpen = ref(false)
 const nameDraft = ref('')
-const edited = computed(() => nameDraft.value.trim() !== tenant.value?.name)
+const zoneDraft = ref('')
+const edited = computed(() => nameDraft.value.trim() !== tenant.value?.name || zoneDraft.value !== tenant.value?.timeZone)
 
 function saveEdit() {
   if (!nameDraft.value.trim() || !edited.value) return
-  return saveTenant({ name: nameDraft.value })
+  const changes: { name?: string; timeZone?: string } = {}
+  if (nameDraft.value.trim() !== tenant.value?.name) changes.name = nameDraft.value
+  if (zoneDraft.value && zoneDraft.value !== tenant.value?.timeZone) changes.timeZone = zoneDraft.value
+  return saveTenant(changes)
 }
 
 function openEdit() {
   nameDraft.value = tenant.value?.name ?? ''
+  zoneDraft.value = tenant.value?.timeZone ?? ''
   actionError.value = ''
   editOpen.value = true
 }
 
 /** Saves a change to the tenant and keeps the page's user count (it is not part of the response's users). */
-async function saveTenant(changes: { name?: string; archived?: boolean }) {
+async function saveTenant(changes: { name?: string; archived?: boolean; timeZone?: string }) {
   if (busy.value) return
   busy.value = true
   actionError.value = ''
   try {
     tenant.value = await tenantService.update(tenantId, changes)
+    // Changing the zone of the workspace you're signed in to changes how this page shows times, too.
+    if (changes.timeZone && isCurrentTenant.value) setTenantTimeZone(tenant.value.timeZone)
     editOpen.value = false
     archiveOpen.value = false
   } catch (reason) {
@@ -216,7 +225,7 @@ async function removeUser() {
           <div>
             <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Tenant</p>
             <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ tenant.name }}<Tag v-if="tenant.archived" value="Archived" severity="secondary" class="ml-3 align-middle" /></h1>
-            <p class="mt-3 mb-0 text-[#717b8f]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}</p>
+            <p class="mt-3 mb-0 text-[#717b8f]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}<template v-if="tenant.timeZone"> · {{ tenant.timeZone }}</template></p>
           </div>
           <div class="flex flex-wrap gap-2">
             <Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined :disabled="busy" @click="openEdit" />
@@ -280,6 +289,7 @@ async function removeUser() {
       <Dialog v-model:visible="editOpen" modal header="Edit tenant" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
         <form class="grid gap-4" @submit.prevent="saveEdit">
           <label class="grid gap-1 text-sm font-semibold">Name<InputText v-model="nameDraft" maxlength="45" autocomplete="off" required /></label>
+          <label class="grid gap-1 text-sm font-semibold">Time zone<TimeZoneSelect v-model="zoneDraft" /></label>
           <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
         </form>
         <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
