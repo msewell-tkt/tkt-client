@@ -11,6 +11,12 @@ export enum RoleEnum {
 /** All roles, in display order (for selects). */
 export const ROLES: RoleEnum[] = Object.values(RoleEnum)
 
+/** Roles an invitation can carry (the server refuses Super Admin). */
+export const INVITE_ROLES: RoleEnum[] = ROLES.filter((role) => role !== RoleEnum.SUPER_ADMIN)
+
+/** Roles worked in the mobile app: the server emails their invitation with the mobile registration template. */
+export const MOBILE_ROLES: readonly RoleEnum[] = [RoleEnum.PROPERTY_MANAGER, RoleEnum.QA, RoleEnum.TECHNICIAN]
+
 /** True when the roles include Admin or Super Admin. */
 export const hasAdminRole = (roles: readonly string[] | null | undefined) =>
   (roles ?? []).some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN)

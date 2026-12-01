@@ -78,9 +78,9 @@ class TenantService extends BaseApiService {
     return Array.isArray(payload) ? payload : []
   }
 
-  /** Emails each address a registration link for the tenant (`POST /tenants/{id}/invitations`). Super Admin only. */
-  async invite(tenantId: string, emails: string[]): Promise<InvitationResult[]> {
-    const payload = await this.data<InvitationResult[] | null>(await this.post(`/tenants/${tenantId}/invitations`, { emails }), 'Unable to send the invitations.')
+  /** Emails each address a registration link for the tenant (`POST /tenants/{id}/invitations`), with the role they get on registering. Super Admin only. */
+  async invite(tenantId: string, emails: string[], role?: string): Promise<InvitationResult[]> {
+    const payload = await this.data<InvitationResult[] | null>(await this.post(`/tenants/${tenantId}/invitations`, { emails, role }), 'Unable to send the invitations.')
     return Array.isArray(payload) ? payload : []
   }
 }

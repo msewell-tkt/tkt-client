@@ -10,7 +10,7 @@ import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import AppHeader from '../components/AppHeader.vue'
-import { hasAdminRole, ROLES } from '../constants/roles'
+import { hasAdminRole, INVITE_ROLES, MOBILE_ROLES, ROLES, type RoleEnum } from '../constants/roles'
 import { userColor, userInitials, userName, userRoleNames, userStatus, type User, type UserStatus } from '../services/User'
 import { invitationService, type InvitationResult, type InvitationStatus } from '../services/InvitationService'
 import { userService } from '../services/UserService'
@@ -39,6 +39,7 @@ async function load() {
   try {
     users.value = await userService.list()
     // The tag is a nicety: the list still works when the primary user can't be loaded.
+    await loadInviteCount()
     primaryUserId.value = (await billingService.primaryUser().catch(() => null))?.id ?? null
     archivedUsers.value = null
     if (showingArchived.value) archivedUsers.value = await userService.list(true)
@@ -73,11 +74,16 @@ const filteredUsers = computed(() => {
 })
 
 const activeCount = computed(() => users.value.filter((user) => userStatus(user) === 'Active').length)
-const inviteCount = computed(() => users.value.filter((user) => userStatus(user) === 'Invited').length)
+/** Invitations sent and not yet accepted or expired (the server counts them; they are not users until accepted). */
+const inviteCount = ref(0)
+async function loadInviteCount() {
+  inviteCount.value = await invitationService.pendingCount().catch(() => inviteCount.value)
+}
 const adminCount = computed(() => users.value.filter((user) => hasAdminRole(userRoleNames(user))).length)
 
 const inviteOpen = ref(false)
 const inviteText = ref('')
+const inviteRole = ref<RoleEnum | null>(null)
 const inviting = ref(false)
 const inviteError = ref('')
 const inviteResults = ref<InvitationResult[]>([])
@@ -86,17 +92,19 @@ const inviteEmails = computed(() => inviteText.value.split(/[\s,;]+/).filter(Boo
 
 function openInvite() {
   inviteText.value = ''
+  inviteRole.value = null
   inviteError.value = ''
   inviteResults.value = []
   inviteOpen.value = true
 }
 
 async function sendInvites() {
-  if (inviting.value || !inviteEmails.value.length) return
+  if (inviting.value || !inviteEmails.value.length || !inviteRole.value) return
   inviting.value = true
   inviteError.value = ''
   try {
-    inviteResults.value = await invitationService.invite(inviteEmails.value)
+    inviteResults.value = await invitationService.invite(inviteEmails.value, inviteRole.value)
+    void loadInviteCount()
     // Leave only the addresses that still need attention, so they can be corrected and sent again.
     inviteText.value = inviteResults.value.filter((item) => item.status === 'INVALID_EMAIL' || item.status === 'SEND_FAILED').map((item) => item.email).join('\n')
   } catch (reason) {
@@ -175,13 +183,17 @@ function statusSeverity(status: UserStatus) {
       <Dialog v-model:visible="inviteOpen" modal header="Invite users" :style="{ width: '34rem', maxWidth: 'calc(100vw - 2rem)' }">
         <p class="mt-0 mb-3 text-sm leading-6 text-[#667085]">Enter up to 50 email addresses, separated by commas, spaces or new lines. Each person gets a link to register for your workspace. Links expire after a week.</p>
         <Textarea v-model="inviteText" rows="5" class="w-full" placeholder="jane@example.com, sam@example.com" :disabled="inviting" auto-resize />
+        <label class="mt-4 grid gap-1 text-sm font-semibold">Role
+          <Select v-model="inviteRole" :options="INVITE_ROLES" placeholder="Choose a role" class="w-full" :disabled="inviting" />
+          <span class="font-normal text-[#7d8698]">{{ inviteRole && MOBILE_ROLES.includes(inviteRole) ? 'They get a registration link and the mobile app download links.' : 'Given to everyone in this batch when they register.' }}</span>
+        </label>
         <Message v-if="inviteError" severity="error" :closable="false" class="mt-4">{{ inviteError }}</Message>
         <ul v-if="inviteResults.length" class="mt-4 mb-0 grid list-none gap-2 p-0">
           <li v-for="item in inviteResults" :key="item.email" class="flex items-center justify-between gap-3 text-sm"><span class="break-all">{{ item.email }}</span><Tag :value="inviteLabels[item.status]" :severity="inviteSeverity(item.status)" /></li>
         </ul>
         <template #footer>
           <Button :label="inviteResults.length ? 'Done' : 'Cancel'" severity="secondary" text :disabled="inviting" @click="inviteOpen = false" />
-          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="pi pi-send" :loading="inviting" :disabled="!inviteEmails.length" @click="sendInvites" />
+          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="pi pi-send" :loading="inviting" :disabled="!inviteEmails.length || !inviteRole" @click="sendInvites" />
         </template>
       </Dialog>
     </main>

@@ -29,10 +29,19 @@ class InvitationService extends BaseApiService {
     super(authentication)
   }
 
-  /** Emails each address a registration link (`POST /api/invitations`, up to 50). Requires the Admin or Super Admin role. */
-  async invite(emails: string[]): Promise<InvitationResult[]> {
-    const payload = await this.data<InvitationResult[] | null>(await this.post('/invitations', { emails }), 'Unable to send the invitations.')
+  /**
+   * Emails each address a registration link (`POST /api/invitations`, up to 50). `role` is given to each person when they
+   * register; Property Manager, QA and Technician get the mobile registration email. Requires the Admin or Super Admin role.
+   */
+  async invite(emails: string[], role?: string): Promise<InvitationResult[]> {
+    const payload = await this.data<InvitationResult[] | null>(await this.post('/invitations', { emails, role }), 'Unable to send the invitations.')
     return Array.isArray(payload) ? payload : []
+  }
+
+  /** How many invitations to the signed-in user's tenant are waiting: sent, not yet accepted or expired (`GET /invitations/pending-count`). */
+  async pendingCount(): Promise<number> {
+    const payload = await this.data<{ count: number } | null>(await this.get('/invitations/pending-count'), 'Unable to load the pending invitations.')
+    return payload?.count ?? 0
   }
 
   /** The invitation behind a registration link. Anonymous: an unknown, used or expired token answers 404. */
