@@ -118,6 +118,11 @@ function jobClasses(item: ScheduleItem) {
   ]
 }
 
+/** Status colors, plus a red border for an alerted job (inline so no other border rule can override it). */
+function jobStyle(item: ScheduleItem) {
+  return item.alert ? { ...jobStatusStyle(item.status), borderColor: '#ff4d4f' } : jobStatusStyle(item.status)
+}
+
 const visibleResources = computed(() => resources.value)
 
 const visibleDays = computed(() => {
@@ -593,7 +598,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 ><i class="pi pi-comment mt-[.12rem] text-[.7rem] text-[#7a84c8]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
                 <button
                   v-for="item in jobsFor(resource.id, day)" :key="item.id"
-                  :class="jobClasses(item)" :style="jobStatusStyle(item.status)"
+                  :class="jobClasses(item)" :style="jobStyle(item)"
                   draggable="true" :title="`${item.property}\n${item.detail}\nStatus: ${item.status}`" type="button"
                   @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)"
                   @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day, item.id)"
@@ -617,7 +622,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
     <Drawer v-model:visible="queueOpen" header="Unscheduled jobs" position="right" :modal="false">
       <p class="mt-0 mb-4 leading-6 text-[#778195]">Drag a job from this queue onto a team member’s day.</p>
       <div v-if="unscheduledJobs.length" class="grid gap-[.65rem]">
-        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] p-[.85rem]" :style="jobStatusStyle(item.status)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
+        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] p-[.85rem]" :class="item.alert ? '!border-2' : ''" :style="jobStyle(item)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
           <span class="text-[.72rem] font-extrabold uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small>{{ item.status }}</small>
         </article>
       </div>
