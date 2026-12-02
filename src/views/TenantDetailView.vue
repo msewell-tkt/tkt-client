@@ -219,7 +219,7 @@ async function removeUser() {
     <AppHeader />
 
     <main class="mx-auto w-[min(1320px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
-      <RouterLink to="/tenants" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#5962d8]"><i class="pi pi-arrow-left text-xs" /> All tenants</RouterLink>
+      <RouterLink to="/tenants" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#5962d8]"><i class="bi bi-arrow-left text-xs" /> All tenants</RouterLink>
 
       <Message v-if="loadError" severity="error" :closable="false" class="mb-5">{{ loadError }} <Button label="Try again" text size="small" @click="load" /></Message>
       <div v-else-if="loading" class="grid place-items-center py-16"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" aria-label="Loading tenant" /></div>
@@ -232,10 +232,10 @@ async function removeUser() {
             <p class="mt-3 mb-0 text-[#717b8f]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}<template v-if="tenant.timeZone"> · {{ tenant.timeZone }}</template></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined :disabled="busy" @click="openEdit" />
-            <Button v-if="!tenant.archived" label="Archive" icon="pi pi-inbox" severity="secondary" outlined :disabled="busy || isCurrentTenant" :title="isCurrentTenant ? 'You can’t archive the tenant you’re signed in to' : undefined" @click="archiveOpen = true" />
-            <Button v-else label="Restore" icon="pi pi-replay" severity="secondary" outlined :loading="busy" @click="saveTenant({ archived: false })" />
-            <Button label="Invite users" icon="pi pi-user-plus" :disabled="tenant.archived" @click="openInvite" />
+            <Button label="Edit" icon="bi bi-pencil" severity="secondary" outlined :disabled="busy" @click="openEdit" />
+            <Button v-if="!tenant.archived" label="Archive" icon="bi bi-inbox" severity="secondary" outlined :disabled="busy || isCurrentTenant" :title="isCurrentTenant ? 'You can’t archive the tenant you’re signed in to' : undefined" @click="archiveOpen = true" />
+            <Button v-else label="Restore" icon="bi bi-arrow-counterclockwise" severity="secondary" outlined :loading="busy" @click="saveTenant({ archived: false })" />
+            <Button label="Invite users" icon="bi bi-person-plus" :disabled="tenant.archived" @click="openInvite" />
           </div>
         </section>
 
@@ -246,16 +246,16 @@ async function removeUser() {
         <section class="mb-5 flex items-center gap-5 rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)] max-[560px]:flex-col max-[560px]:items-start">
           <div class="relative grid h-20 w-40 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] bg-[#f6f7fb] text-[#8a93a5]">
             <TenantLogo v-if="tenant.logoUpdated" :tenant-id="tenant.id" :version="tenant.logoUpdated" :alt="`${tenant.name} logo`" img-class="absolute inset-0 h-full w-full object-contain p-2">
-              <i class="pi pi-image text-2xl" />
+              <i class="bi bi-image text-2xl" />
             </TenantLogo>
-            <i v-else class="pi pi-image text-2xl" />
+            <i v-else class="bi bi-image text-2xl" />
           </div>
           <div class="grid gap-2">
             <div><h2 class="m-0 text-base">Logo</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Shown in the app header and on the sign-in page. PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</p></div>
             <div class="flex flex-wrap gap-2">
               <input ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" class="hidden" @change="chooseLogo">
-              <Button :label="tenant.logoUpdated ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" :loading="busy" @click="logoInput?.click()" />
-              <Button v-if="tenant.logoUpdated" label="Remove" icon="pi pi-trash" severity="danger" text size="small" :disabled="busy" @click="removeLogo" />
+              <Button :label="tenant.logoUpdated ? 'Replace logo' : 'Upload logo'" icon="bi bi-upload" severity="secondary" outlined size="small" :loading="busy" @click="logoInput?.click()" />
+              <Button v-if="tenant.logoUpdated" label="Remove" icon="bi bi-trash" severity="danger" text size="small" :disabled="busy" @click="removeLogo" />
             </div>
           </div>
         </section>
@@ -280,7 +280,7 @@ async function removeUser() {
                   <td class="px-4 py-4 text-sm font-semibold">{{ userRoleNames(user).join(', ') || '—' }}</td>
                   <td class="px-4 py-4"><Tag :value="userStatus(user)" :severity="statusSeverity(userStatus(user))" /></td>
                   <td class="px-4 py-4 text-sm text-[#697386]">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</td>
-                  <td class="px-4 py-4 text-right"><Button v-if="user.id !== tenant.primaryUserId" icon="pi pi-star" severity="secondary" text rounded aria-label="Make primary user" :disabled="busy || !canBePrimaryUser(user)" :title="canBePrimaryUser(user) ? 'Make primary user (billing contact)' : 'Only an active Admin can be the primary user'" @click="makePrimary(user)" /><Button icon="pi pi-user-minus" severity="danger" text rounded aria-label="Remove from tenant" :disabled="busy || user.id === currentUserId" :title="user.id === currentUserId ? 'You can’t remove yourself' : 'Remove from tenant'" @click="removing = user" /></td>
+                  <td class="px-4 py-4 text-right"><Button v-if="user.id !== tenant.primaryUserId" icon="bi bi-star" severity="secondary" text rounded aria-label="Make primary user" :disabled="busy || !canBePrimaryUser(user)" :title="canBePrimaryUser(user) ? 'Make primary user (billing contact)' : 'Only an active Admin can be the primary user'" @click="makePrimary(user)" /><Button icon="bi bi-person-dash" severity="danger" text rounded aria-label="Remove from tenant" :disabled="busy || user.id === currentUserId" :title="user.id === currentUserId ? 'You can’t remove yourself' : 'Remove from tenant'" @click="removing = user" /></td>
                 </tr>
               </tbody>
             </table>
@@ -299,7 +299,7 @@ async function removeUser() {
         <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="editOpen = false" />
-          <Button label="Save" icon="pi pi-check" :loading="busy" :disabled="!nameDraft.trim() || !edited" @click="saveEdit" />
+          <Button label="Save" icon="bi bi-check-lg" :loading="busy" :disabled="!nameDraft.trim() || !edited" @click="saveEdit" />
         </template>
       </Dialog>
 
@@ -307,7 +307,7 @@ async function removeUser() {
         <p class="mt-0 leading-6 text-[#667085]"><strong>{{ tenant?.name }}</strong> will disappear from every tenant list and no one will be able to sign in to it; anyone signed in loses access immediately. Its data is kept, and you can restore it from the Archived filter on the tenants list.</p>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="archiveOpen = false" />
-          <Button label="Archive" icon="pi pi-inbox" severity="danger" :loading="busy" @click="saveTenant({ archived: true })" />
+          <Button label="Archive" icon="bi bi-inbox" severity="danger" :loading="busy" @click="saveTenant({ archived: true })" />
         </template>
       </Dialog>
 
@@ -324,7 +324,7 @@ async function removeUser() {
         </ul>
         <template #footer>
           <Button :label="inviteResults.length ? 'Done' : 'Cancel'" severity="secondary" text :disabled="inviting" @click="inviteOpen = false" />
-          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="pi pi-send" :loading="inviting" :disabled="!inviteEmails.length || !inviteRole" @click="sendInvites" />
+          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="bi bi-send" :loading="inviting" :disabled="!inviteEmails.length || !inviteRole" @click="sendInvites" />
         </template>
       </Dialog>
 
@@ -332,7 +332,7 @@ async function removeUser() {
         <p class="mt-0 leading-6 text-[#667085]"><strong>{{ removing ? userName(removing) : '' }}</strong> will lose access to <strong>{{ tenant?.name }}</strong>, along with their roles and property links there. Their account and any other workspaces are kept.</p>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="removing = null" />
-          <Button label="Remove" icon="pi pi-user-minus" severity="danger" :loading="busy" @click="removeUser" />
+          <Button label="Remove" icon="bi bi-person-dash" severity="danger" :loading="busy" @click="removeUser" />
         </template>
       </Dialog>
     </main>

@@ -85,7 +85,7 @@ async function save() {
         <p v-if="preview" class="mt-3 mb-0 text-sm text-[#697386]">It is now {{ preview }} there.</p>
         <p v-if="!canEdit" class="mt-3 mb-0 text-sm text-[#8a93a5]">Only an Admin can change this.</p>
         <div v-else class="mt-5 flex justify-end">
-          <Button type="button" label="Save" icon="pi pi-check" :disabled="!changed" :loading="saving" @click="save" />
+          <Button type="button" label="Save" icon="bi bi-check-lg" :disabled="!changed" :loading="saving" @click="save" />
         </div>
       </section>
     </main>

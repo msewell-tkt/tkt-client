@@ -119,16 +119,16 @@ function onDeleted(id: string) {
     <main class="mx-auto w-[min(1500px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
       <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:items-start">
         <div><p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Operations</p><h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Work orders</h1><p class="mt-3 mb-0 text-[#717b8f] max-[580px]:hidden">Schedule, assign, and dispatch every job from one place.</p></div>
-        <Button icon="pi pi-plus" label="New work order" size="large" @click="addOrder" />
+        <Button icon="bi bi-plus-lg" label="New work order" size="large" @click="addOrder" />
       </section>
 
       <section class="mb-5 grid grid-cols-3 gap-3 max-[680px]:grid-cols-1">
-        <div v-for="stat in [{ icon: 'pi-briefcase', value: total, label: 'Work orders', color: 'bg-[#eceeff] text-[#5962d8]' }, { icon: 'pi-clock', value: openJobs, label: 'Open jobs', color: 'bg-[#fff2d8] text-[#b87814]' }, { icon: 'pi-check-circle', value: closedJobs, label: 'Closed jobs', color: 'bg-[#e2f7f1] text-[#138c74]' }]" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]"><span :class="['grid h-10 w-10 place-items-center rounded-xl', stat.color]"><i :class="['pi', stat.icon]" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ stat.value }}</strong><small class="text-[#7d8698]">{{ stat.label }}</small></div></div>
+        <div v-for="stat in [{ icon: 'bi-briefcase', value: total, label: 'Work orders', color: 'bg-[#eceeff] text-[#5962d8]' }, { icon: 'bi-clock', value: openJobs, label: 'Open jobs', color: 'bg-[#fff2d8] text-[#b87814]' }, { icon: 'bi-check-circle', value: closedJobs, label: 'Closed jobs', color: 'bg-[#e2f7f1] text-[#138c74]' }]" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]"><span :class="['grid h-10 w-10 place-items-center rounded-xl', stat.color]"><i :class="['bi', stat.icon]" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ stat.value }}</strong><small class="text-[#7d8698]">{{ stat.label }}</small></div></div>
       </section>
 
       <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
         <div class="flex items-center gap-3 border-b border-[#e8ebf1] px-5 py-4 max-[760px]:flex-col max-[760px]:items-stretch">
-          <div class="relative min-w-0 flex-1"><i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" /><InputText v-model="query" class="w-full !pl-10" placeholder="Search order, unit, property, reporter…" /></div>
+          <div class="relative min-w-0 flex-1"><i class="bi bi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" /><InputText v-model="query" class="w-full !pl-10" placeholder="Search order, unit, property, reporter…" /></div>
           <Select v-model="propertyFilter" :options="propertyOptions" class="w-60 max-[760px]:w-full" aria-label="Filter by property" />
           <Select v-model="statusFilter" :options="statusOptions" class="w-45 max-[760px]:w-full" aria-label="Filter by status" />
         </div>
@@ -140,12 +140,12 @@ function onDeleted(id: string) {
             <span class="min-w-0"><span class="block overflow-hidden text-[.9rem] font-bold text-ellipsis whitespace-nowrap text-[#293246]">{{ order.property?.name || 'Unknown property' }}</span><small class="mt-1 block text-[#8a93a4]">WO #{{ order.num || '—' }} · {{ jobCount(order) }} job{{ jobCount(order) === 1 ? '' : 's' }}</small></span>
             <span class="text-[.84rem] text-[#4e586d] max-[960px]:hidden">{{ order.created ? formatDate(order.created) : '—' }}</span><span class="text-[.84rem] font-semibold text-[#4e586d] max-[960px]:hidden">{{ order.unit }}</span>
             <span class="max-[960px]:row-start-2"><span :class="['inline-flex rounded-full px-2.5 py-1 text-[.72rem] font-bold', statusClass(order.status ?? '')]">{{ order.status }}</span></span>
-            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[960px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#9aa2b0]" />{{ userName(order.reportedBy) || '—' }}</span>
+            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[960px]:hidden"><i class="bi bi-person mr-2 text-xs text-[#9aa2b0]" />{{ userName(order.reportedBy) || '—' }}</span>
             <span class="max-[960px]:hidden"><span class="text-[.8rem] font-semibold text-[#596276]">{{ openJobCount(order) }} of {{ jobCount(order) }}</span></span>
-            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8] max-[960px]:col-start-2 max-[960px]:row-span-2 max-[960px]:row-start-1"><i class="pi pi-chevron-right text-xs" /></span>
+            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8] max-[960px]:col-start-2 max-[960px]:row-span-2 max-[960px]:row-start-1"><i class="bi bi-chevron-right text-xs" /></span>
           </button>
         </div>
-        <div v-else-if="!loadError" class="grid min-h-64 place-items-center px-6 py-12 text-center"><div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="pi pi-filter-slash" /></span><strong class="mt-4 block">No work orders found</strong><p class="mt-1 text-sm text-[#858ea0]">Try a different search, property or status.</p></div></div>
+        <div v-else-if="!loadError" class="grid min-h-64 place-items-center px-6 py-12 text-center"><div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="bi bi-funnel" /></span><strong class="mt-4 block">No work orders found</strong><p class="mt-1 text-sm text-[#858ea0]">Try a different search, property or status.</p></div></div>
         <div v-if="workOrders.length && workOrders.length < total" class="flex justify-center border-t border-[#e8ebf1] p-4"><Button type="button" label="Load more" severity="secondary" text :loading="loading" @click="loadOrders(true)" /></div>
       </section>
     </main>

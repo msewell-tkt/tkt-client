@@ -169,13 +169,13 @@ onMounted(load)
         <div v-if="images.length" class="flex flex-wrap gap-2">
           <span v-for="(file, index) in images" :key="index" class="inline-flex items-center gap-2 rounded-full bg-[#eef1f6] px-3 py-1 text-xs">
             {{ file.name }}
-            <button type="button" class="cursor-pointer border-0 bg-transparent p-0" :aria-label="`Remove ${file.name}`" @click="images.splice(index, 1)"><i class="pi pi-times" /></button>
+            <button type="button" class="cursor-pointer border-0 bg-transparent p-0" :aria-label="`Remove ${file.name}`" @click="images.splice(index, 1)"><i class="bi bi-x-lg" /></button>
           </span>
         </div>
         <div class="flex items-center justify-between gap-3">
           <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple class="hidden" @change="pick" />
-          <Button type="button" label="Add photos" icon="pi pi-image" severity="secondary" outlined :disabled="sending" @click="fileInput?.click()" />
-          <Button type="submit" label="Send" icon="pi pi-send" :loading="sending" :disabled="sending" />
+          <Button type="button" label="Add photos" icon="bi bi-image" severity="secondary" outlined :disabled="sending" @click="fileInput?.click()" />
+          <Button type="submit" label="Send" icon="bi bi-send" :loading="sending" :disabled="sending" />
         </div>
       </form>
     </div>

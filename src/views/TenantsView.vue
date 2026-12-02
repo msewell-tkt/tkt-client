@@ -56,14 +56,14 @@ const totalUsers = computed(() => tenants.value.reduce((sum, tenant) => sum + te
 
       <template v-else>
         <section class="mb-5 grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
-          <div class="flex items-center gap-3 rounded-2xl border border-[#e2e6ef] bg-white p-4"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="pi pi-sitemap" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ tenants.length }}</strong><small class="text-[#7d8698]">{{ showArchived ? 'Archived tenants' : 'Tenants' }}</small></div></div>
-          <div class="flex items-center gap-3 rounded-2xl border border-[#e2e6ef] bg-white p-4"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] text-[#0f9279]"><i class="pi pi-users" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ totalUsers }}</strong><small class="text-[#7d8698]">Active memberships</small></div></div>
+          <div class="flex items-center gap-3 rounded-2xl border border-[#e2e6ef] bg-white p-4"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="bi bi-diagram-3" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ tenants.length }}</strong><small class="text-[#7d8698]">{{ showArchived ? 'Archived tenants' : 'Tenants' }}</small></div></div>
+          <div class="flex items-center gap-3 rounded-2xl border border-[#e2e6ef] bg-white p-4"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] text-[#0f9279]"><i class="bi bi-people" /></span><div><strong class="block text-xl tracking-[-.03em]">{{ totalUsers }}</strong><small class="text-[#7d8698]">Active memberships</small></div></div>
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
           <div class="flex items-center justify-between gap-3 border-b border-[#e8ebf1] px-5 py-4 max-[560px]:flex-col max-[560px]:items-stretch">
             <div class="relative w-full max-w-[430px]">
-              <i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
+              <i class="bi bi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
               <InputText v-model="search" class="w-full !pl-10" placeholder="Search tenants…" />
             </div>
             <label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="showArchived" binary input-id="show-archived" />Archived</label>
@@ -74,10 +74,10 @@ const totalUsers = computed(() => tenants.value.reduce((sum, tenant) => sum + te
               <thead class="bg-[#fafbfc] text-[.7rem] tracking-[.08em] text-[#7d8698] uppercase"><tr><th class="px-5 py-3.5">Tenant</th><th class="px-4 py-3.5">Users</th><th class="px-4 py-3.5">Created</th><th class="w-12 px-4 py-3.5" /></tr></thead>
               <tbody>
                 <tr v-for="tenant in filtered" :key="tenant.id" class="cursor-pointer border-t border-[#edf0f4] transition-colors hover:bg-[#f8f9fd]" @click="router.push(`/tenants/${tenant.id}`)">
-                  <td class="px-5 py-4"><div class="flex items-center gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#e6e9f2] bg-[#f6f7fb] text-[#8a93a5]"><img v-if="tenant.logoUpdated" :src="tenantService.logoUrl(tenant.id, tenant.logoUpdated)" alt="" class="h-full w-full object-contain"><i v-else class="pi pi-building text-sm" /></span><strong class="text-sm">{{ tenant.name }}</strong><Tag v-if="tenant.archived" value="Archived" severity="secondary" /></div></td>
+                  <td class="px-5 py-4"><div class="flex items-center gap-3"><span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#e6e9f2] bg-[#f6f7fb] text-[#8a93a5]"><img v-if="tenant.logoUpdated" :src="tenantService.logoUrl(tenant.id, tenant.logoUpdated)" alt="" class="h-full w-full object-contain"><i v-else class="bi bi-building text-sm" /></span><strong class="text-sm">{{ tenant.name }}</strong><Tag v-if="tenant.archived" value="Archived" severity="secondary" /></div></td>
                   <td class="px-4 py-4 text-sm">{{ tenant.userCount }}</td>
                   <td class="px-4 py-4 text-sm text-[#697386]">{{ formatTimestamp(tenant.created ?? null) }}</td>
-                  <td class="px-4 py-4"><Button icon="pi pi-chevron-right" severity="secondary" text rounded aria-label="View tenant" /></td>
+                  <td class="px-4 py-4"><Button icon="bi bi-chevron-right" severity="secondary" text rounded aria-label="View tenant" /></td>
                 </tr>
               </tbody>
             </table>

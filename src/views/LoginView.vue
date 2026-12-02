@@ -8,9 +8,9 @@
         One calm workspace for your team, your properties, and the work that connects them.
       </p>
       <div class="grid gap-4 text-[.92rem] text-[#e5e9f8] [&_i]:mr-[.7rem] [&_i]:text-[#8de1ce]">
-        <span><i class="pi pi-check-circle" /> Tenant-aware access</span>
-        <span><i class="pi pi-check-circle" /> Secure session renewal</span>
-        <span><i class="pi pi-check-circle" /> Clear operational overview</span>
+        <span><i class="bi bi-check-circle" /> Tenant-aware access</span>
+        <span><i class="bi bi-check-circle" /> Secure session renewal</span>
+        <span><i class="bi bi-check-circle" /> Clear operational overview</span>
       </div>
     </section>
 
@@ -44,7 +44,7 @@
               </label>
             </div>
 
-            <Button type="submit" label="Continue" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" :disabled="!selectedTenantId" fluid />
+            <Button type="submit" label="Continue" icon="bi bi-arrow-right" icon-pos="right" :loading="loading" :disabled="!selectedTenantId" fluid />
             <Button type="button" label="Back" severity="secondary" variant="text" size="small" @click="changeEmail" />
           </form>
 
@@ -62,7 +62,7 @@
               />
             </div>
 
-            <Button type="submit" label="Email me a PIN" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" fluid />
+            <Button type="submit" label="Email me a PIN" icon="bi bi-arrow-right" icon-pos="right" :loading="loading" fluid />
           </form>
 
           <form v-else class="mt-5 grid gap-5" @submit.prevent="verifyPin">
@@ -82,14 +82,14 @@
               />
             </div>
 
-            <Button type="submit" label="Verify PIN" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" fluid />
+            <Button type="submit" label="Verify PIN" icon="bi bi-arrow-right" icon-pos="right" :loading="loading" fluid />
             <div class="flex justify-between gap-2">
               <Button type="button" label="Use a different email" severity="secondary" variant="text" size="small" @click="changeEmail" />
               <Button type="button" label="Resend PIN" severity="secondary" variant="text" size="small" :loading="resending" @click="resendPin" />
             </div>
           </form>
 
-          <p class="mt-6 mb-0 text-center text-xs text-[#7a8498] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="pi pi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
+          <p class="mt-6 mb-0 text-center text-xs text-[#7a8498] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="bi bi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
         </template>
       </Card>
     </section>

@@ -19,7 +19,7 @@
           <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">Welcome to {{ invitation.tenantName }}</h2>
           <p v-if="invitation.existingUser" class="mt-[.7rem] mb-6 leading-6 text-[#697386]">Your existing account now has access to this workspace. Sign in with a PIN to get started.</p>
           <p v-else class="mt-[.7rem] mb-6 leading-6 text-[#697386]">We sent a PIN to <strong>{{ invitation.email }}</strong>. Enter it on the sign-in page to finish setting up your account.</p>
-          <Button label="Continue to sign in" icon="pi pi-arrow-right" icon-pos="right" :loading="signingOut" fluid @click="goToLogin" />
+          <Button label="Continue to sign in" icon="bi bi-arrow-right" icon-pos="right" :loading="signingOut" fluid @click="goToLogin" />
         </template>
 
         <template v-else-if="invitation">
@@ -37,7 +37,7 @@
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Phone <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" autocomplete="tel" fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="mobile">Mobile <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="mobile" v-model.trim="form.mobile" type="tel" autocomplete="tel" fluid /></div>
             </template>
-            <Button type="submit" :label="invitation.existingUser ? 'Accept invitation' : 'Create my account'" icon="pi pi-arrow-right" icon-pos="right" :loading="submitting" class="col-span-full" fluid />
+            <Button type="submit" :label="invitation.existingUser ? 'Accept invitation' : 'Create my account'" icon="bi bi-arrow-right" icon-pos="right" :loading="submitting" class="col-span-full" fluid />
           </form>
         </template>
       </template>

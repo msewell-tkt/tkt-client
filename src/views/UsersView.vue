@@ -142,7 +142,7 @@ function statusSeverity(status: UserStatus) {
           <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Users</h1>
           <p class="mt-3 mb-0 text-[#717b8f] max-[580px]:hidden">Manage your team, roles, and property access.</p>
         </div>
-        <Button label="Invite users" icon="pi pi-user-plus" @click="openInvite" />
+        <Button label="Invite users" icon="bi bi-person-plus" @click="openInvite" />
       </section>
 
       <Message v-if="loadError" severity="error" :closable="false" class="mb-5">{{ loadError }} <Button label="Try again" text size="small" @click="load" /></Message>
@@ -150,8 +150,8 @@ function statusSeverity(status: UserStatus) {
 
       <template v-else>
       <section class="mb-5 grid grid-cols-3 gap-3 max-[680px]:grid-cols-1">
-        <div v-for="stat in [{ icon: 'pi-users', value: activeCount, label: 'Active users', color: 'bg-[#eceeff] text-[#5962d8]' }, { icon: 'pi-envelope', value: inviteCount, label: 'Pending invites', color: 'bg-[#fff2d8] text-[#b87814]' }, { icon: 'pi-shield', value: adminCount, label: 'Managers & admins', color: 'bg-[#e2f7f1] text-[#138c74]' }]" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
-          <span :class="['grid h-10 w-10 place-items-center rounded-xl', stat.color]"><i :class="['pi', stat.icon]" /></span>
+        <div v-for="stat in [{ icon: 'bi-people', value: activeCount, label: 'Active users', color: 'bg-[#eceeff] text-[#5962d8]' }, { icon: 'bi-envelope', value: inviteCount, label: 'Pending invites', color: 'bg-[#fff2d8] text-[#b87814]' }, { icon: 'bi-shield', value: adminCount, label: 'Managers & admins', color: 'bg-[#e2f7f1] text-[#138c74]' }]" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
+          <span :class="['grid h-10 w-10 place-items-center rounded-xl', stat.color]"><i :class="['bi', stat.icon]" /></span>
           <div><strong class="block text-xl tracking-[-.03em]">{{ stat.value }}</strong><small class="text-[#7d8698]">{{ stat.label }}</small></div>
         </div>
       </section>
@@ -159,7 +159,7 @@ function statusSeverity(status: UserStatus) {
       <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
         <div class="flex items-center justify-between gap-3 border-b border-[#e8ebf1] px-5 py-4 max-[760px]:flex-col max-[760px]:items-stretch">
           <div class="relative w-full max-w-[430px] max-[760px]:max-w-none">
-            <i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
+            <i class="bi bi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
             <InputText v-model="search" class="w-full !pl-10" placeholder="Search users…" />
           </div>
           <div class="flex gap-2 max-[520px]:grid max-[520px]:grid-cols-2">
@@ -178,12 +178,12 @@ function statusSeverity(status: UserStatus) {
                 <td class="px-4 py-4 text-sm text-[#5f687b]">{{ user.phone || user.mobile || '—' }}</td>
                 <td class="px-4 py-4"><Tag :value="userStatus(user)" :severity="statusSeverity(userStatus(user))" /></td>
                 <td class="px-4 py-4 text-sm text-[#697386]">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</td>
-                <td class="px-4 py-4"><Button icon="pi pi-chevron-right" severity="secondary" text rounded aria-label="View user" /></td>
+                <td class="px-4 py-4"><Button icon="bi bi-chevron-right" severity="secondary" text rounded aria-label="View user" /></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div v-if="!filteredUsers.length" class="px-6 py-16 text-center"><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="pi pi-search" /></span><strong class="mt-4 block">No users found</strong><p class="mt-1 text-sm text-[#858ea0]">Try changing your search or filters.</p></div>
+        <div v-if="!filteredUsers.length" class="px-6 py-16 text-center"><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="bi bi-search" /></span><strong class="mt-4 block">No users found</strong><p class="mt-1 text-sm text-[#858ea0]">Try changing your search or filters.</p></div>
         <div class="border-t border-[#e8ebf1] px-5 py-3 text-xs text-[#858ea0]">Showing {{ filteredUsers.length }} of {{ shown.length }} {{ showingArchived ? 'archived users' : 'users' }}</div>
       </section>
       </template>
@@ -208,7 +208,7 @@ function statusSeverity(status: UserStatus) {
         </ul>
         <template #footer>
           <Button :label="inviteResults.length ? 'Done' : 'Cancel'" severity="secondary" text :disabled="inviting" @click="inviteOpen = false" />
-          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="pi pi-send" :loading="inviting" :disabled="!inviteEmails.length || !inviteRole" @click="sendInvites" />
+          <Button :label="inviteEmails.length > 1 ? `Send ${inviteEmails.length} invitations` : 'Send invitation'" icon="bi bi-send" :loading="inviting" :disabled="!inviteEmails.length || !inviteRole" @click="sendInvites" />
         </template>
       </Dialog>
     </main>

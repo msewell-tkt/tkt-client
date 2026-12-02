@@ -19,7 +19,7 @@
           <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">{{ result.tenantName }} is ready</h2>
           <p v-if="result.existingUser" class="mt-[.7rem] mb-6 leading-6 text-[#697386]">Your existing account is now the administrator of this workspace. Sign in with a PIN to get started, then invite your team from the Users page.</p>
           <p v-else class="mt-[.7rem] mb-6 leading-6 text-[#697386]">We sent a PIN to <strong>{{ result.email }}</strong>. Enter it on the sign-in page, then invite your team from the Users page.</p>
-          <Button label="Continue to sign in" icon="pi pi-arrow-right" icon-pos="right" :loading="signingOut" fluid @click="goToLogin" />
+          <Button label="Continue to sign in" icon="bi bi-arrow-right" icon-pos="right" :loading="signingOut" fluid @click="goToLogin" />
         </template>
 
         <template v-else-if="registration">
@@ -28,7 +28,7 @@
           <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">Create {{ registration.tenantName }}</h2>
           <p class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386]">Confirming <strong>{{ registration.email }}</strong> creates your workspace and makes you its administrator.<template v-if="registration.existingUser"> You already have an account with this email, so it will be used.</template></p>
           <Message v-if="error" severity="error" :closable="false" class="mb-5">{{ error }}</Message>
-          <Button label="Confirm and create workspace" icon="pi pi-check" :loading="submitting" fluid @click="confirm" />
+          <Button label="Confirm and create workspace" icon="bi bi-check-lg" :loading="submitting" fluid @click="confirm" />
         </template>
       </template>
     </Card>

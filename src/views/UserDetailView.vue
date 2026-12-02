@@ -13,7 +13,7 @@ const backToUsers = () => router.push('/users')
     <AppHeader />
 
     <main class="mx-auto w-[min(1180px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
-      <RouterLink class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#667085] hover:text-[#5962d8]" to="/users"><i class="pi pi-arrow-left" /> Back to users</RouterLink>
+      <RouterLink class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#667085] hover:text-[#5962d8]" to="/users"><i class="bi bi-arrow-left" /> Back to users</RouterLink>
 
       <UserDetail :key="String(route.params.id)" :user-id="String(route.params.id)" @removed="backToUsers" @back="backToUsers" />
     </main>
