@@ -45,8 +45,7 @@
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="first-name">First name</label><InputText id="first-name" v-model.trim="form.firstName" maxlength="45" autocomplete="given-name" required fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="last-name">Last name</label><InputText id="last-name" v-model.trim="form.lastName" maxlength="45" autocomplete="family-name" required fluid /></div>
               <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="email">Email address</label><InputText id="email" v-model.trim="form.email" type="email" maxlength="128" placeholder="you@company.com" autocomplete="email" required fluid /></div>
-              <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Phone <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
-              <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="mobile">Mobile <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="mobile" v-model.trim="form.mobile" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
+              <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Mobile phone number <span class="font-normal text-[#8a93a5]">{{ form.smsTransactional ? '(required for text messages)' : '(optional)' }}</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" maxlength="15" autocomplete="tel" :required="form.smsTransactional" placeholder="(555) 000-0000" fluid /></div>
               <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="time-zone">Time zone <span class="font-normal text-[#8a93a5]">(shown everywhere in your workspace)</span></label><TimeZoneSelect v-model="form.timeZone" input-id="time-zone" /></div>
               <div class="col-span-full grid gap-2">
                 <label class="text-sm font-bold text-[#323b50]" for="tenant-logo">Logo <span class="font-normal text-[#8a93a5]">(optional)</span></label>
@@ -66,7 +65,8 @@
                   </div>
                 </div>
               </div>
-              <Button type="submit" label="Email me a confirmation link" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" class="col-span-full" fluid />
+              <SmsConsent v-model:sms-transactional="form.smsTransactional" v-model:terms-accepted="form.termsAccepted" />
+              <Button type="submit" label="Email me a confirmation link" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" :disabled="!form.termsAccepted" class="col-span-full" fluid />
             </form>
 
             <p class="mt-6 mb-0 text-center text-sm text-[#697386]">Already have a workspace? <RouterLink class="font-semibold text-[#5962d8] hover:underline" :to="{ name: 'login' }">Sign in</RouterLink></p>
@@ -84,12 +84,13 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
+import SmsConsent from '../components/SmsConsent.vue'
 import TimeZoneSelect from '../components/TimeZoneSelect.vue'
 import { LOGO_TYPES, MAX_LOGO_BYTES } from '../services/TenantService'
 import { tenantRegistrationService } from '../services/TenantRegistrationService'
 import { browserTimeZone } from '../utils/timeZone'
 
-const form = ref({ tenantName: '', firstName: '', lastName: '', email: '', phone: '', mobile: '', timeZone: browserTimeZone() })
+const form = ref({ tenantName: '', firstName: '', lastName: '', email: '', phone: '', smsTransactional: false, termsAccepted: false, timeZone: browserTimeZone() })
 const loading = ref(false)
 const error = ref('')
 const sent = ref(false)

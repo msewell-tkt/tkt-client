@@ -6,7 +6,10 @@ export interface TenantRegistration {
   lastName: string
   email: string
   phone: string
-  mobile: string
+  /** Agreed to transactional text messages; needs a phone number. */
+  smsTransactional: boolean
+  /** Accepted the Terms of Service and Privacy Policy (required). */
+  termsAccepted: boolean
   /** IANA time zone of the new workspace, e.g. `America/New_York`. */
   timeZone: string
 }
@@ -42,7 +45,7 @@ class TenantRegistrationService extends BaseApiService {
   async register(registration: TenantRegistration, logo?: File | null): Promise<void> {
     // Sent as multipart so the optional logo travels with the fields; the API keeps it until the email is confirmed.
     const form = new FormData()
-    Object.entries(registration).forEach(([key, value]) => form.append(key, value))
+    Object.entries(registration).forEach(([key, value]) => form.append(key, String(value)))
     if (logo) form.append('logo', logo)
     const response = await this.post('/public/tenant-registrations', form, { authenticated: false })
     if (!response.ok) throw new Error(await this.errorMessage(response, 'Unable to start your registration.'))

@@ -21,7 +21,10 @@ export interface Registration {
   firstName: string
   lastName: string
   phone: string
-  mobile: string
+  /** Agreed to transactional text messages; needs a phone number. */
+  smsTransactional: boolean
+  /** Accepted the Terms of Service and Privacy Policy (required for a new user). */
+  termsAccepted: boolean
 }
 
 class InvitationService extends BaseApiService {

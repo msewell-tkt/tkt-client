@@ -34,10 +34,10 @@
             <template v-if="!invitation.existingUser">
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="first-name">First name</label><InputText id="first-name" v-model.trim="form.firstName" autocomplete="given-name" required fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="last-name">Last name</label><InputText id="last-name" v-model.trim="form.lastName" autocomplete="family-name" required fluid /></div>
-              <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Phone <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" autocomplete="tel" fluid /></div>
-              <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="mobile">Mobile <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="mobile" v-model.trim="form.mobile" type="tel" autocomplete="tel" fluid /></div>
+              <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Mobile phone number <span class="font-normal text-[#8a93a5]">{{ form.smsTransactional ? '(required for text messages)' : '(optional)' }}</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" maxlength="15" autocomplete="tel" :required="form.smsTransactional" placeholder="(555) 000-0000" fluid /></div>
+              <SmsConsent v-model:sms-transactional="form.smsTransactional" v-model:terms-accepted="form.termsAccepted" />
             </template>
-            <Button type="submit" :label="invitation.existingUser ? 'Accept invitation' : 'Create my account'" icon="pi pi-arrow-right" icon-pos="right" :loading="submitting" class="col-span-full" fluid />
+            <Button type="submit" :label="invitation.existingUser ? 'Accept invitation' : 'Create my account'" icon="pi pi-arrow-right" icon-pos="right" :loading="submitting" :disabled="!invitation.existingUser && !form.termsAccepted" class="col-span-full" fluid />
           </form>
         </template>
       </template>
@@ -53,6 +53,7 @@ import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
+import SmsConsent from '../components/SmsConsent.vue'
 import { auth } from '../auth'
 import { invitationService, type InvitationView } from '../services/InvitationService'
 
@@ -66,7 +67,7 @@ const submitting = ref(false)
 const signingOut = ref(false)
 const error = ref('')
 const done = ref(false)
-const form = ref({ firstName: '', lastName: '', phone: '', mobile: '' })
+const form = ref({ firstName: '', lastName: '', phone: '', smsTransactional: false, termsAccepted: false })
 
 onMounted(async () => {
   try {
