@@ -17,6 +17,7 @@ import { invitationService, type InvitationResult, type InvitationStatus } from 
 import { userService } from '../services/UserService'
 import { billingService } from '../services/BillingService'
 import { formatTimestamp } from '../utils/workOrderFormat'
+import { persistedRef } from '../utils/persistedRef'
 
 const router = useRouter()
 const users = ref<User[]>([])
@@ -25,9 +26,9 @@ const primaryUserId = ref<string | null>(null)
 const archivedUsers = ref<User[] | null>(null)
 const loading = ref(true)
 const loadError = ref('')
-const search = ref('')
-const roleFilter = ref('All roles')
-const statusFilter = ref<'All statuses' | UserStatus>('All statuses')
+const search = persistedRef('users-search', '')
+const roleFilter = persistedRef('users-role', 'All roles')
+const statusFilter = persistedRef<'All statuses' | UserStatus>('users-status', 'All statuses')
 const statuses: Array<'All statuses' | UserStatus> = ['All statuses', 'Active', 'Invited', 'Inactive', 'Archived']
 const showingArchived = computed(() => statusFilter.value === 'Archived')
 /** The users the list works from: the archived ones only when that filter is chosen. */

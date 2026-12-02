@@ -11,6 +11,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
+import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import {
   propertyService,
@@ -23,8 +24,8 @@ import {
 
 type EditorTab = 'info' | 'contacts' | 'services' | 'images'
 
-const search = ref('')
-const showArchived = ref(false)
+const search = persistedRef('properties-search', '')
+const showArchived = persistedRef('properties-archived', false)
 const sortDirection = ref<'asc' | 'desc'>('asc')
 const editorOpen = ref(false)
 const activeTab = ref<EditorTab>('info')

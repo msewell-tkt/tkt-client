@@ -6,6 +6,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
+import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
 import { propertyService, type Property } from '../services/PropertyService'
@@ -14,12 +15,12 @@ import { userName } from '../services/User'
 import { formatDate, jobCount, openJobCount, statusClass } from '../utils/workOrderFormat'
 import { orderRequest } from '../services/inboxNavigation'
 
-const query = ref('')
+const query = persistedRef('workorders-search', '')
 const ALL_STATUSES = 'All'
 const ALL_PROPERTIES = 'All properties'
 const PAGE_SIZE = 50
-const statusFilter = ref(ALL_STATUSES)
-const propertyFilter = ref(ALL_PROPERTIES)
+const statusFilter = persistedRef('workorders-status', ALL_STATUSES)
+const propertyFilter = persistedRef('workorders-property', ALL_PROPERTIES)
 const loading = ref(false)
 const loadError = ref('')
 const total = ref(0)
@@ -62,9 +63,16 @@ async function loadOrders(append = false) {
 }
 
 onMounted(() => {
-  void loadOrders()
-  workOrderService.statuses().then((values) => { statusOptions.value = [ALL_STATUSES, ...values] }).catch(() => {})
-  propertyService.list().then((view) => { properties.value = view.properties }).catch(() => {})
+  workOrderService.statuses().then((values) => {
+    statusOptions.value = [ALL_STATUSES, ...values]
+    // a remembered status that no longer exists is dropped (which reloads the list)
+    if (!statusOptions.value.includes(statusFilter.value)) statusFilter.value = ALL_STATUSES
+  }).catch(() => {})
+  // the remembered property is looked up by name, so the properties come first
+  void propertyService.list().then((view) => { properties.value = view.properties }).catch(() => {}).then(() => {
+    if (propertyFilter.value !== ALL_PROPERTIES && !properties.value.some((item) => item.name === propertyFilter.value)) propertyFilter.value = ALL_PROPERTIES
+    return loadOrders()
+  })
 })
 // Once closed, a reload shouldn't reopen the linked work order.
 watch(drawerOpen, (open) => {

@@ -11,6 +11,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
+import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
@@ -69,7 +70,7 @@ function writePreference(key: string, value: string) {
 /** `YYYY-MM-DD` of the Sunday that starts the week shown, in the tenant's time zone. */
 const weekStart = ref(startOfWeekDay(today()))
 /** Selected user type names; none means no filter. */
-const selectedUserTypes = ref<string[]>([])
+const selectedUserTypes = persistedRef<string[]>('scheduler-user-types', [])
 const userTypes = ref<string[]>([])
 const hideSunday = ref(readPreference('scheduler-show-sunday') !== 'true')
 const hideSaturday = ref(readPreference('scheduler-hide-saturday') === 'true')
@@ -501,6 +502,9 @@ function savePreferences() {
 async function loadUserTypes() {
   try {
     userTypes.value = (await schedulerService.userTypes()).map((type) => type.name).filter(Boolean)
+    // remembered types that no longer exist are dropped
+    const known = selectedUserTypes.value.filter((name) => userTypes.value.includes(name))
+    if (known.length !== selectedUserTypes.value.length) selectedUserTypes.value = known
   } catch {
     // The filter has nothing to offer if the list can't be loaded.
     userTypes.value = []

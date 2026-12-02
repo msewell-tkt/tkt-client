@@ -10,13 +10,14 @@ import ProgressSpinner from 'primevue/progressspinner'
 import AppHeader from '../components/AppHeader.vue'
 import { tenantService, type TenantDetail } from '../services/TenantService'
 import { formatTimestamp } from '../utils/workOrderFormat'
+import { persistedRef } from '../utils/persistedRef'
 
 const router = useRouter()
 const tenants = ref<TenantDetail[]>([])
 const loading = ref(true)
 const loadError = ref('')
-const search = ref('')
-const showArchived = ref(false)
+const search = persistedRef('tenants-search', '')
+const showArchived = persistedRef('tenants-archived', false)
 
 async function load() {
   loading.value = true
