@@ -547,31 +547,31 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
           <p class="mb-[.35rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Resource planning</p>
           <div class="flex items-baseline gap-4 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.35rem]"><h1 class="m-0 text-[2rem] leading-none tracking-[-.04em] text-[#172033] max-[600px]:text-[1.6rem]">{{ monthLabel }}</h1><span class="text-[.9rem] text-[#7a8498]">{{ weekRange }}</span></div>
         </div>
-        <Tag v-if="!loading && !loadError" class="max-[600px]:hidden" :value="`${jobCount} ${jobCount === 1 ? 'job' : 'jobs'} this week`" severity="secondary" icon="bi bi-briefcase" />
+        <Tag v-if="!loading && !loadError" class="max-[600px]:hidden" :value="`${jobCount} ${jobCount === 1 ? 'job' : 'jobs'} this week`" severity="secondary" icon="pi pi-briefcase" />
       </section>
 
       <section class="mx-auto flex min-h-[58px] max-w-[1800px] items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-[#e2e6ef] bg-white px-[.7rem] py-[.55rem] max-[900px]:flex-col max-[900px]:items-stretch" aria-label="Schedule controls">
         <div class="flex items-center gap-1">
           <Button label="Today" severity="secondary" outlined @click="goToToday" />
-          <Button icon="bi bi-chevron-left" severity="secondary" text rounded aria-label="Previous week" @click="shiftWeek(-1)" />
-          <Button icon="bi bi-chevron-right" severity="secondary" text rounded aria-label="Next week" @click="shiftWeek(1)" />
+          <Button icon="pi pi-chevron-left" severity="secondary" text rounded aria-label="Previous week" @click="shiftWeek(-1)" />
+          <Button icon="pi pi-chevron-right" severity="secondary" text rounded aria-label="Next week" @click="shiftWeek(1)" />
         </div>
         <div class="flex items-center gap-1 max-[900px]:flex-wrap max-[900px]:[&_.p-button:last-child]:flex-1">
           <MultiSelect v-model="selectedUserTypes" :options="userTypes" :max-selected-labels="1" selected-items-label="{0} types" placeholder="All types" :filter="userTypes.length > 8" show-clear class="w-48" aria-label="Filter by user type" />
-          <Button icon="bi bi-gear" severity="secondary" text rounded aria-label="Preferences" @click="settingsOpen = true" />
-          <Button icon="bi bi-plus-lg" label="New work order" severity="secondary" outlined @click="newWorkOrder" />
-          <Button icon="bi bi-pencil-square" severity="secondary" text rounded aria-label="Add schedule note" @click="openEventDialog" />
-          <Button icon="bi bi-inbox" severity="secondary" text rounded aria-label="Open unscheduled queue" :badge="unscheduledJobs.length ? String(unscheduledJobs.length) : undefined" @click="queueOpen = true" />
-          <Button icon="bi bi-send" label="Send schedule" :loading="sending" :disabled="loading || !visibleResources.length" @click="sendSchedule" />
+          <Button icon="pi pi-cog" severity="secondary" text rounded aria-label="Preferences" @click="settingsOpen = true" />
+          <Button icon="pi pi-plus" label="New work order" severity="secondary" outlined @click="newWorkOrder" />
+          <Button icon="pi pi-file-edit" severity="secondary" text rounded aria-label="Add schedule note" @click="openEventDialog" />
+          <Button icon="pi pi-inbox" severity="secondary" text rounded aria-label="Open unscheduled queue" :badge="unscheduledJobs.length ? String(unscheduledJobs.length) : undefined" @click="queueOpen = true" />
+          <Button icon="pi pi-send" label="Send schedule" :loading="sending" :disabled="loading || !visibleResources.length" @click="sendSchedule" />
         </div>
       </section>
 
-      <div v-if="notice" :class="['mx-auto max-w-[1800px] border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] bg-[#e8faf5] text-[#08745f]' : 'border-[#f0c7c7] bg-[#fff7f7] text-[#9c3f3f]']" role="status"><i :class="['bi mr-[.4rem]', notice.severity === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle']" />{{ notice.text }}</div>
+      <div v-if="notice" :class="['mx-auto max-w-[1800px] border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] bg-[#e8faf5] text-[#08745f]' : 'border-[#f0c7c7] bg-[#fff7f7] text-[#9c3f3f]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
       <Message v-if="loadError" severity="error" :closable="false" class="mx-auto max-w-[1800px]">{{ loadError }}</Message>
 
       <section class="relative mx-auto max-w-[1800px] overflow-hidden rounded-b-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.05)]">
         <div v-if="loading" class="absolute inset-0 z-10 grid place-items-center bg-white/70" role="status" aria-label="Loading schedule"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
-        <div v-if="!loading && !loadError && !visibleResources.length" class="px-6 py-16 text-center text-[#7f899b]"><i class="bi bi-people text-2xl" /><p class="mb-0">{{ selectedUserTypes.length ? 'No team members in the selected user types.' : 'No technicians to schedule.' }}</p></div>
+        <div v-if="!loading && !loadError && !visibleResources.length" class="px-6 py-16 text-center text-[#7f899b]"><i class="pi pi-users text-2xl" /><p class="mb-0">{{ selectedUserTypes.length ? 'No team members in the selected user types.' : 'No technicians to schedule.' }}</p></div>
         <div v-else class="overflow-x-auto">
           <div class="grid min-w-[calc(210px+var(--day-count)*180px)] [grid-template-columns:210px_repeat(var(--day-count),minmax(180px,1fr))] max-[600px]:min-w-[calc(160px+var(--day-count)*170px)] max-[600px]:[grid-template-columns:160px_repeat(var(--day-count),minmax(170px,1fr))]" :style="{ '--day-count': visibleDays.length }">
             <div class="sticky top-0 left-0 z-4 flex min-h-[68px] flex-col justify-center border-r border-b border-[#dfe4ec] bg-[#f8f9fc] px-4"><span class="text-[.76rem] font-extrabold tracking-[.04em] text-[#414b60] uppercase">Team member</span><small class="mt-[.22rem] text-[#9098a8]">{{ visibleResources.length }} resources</small></div>
@@ -595,7 +595,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                   v-for="note in eventsFor(resource.id, day)" :key="`note-${note.id}`" type="button"
                   class="mb-[.38rem] flex w-full items-start gap-[.4rem] rounded-[.65rem] border border-dashed border-[#c5cbe0] bg-[#f7f8fd] px-[.55rem] py-[.45rem] text-left font-[inherit] text-[.72rem] font-semibold text-[#4a5470] hover:border-[#8f99d8] hover:bg-white"
                   :title="noteTitle(note)" @click="editEvent(note)"
-                ><i class="bi bi-chat-left-text mt-[.12rem] text-[.7rem] text-[#7a84c8]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
+                ><i class="pi pi-comment mt-[.12rem] text-[.7rem] text-[#7a84c8]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
                 <button
                   v-for="item in jobsFor(resource.id, day)" :key="item.id"
                   :class="jobClasses(item)" :style="jobStyle(item)"
@@ -605,8 +605,8 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 >
                   <span class="block overflow-hidden text-[.74rem] font-extrabold text-ellipsis whitespace-nowrap">{{ item.property }}</span>
                   <span v-if="item.detail.trim()" class="mt-[.18rem] block overflow-hidden text-[.68rem] font-semibold text-ellipsis whitespace-nowrap">{{ item.detail }}</span>
-                  <span v-if="item.dispatched" class="absolute top-[.25rem] right-[.3rem] flex h-[1.1rem] w-[1.1rem] items-center justify-center rounded-full bg-white text-red-500" role="img" aria-label="Dispatched"><i class="bi bi-person-fill text-[.72rem]" /><i class="bi bi-gear absolute right-[-.05rem] bottom-[.05rem] text-[.45rem] font-bold" /></span>
-                  <i v-if="item.updatedByTech" class="bi bi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white p-[.15rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
+                  <span v-if="item.dispatched" class="absolute top-[.25rem] right-[.3rem] flex h-[1.1rem] w-[1.1rem] items-center justify-center rounded-full bg-white text-red-500" role="img" aria-label="Dispatched"><i class="pi pi-send text-[.62rem]" /></span>
+                  <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white p-[.15rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
                 </button>
               </div>
             </template>
@@ -626,7 +626,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
           <span class="text-[.72rem] font-extrabold uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small>{{ item.status }}</small>
         </article>
       </div>
-      <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="bi bi-check-circle" /><p>No unscheduled jobs.</p></div>
+      <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="pi pi-check-circle" /><p>No unscheduled jobs.</p></div>
     </Drawer>
 
     <Dialog v-model:visible="settingsOpen" modal header="Scheduler preferences" :style="{ width: '28rem' }">
@@ -648,7 +648,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
       </div>
       <template #footer>
         <template v-if="eventConfirmDelete"><Button label="Keep note" severity="secondary" text :disabled="eventSaving" @click="eventConfirmDelete = false" /><Button label="Delete note" severity="danger" :loading="eventSaving" @click="deleteEvent" /></template>
-        <template v-else><Button v-if="eventId" label="Delete" icon="bi bi-trash" severity="danger" text class="mr-auto" :disabled="eventSaving" @click="eventConfirmDelete = true" /><Button label="Cancel" severity="secondary" text :disabled="eventSaving" @click="eventOpen = false" /><Button :label="eventId ? 'Save note' : 'Add note'" :loading="eventSaving" :disabled="!eventValid" @click="saveEvent" /></template>
+        <template v-else><Button v-if="eventId" label="Delete" icon="pi pi-trash" severity="danger" text class="mr-auto" :disabled="eventSaving" @click="eventConfirmDelete = true" /><Button label="Cancel" severity="secondary" text :disabled="eventSaving" @click="eventOpen = false" /><Button :label="eventId ? 'Save note' : 'Add note'" :loading="eventSaving" :disabled="!eventValid" @click="saveEvent" /></template>
       </template>
     </Dialog>
 
@@ -662,9 +662,9 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         <div><dt>Work order</dt><dd>{{ selectedJob.source.workOrder?.num ? `#${selectedJob.source.workOrder.num}` : '—' }}</dd></div>
         <div><dt>Job</dt><dd>{{ selectedJob.source.num ? `#${selectedJob.source.num}` : '—' }}</dd></div>
         <div><dt>Purchase order</dt><dd>{{ selectedJob.source.purchaseOrder || '—' }}</dd></div>
-        <div><dt>Flags</dt><dd class="flex flex-wrap gap-1.5"><Tag v-if="selectedJob.dispatched" value="Dispatched" severity="info" /><Tag v-if="selectedJob.alert" value="Alert" severity="danger" /><Tag v-if="selectedJob.updatedByTech" value="Updated by tech" severity="secondary" /><span v-if="!selectedJob.dispatched && !selectedJob.alert && !selectedJob.updatedByTech">—</span></dd></div>
+        <div><dt>Flags</dt><dd class="flex flex-wrap gap-1.5"><Tag v-if="selectedJob.dispatched" value="Dispatched" severity="info" icon="pi pi-send" /><Tag v-if="selectedJob.alert" value="Alert" severity="danger" /><Tag v-if="selectedJob.updatedByTech" value="Updated by tech" severity="secondary" /><span v-if="!selectedJob.dispatched && !selectedJob.alert && !selectedJob.updatedByTech">—</span></dd></div>
       </dl>
-      <template #footer><Button v-if="selectedJob?.source?.workOrder" label="Open work order" icon="bi bi-box-arrow-up-right" severity="secondary" text @click="editWorkOrder" /><Button label="Done" @click="jobOpen = false" /></template>
+      <template #footer><Button v-if="selectedJob?.source?.workOrder" label="Open work order" icon="pi pi-external-link" severity="secondary" text @click="editWorkOrder" /><Button label="Done" @click="jobOpen = false" /></template>
     </Dialog>
 
     <WorkOrderDrawer v-model:visible="orderOpen" :order-id="orderId" @saved="onOrderSaved" @deleted="onOrderSaved" />

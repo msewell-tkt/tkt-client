@@ -17,7 +17,7 @@
           </div>
           <div class="flex items-stretch gap-3 max-[580px]:flex-col">
             <RouterLink class="flex max-[580px]:[&_.p-button]:w-full" to="/scheduler">
-              <Button icon="bi bi-calendar3" label="Open scheduler" size="large" />
+              <Button icon="pi pi-calendar" label="Open scheduler" size="large" />
             </RouterLink>
             <div class="min-w-[180px] rounded-[.9rem] border border-[#e0e4ed] bg-white px-5 py-4 max-[580px]:w-full">
               <span class="mb-[.35rem] block text-[.7rem] font-extrabold tracking-[.1em] text-[#7a8498] uppercase">Tenant</span>
@@ -29,19 +29,19 @@
         <section class="grid grid-cols-3 gap-4 max-[860px]:grid-cols-1">
           <Card class="border border-[#e4e7ee] shadow-[0_8px_28px_rgba(30,41,75,.045)] [&_.p-card-content]:relative [&_.p-card-content]:grid [&_.p-card-content]:gap-[.35rem] [&_.p-card-content>span]:text-[.83rem] [&_.p-card-content>span]:font-semibold [&_.p-card-content>span]:text-[#70798c] [&_.p-card-content>strong]:text-[2rem] [&_.p-card-content>strong]:tracking-[-.04em] [&_.p-card-content>small]:text-[#8991a1]">
             <template #content>
-              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="bi bi-building" /></div>
-              <span>Active properties</span><strong>{{session.activeProperties}}</strong><small><i class="bi bi-arrow-up text-[#0f9f82]" /> {{session.activePropertiesThisMonth}} this month</small>
+              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="pi pi-building" /></div>
+              <span>Active properties</span><strong>{{session.activeProperties}}</strong><small><i class="pi pi-arrow-up text-[#0f9f82]" /> {{session.activePropertiesThisMonth}} this month</small>
             </template>
           </Card>
           <Card class="border border-[#e4e7ee] shadow-[0_8px_28px_rgba(30,41,75,.045)] [&_.p-card-content]:relative [&_.p-card-content]:grid [&_.p-card-content]:gap-[.35rem] [&_.p-card-content>span]:text-[.83rem] [&_.p-card-content>span]:font-semibold [&_.p-card-content>span]:text-[#70798c] [&_.p-card-content>strong]:text-[2rem] [&_.p-card-content>strong]:tracking-[-.04em] [&_.p-card-content>small]:text-[#8991a1]">
             <template #content>
-              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#fff3d9] text-[#bb7914]"><i class="bi bi-wrench" /></div>
+              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#fff3d9] text-[#bb7914]"><i class="pi pi-wrench" /></div>
               <span>Open jobs</span><strong>{{session.openJobs}}</strong><small>Across your properties</small>
             </template>
           </Card>
           <Card class="border border-[#e4e7ee] shadow-[0_8px_28px_rgba(30,41,75,.045)] [&_.p-card-content]:relative [&_.p-card-content]:grid [&_.p-card-content]:gap-[.35rem] [&_.p-card-content>span]:text-[.83rem] [&_.p-card-content>span]:font-semibold [&_.p-card-content>span]:text-[#70798c] [&_.p-card-content>strong]:text-[2rem] [&_.p-card-content>strong]:tracking-[-.04em] [&_.p-card-content>small]:text-[#8991a1]">
             <template #content>
-              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#ddf7f0] text-[#148b75]"><i class="bi bi-check-circle" /></div>
+              <div class="absolute top-0 right-0 grid h-10 w-10 place-items-center rounded-xl bg-[#ddf7f0] text-[#148b75]"><i class="pi pi-check-circle" /></div>
               <span>Completed this week</span><strong>{{session.completedJobsThisWeek}}</strong><small>This week</small>
             </template>
           </Card>

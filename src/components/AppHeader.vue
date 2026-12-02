@@ -23,7 +23,7 @@
           isActive(link.to) ? 'border-b-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#667085] hover:text-[#313a51]',
         ]"
       >
-        <i :class="['bi text-[.85rem] min-[801px]:hidden', link.icon]" />
+        <i :class="['pi text-[.85rem] min-[801px]:hidden', link.icon]" />
         <span class="max-[800px]:hidden">{{ link.label }}</span>
       </RouterLink>
     </nav>
@@ -46,7 +46,7 @@
     <InboxBell v-if="inbox" />
 
     <Button
-      icon="bi bi-box-arrow-right"
+      icon="pi pi-sign-out"
       label="Sign out"
       severity="secondary"
       text
@@ -71,12 +71,12 @@ import InboxBell from './InboxBell.vue'
 import TenantLogo from './TenantLogo.vue'
 
 const links = [
-  { to: '/scheduler', label: 'Scheduler', icon: 'bi-calendar3' },
-  { to: '/properties', label: 'Properties', icon: 'bi-building' },
-  { to: '/work-orders', label: 'Work orders', icon: 'bi-briefcase' },
-  { to: '/users', label: 'Users', icon: 'bi-people' },
-  { to: '/settings', label: 'Settings', icon: 'bi-gear', admin: true },
-  { to: '/tenants', label: 'Tenants', icon: 'bi-diagram-3', superAdmin: true },
+  { to: '/scheduler', label: 'Scheduler', icon: 'pi-calendar' },
+  { to: '/properties', label: 'Properties', icon: 'pi-building' },
+  { to: '/work-orders', label: 'Work orders', icon: 'pi-briefcase' },
+  { to: '/users', label: 'Users', icon: 'pi-users' },
+  { to: '/settings', label: 'Settings', icon: 'pi-cog', admin: true },
+  { to: '/tenants', label: 'Tenants', icon: 'pi-sitemap', superAdmin: true },
 ]
 
 const superAdmin = ref(false)

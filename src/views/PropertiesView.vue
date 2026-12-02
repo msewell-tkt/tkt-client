@@ -49,10 +49,10 @@ const newImageUrl = ref('')
 
 const states = ['Alabama', 'Florida', 'Georgia', 'North Carolina', 'South Carolina', 'Tennessee']
 const tabs: Array<{ value: EditorTab; label: string; icon: string }> = [
-  { value: 'info', label: 'Property info', icon: 'bi bi-building' },
-  { value: 'contacts', label: 'Contacts', icon: 'bi bi-people' },
-  { value: 'services', label: 'Service items', icon: 'bi bi-wrench' },
-  { value: 'images', label: 'Images', icon: 'bi bi-images' },
+  { value: 'info', label: 'Property info', icon: 'pi pi-building' },
+  { value: 'contacts', label: 'Contacts', icon: 'pi pi-users' },
+  { value: 'services', label: 'Service items', icon: 'pi pi-wrench' },
+  { value: 'images', label: 'Images', icon: 'pi pi-images' },
 ]
 
 /** Start-empty choice of the "copy service items from" picker. */
@@ -303,16 +303,16 @@ onMounted(async () => {
           <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Properties</h1>
           <p class="mt-3 mb-0 text-[#717b8f] max-[580px]:hidden">Manage addresses, contacts, services, and site details.</p>
         </div>
-        <Button icon="bi bi-plus-lg" label="Add property" size="large" @click="addProperty" />
+        <Button icon="pi pi-plus" label="Add property" size="large" @click="addProperty" />
       </section>
 
       <section class="mb-5 grid grid-cols-3 gap-3 max-[680px]:grid-cols-1" v-if="propertyView">
         <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
-          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="bi bi-building" /></span>
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="pi pi-building" /></span>
           <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.activeProperties }}</strong><small class="text-[#7d8698]">Active properties</small></div>
         </div>
         <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
-          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] text-[#138c74]"><i class="bi bi-people" /></span>
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] text-[#138c74]"><i class="pi pi-users" /></span>
           <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.propertyContacts }}</strong><small class="text-[#7d8698]">Property contacts</small></div>
         </div>
       </section>
@@ -320,12 +320,12 @@ onMounted(async () => {
       <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
         <div class="flex items-center justify-between gap-3 border-b border-[#e8ebf1] px-5 py-4 max-[680px]:flex-col max-[680px]:items-stretch">
           <div class="relative w-full max-w-[430px] max-[680px]:max-w-none">
-            <i class="bi bi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
+            <i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
             <InputText v-model="search" class="w-full !pl-10" placeholder="Search name, address, city, or ZIP…" />
           </div>
           <div class="flex items-center gap-2">
             <label class="flex cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium text-[#5f687c]"><Checkbox v-model="showArchived" binary /> Archived</label>
-            <Button :icon="sortDirection === 'asc' ? 'bi bi-sort-alpha-down' : 'bi bi-sort-alpha-up'" severity="secondary" outlined aria-label="Change sort direction" @click="sortDirection = sortDirection === 'asc' ? 'desc' : 'asc'" />
+            <Button :icon="sortDirection === 'asc' ? 'pi pi-sort-alpha-down' : 'pi pi-sort-alpha-up'" severity="secondary" outlined aria-label="Change sort direction" @click="sortDirection = sortDirection === 'asc' ? 'desc' : 'asc'" />
           </div>
         </div>
 
@@ -335,16 +335,16 @@ onMounted(async () => {
         <div v-if="filteredProperties.length">
           <button v-for="item in filteredProperties" :key="item.id ?? item.name" type="button" class="group grid w-full grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] items-center border-0 border-b border-[#edf0f4] bg-white px-5 py-4 text-left text-inherit last:border-b-0 hover:bg-[#fafbff] max-[800px]:grid-cols-[1fr_auto] max-[800px]:gap-3" @click="openProperty(item)">
             <span class="flex min-w-0 items-center gap-3.5">
-              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] text-[#667085]"><img v-if="item.image" :src="item.image" alt="" class="h-full w-full object-cover"><i v-else class="bi bi-building text-lg" /></span>
-              <span class="min-w-0"><strong class="block overflow-hidden text-[.94rem] text-ellipsis whitespace-nowrap text-[#293246]">{{ item.name }}</strong><small class="mt-1 flex items-center gap-1.5 text-[#858ea0]"><i :class="['bi text-[.65rem]', item.archived ? 'bi-archive' : 'bi-circle-fill text-[#25a582]']" />{{ item.archived ? 'Archived' : 'Active' }}</small></span>
+              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] text-[#667085]"><img v-if="item.image" :src="item.image" alt="" class="h-full w-full object-cover"><i v-else class="pi pi-building text-lg" /></span>
+              <span class="min-w-0"><strong class="block overflow-hidden text-[.94rem] text-ellipsis whitespace-nowrap text-[#293246]">{{ item.name }}</strong><small class="mt-1 flex items-center gap-1.5 text-[#858ea0]"><i :class="['pi text-[.65rem]', item.archived ? 'pi-archive' : 'pi-circle-fill text-[#25a582]']" />{{ item.archived ? 'Archived' : 'Active' }}</small></span>
             </span>
             <span class="min-w-0 max-[800px]:col-start-1 max-[800px]:ml-[3.4rem] max-[800px]:-mt-4"><span class="block overflow-hidden text-[.86rem] text-ellipsis whitespace-nowrap text-[#4e586d]">{{ item.address1 }}</span><small class="mt-1 block text-[#8b93a3]">{{ item.city }}, {{ item.state }} {{ item.postalCode }}</small></span>
-            <span class="min-w-0 overflow-hidden text-[.84rem] font-semibold text-ellipsis whitespace-nowrap text-[#5f687c] max-[800px]:hidden"><i class="bi bi-person mr-2 text-xs text-[#8e96a6]" />{{ contactName(item.primaryContact) || '—' }}</span>
-            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8]"><i class="bi bi-chevron-right text-xs" /></span>
+            <span class="min-w-0 overflow-hidden text-[.84rem] font-semibold text-ellipsis whitespace-nowrap text-[#5f687c] max-[800px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#8e96a6]" />{{ contactName(item.primaryContact) || '—' }}</span>
+            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8]"><i class="pi pi-chevron-right text-xs" /></span>
           </button>
         </div>
         <div v-else class="grid min-h-64 place-items-center px-6 py-12 text-center">
-          <div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="bi bi-search" /></span><strong class="mt-4 block">No properties found</strong><p class="mt-1 text-sm text-[#858ea0]">Try another search or adjust the Archived filter.</p></div>
+          <div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="pi pi-search" /></span><strong class="mt-4 block">No properties found</strong><p class="mt-1 text-sm text-[#858ea0]">Try another search or adjust the Archived filter.</p></div>
         </div>
       </section>
     </main>
@@ -354,7 +354,7 @@ onMounted(async () => {
         <div class="sticky top-0 z-5 border-b border-[#e5e8ef] bg-white">
           <div class="flex items-start justify-between gap-4 px-6 pt-6 pb-5 max-[520px]:px-4">
             <div class="min-w-0"><p class="mb-1 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] uppercase">{{ editing.id ? 'Property profile' : 'New property' }}</p><h2 class="m-0 overflow-hidden text-2xl tracking-[-.04em] text-ellipsis whitespace-nowrap">{{ editing.name || 'Untitled property' }}</h2></div>
-            <Button icon="bi bi-x-lg" severity="secondary" text rounded aria-label="Close property editor" @click="editorOpen = false" />
+            <Button icon="pi pi-times" severity="secondary" text rounded aria-label="Close property editor" @click="editorOpen = false" />
           </div>
           <nav class="flex gap-1 overflow-x-auto px-6 max-[520px]:px-4" aria-label="Property sections">
             <button v-for="tab in tabs" :key="tab.value" type="button" :disabled="!editing.id && tab.value !== 'info'" :title="!editing.id && tab.value !== 'info' ? 'Save the property first' : undefined" :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.82rem] font-bold disabled:cursor-not-allowed disabled:opacity-40', activeTab === tab.value ? 'border-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#7a8395] hover:text-[#3d465a]']" @click="activeTab = tab.value"><i :class="tab.icon" />{{ tab.label }}</button>
@@ -383,23 +383,23 @@ onMounted(async () => {
             <Message v-if="detailsError" severity="error" :closable="false" class="mb-5">{{ detailsError }}</Message>
 
             <section v-if="activeTab === 'contacts'">
-              <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Property contacts</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">People your team may need on-site.</p></div><Button type="button" icon="bi bi-plus-lg" label="Add contact" size="small" outlined @click="addContact" /></div>
+              <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Property contacts</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">People your team may need on-site.</p></div><Button type="button" icon="pi pi-plus" label="Add contact" size="small" outlined @click="addContact" /></div>
               <div v-if="contacts.length" class="grid gap-3">
                 <article v-for="(contact, index) in contacts" :key="contact.id ?? `new-contact-${index}`" class="rounded-xl border border-[#e2e6ed] p-4">
                   <div class="mb-4 flex items-center justify-between gap-3">
-                    <button type="button" :disabled="!contact.id || saving" class="flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-bold text-[#667085] disabled:cursor-default" @click="makePrimaryContact(contact)"><i :class="['bi', isPrimaryContact(contact) ? 'bi-star-fill text-[#e5a527]' : 'bi-star text-[#9da5b2]']" /> {{ isPrimaryContact(contact) ? 'Primary contact' : contact.id ? 'Make primary' : 'New contact' }}</button>
-                    <Button v-if="!contact.id" type="button" icon="bi bi-x-lg" severity="secondary" text rounded size="small" aria-label="Discard new contact" @click="contacts.splice(index, 1)" />
+                    <button type="button" :disabled="!contact.id || saving" class="flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-bold text-[#667085] disabled:cursor-default" @click="makePrimaryContact(contact)"><i :class="['pi', isPrimaryContact(contact) ? 'pi-star-fill text-[#e5a527]' : 'pi-star text-[#9da5b2]']" /> {{ isPrimaryContact(contact) ? 'Primary contact' : contact.id ? 'Make primary' : 'New contact' }}</button>
+                    <Button v-if="!contact.id" type="button" icon="pi pi-times" severity="secondary" text rounded size="small" aria-label="Discard new contact" @click="contacts.splice(index, 1)" />
                   </div>
                   <div class="grid grid-cols-2 gap-3 max-[560px]:grid-cols-1 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[.75rem] [&_label]:font-bold [&_label]:text-[#5b6476] [&_.p-inputtext]:w-full"><label>First name<InputText v-model="contact.firstName" /></label><label>Last name<InputText v-model="contact.lastName" /></label><label>Email<InputText v-model="contact.email" type="email" /></label><label>Phone<InputText v-model="contact.phone" type="tel" /></label></div>
-                  <div class="mt-4 flex justify-end"><Button type="button" icon="bi bi-check-lg" :label="contact.id ? 'Save contact' : 'Add contact'" size="small" outlined :loading="rowSaving === `contact-${index}`" @click="saveContact(index)" /></div>
+                  <div class="mt-4 flex justify-end"><Button type="button" icon="pi pi-check" :label="contact.id ? 'Save contact' : 'Add contact'" size="small" outlined :loading="rowSaving === `contact-${index}`" @click="saveContact(index)" /></div>
                 </article>
               </div>
-              <div v-else-if="!detailsLoading" class="grid min-h-60 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="bi bi-people text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No contacts yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add a manager or leasing office contact.</p></div></div>
+              <div v-else-if="!detailsLoading" class="grid min-h-60 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-users text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No contacts yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add a manager or leasing office contact.</p></div></div>
             </section>
 
             <section v-else-if="activeTab === 'services'" class="grid gap-8">
               <div>
-                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="bi bi-plus-lg" label="Add item" size="small" outlined @click="addServiceItem()" /></div>
+                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="pi pi-plus" label="Add item" size="small" outlined @click="addServiceItem()" /></div>
                 <div v-if="services.length" class="grid gap-3">
                   <article v-for="(service, index) in services" :key="service.id ?? `new-${index}`" class="rounded-xl border border-[#e2e6ed] p-4">
                     <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[.75rem] [&_label]:font-bold [&_label]:text-[#5b6476] [&_.p-inputtext]:w-full [&_.p-inputnumber]:w-full">
@@ -411,31 +411,31 @@ onMounted(async () => {
                       <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-[#5b6476]"><ToggleSwitch v-model="service.extra" /> Extra (add-on item)</label>
                       <div class="flex items-center gap-2">
                         <Button v-if="!service.id" type="button" label="Discard" severity="secondary" text size="small" @click="services.splice(index, 1)" />
-                        <Button type="button" icon="bi bi-check-lg" :label="service.id ? 'Save item' : 'Add item'" size="small" outlined :loading="rowSaving === `service-${index}`" @click="saveServiceItem(index)" />
+                        <Button type="button" icon="pi pi-check" :label="service.id ? 'Save item' : 'Add item'" size="small" outlined :loading="rowSaving === `service-${index}`" @click="saveServiceItem(index)" />
                       </div>
                     </div>
                   </article>
                 </div>
-                <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="bi bi-wrench text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No service items yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add the work types this property orders.</p></div></div>
+                <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-wrench text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No service items yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add the work types this property orders.</p></div></div>
               </div>
             </section>
 
             <section v-else>
               <div class="mb-5"><h3 class="m-0 text-lg tracking-[-.02em]">Property images</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">Reference photos for dispatchers and field teams. Add an image by URL.</p></div>
-              <div class="mb-5 flex gap-3 rounded-xl border border-[#e2e6ed] bg-[#fafbfc] p-4 max-[560px]:flex-col"><InputText v-model="newImageUrl" type="url" placeholder="https://…/photo.jpg" class="min-w-0 flex-1" @keydown.enter.prevent="addImage" /><Button type="button" icon="bi bi-plus-lg" label="Add image" :disabled="!newImageUrl.trim()" :loading="rowSaving === 'image'" @click="addImage" /></div>
+              <div class="mb-5 flex gap-3 rounded-xl border border-[#e2e6ed] bg-[#fafbfc] p-4 max-[560px]:flex-col"><InputText v-model="newImageUrl" type="url" placeholder="https://…/photo.jpg" class="min-w-0 flex-1" @keydown.enter.prevent="addImage" /><Button type="button" icon="pi pi-plus" label="Add image" :disabled="!newImageUrl.trim()" :loading="rowSaving === 'image'" @click="addImage" /></div>
               <div v-if="images.length" class="grid grid-cols-2 gap-3 max-[500px]:grid-cols-1">
-                <article v-for="item in images" :key="item.id ?? item.resource" class="overflow-hidden rounded-xl border border-[#e1e5ec] bg-white"><img :src="item.resource" alt="" class="h-40 w-full bg-[#f0f2f7] object-cover"><div class="flex items-center gap-2 p-3"><button type="button" :disabled="saving" class="min-w-0 flex-1 overflow-hidden border-0 bg-transparent p-0 text-left text-xs font-semibold text-ellipsis whitespace-nowrap" @click="setPrimaryImage(item)"><i :class="['bi mr-1.5', editing.image === item.resource ? 'bi-star-fill text-[#e5a527]' : 'bi-star text-[#9da5b2]']" />{{ editing.image === item.resource ? 'Primary image' : 'Make primary' }}</button></div></article>
+                <article v-for="item in images" :key="item.id ?? item.resource" class="overflow-hidden rounded-xl border border-[#e1e5ec] bg-white"><img :src="item.resource" alt="" class="h-40 w-full bg-[#f0f2f7] object-cover"><div class="flex items-center gap-2 p-3"><button type="button" :disabled="saving" class="min-w-0 flex-1 overflow-hidden border-0 bg-transparent p-0 text-left text-xs font-semibold text-ellipsis whitespace-nowrap" @click="setPrimaryImage(item)"><i :class="['pi mr-1.5', editing.image === item.resource ? 'pi-star-fill text-[#e5a527]' : 'pi-star text-[#9da5b2]']" />{{ editing.image === item.resource ? 'Primary image' : 'Make primary' }}</button></div></article>
               </div>
-              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="bi bi-images text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No images yet</strong></div></div>
+              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-images text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No images yet</strong></div></div>
             </section>
           </template>
 
           <p v-if="saveError" class="mt-6 rounded-xl border border-[#f0c7c7] bg-[#fff7f7] px-4 py-3 text-sm text-[#9c3f3f]" role="alert">{{ saveError }}</p>
 
           <div class="mt-8 flex items-center justify-between gap-4 border-t border-[#e8ebf1] pt-5">
-            <Button v-if="editing?.id && !editing?.archived" type="button" icon="bi bi-archive" label="Archive" severity="danger" text :disabled="saving" @click="archiveOpen = true" />
+            <Button v-if="editing?.id && !editing?.archived" type="button" icon="pi pi-archive" label="Archive" severity="danger" text :disabled="saving" @click="archiveOpen = true" />
             <span v-else></span>
-            <div class="flex items-center gap-3"><span v-if="savedNotice" class="text-xs font-bold text-[#138c74]"><i class="bi bi-check-circle mr-1" /> Saved</span><Button type="button" label="Cancel" severity="secondary" text @click="editorOpen = false" /><Button type="submit" icon="bi bi-check-lg" label="Save property" :loading="saving" :disabled="!editing?.name?.trim()" /></div>
+            <div class="flex items-center gap-3"><span v-if="savedNotice" class="text-xs font-bold text-[#138c74]"><i class="pi pi-check-circle mr-1" /> Saved</span><Button type="button" label="Cancel" severity="secondary" text @click="editorOpen = false" /><Button type="submit" icon="pi pi-check" label="Save property" :loading="saving" :disabled="!editing?.name?.trim()" /></div>
           </div>
         </form>
       </template>

@@ -8,9 +8,9 @@
         Create a workspace for your company, then invite your team to manage properties and work orders together.
       </p>
       <div class="grid gap-4 text-[.92rem] text-[#e5e9f8] [&_i]:mr-[.7rem] [&_i]:text-[#8de1ce]">
-        <span><i class="bi bi-check-circle" /> You become the workspace administrator</span>
-        <span><i class="bi bi-check-circle" /> Invite your team by email</span>
-        <span><i class="bi bi-check-circle" /> Sign in with a one-time PIN, no password</span>
+        <span><i class="pi pi-check-circle" /> You become the workspace administrator</span>
+        <span><i class="pi pi-check-circle" /> Invite your team by email</span>
+        <span><i class="pi pi-check-circle" /> Sign in with a one-time PIN, no password</span>
       </div>
     </section>
 
@@ -53,20 +53,20 @@
                 <div class="flex items-center gap-4">
                   <div class="grid h-16 w-28 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] bg-[#f6f7fb] text-[#8a93a5]">
                     <img v-if="logoPreview" :src="logoPreview" alt="Logo preview" class="h-full w-full object-contain p-2" />
-                    <i v-else class="bi bi-image text-xl" />
+                    <i v-else class="pi pi-image text-xl" />
                   </div>
                   <div class="grid gap-1">
                     <input id="tenant-logo" ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" class="hidden" @change="chooseLogo">
                     <div class="flex gap-2">
-                      <Button type="button" :label="logo ? 'Replace logo' : 'Upload logo'" icon="bi bi-upload" severity="secondary" outlined size="small" @click="logoInput?.click()" />
-                      <Button v-if="logo" type="button" label="Remove" icon="bi bi-trash" severity="danger" text size="small" @click="clearLogo" />
+                      <Button type="button" :label="logo ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" @click="logoInput?.click()" />
+                      <Button v-if="logo" type="button" label="Remove" icon="pi pi-trash" severity="danger" text size="small" @click="clearLogo" />
                     </div>
                     <small class="text-[#8a93a5]">PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</small>
                     <small v-if="logoError" class="text-red-600">{{ logoError }}</small>
                   </div>
                 </div>
               </div>
-              <Button type="submit" label="Email me a confirmation link" icon="bi bi-arrow-right" icon-pos="right" :loading="loading" class="col-span-full" fluid />
+              <Button type="submit" label="Email me a confirmation link" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" class="col-span-full" fluid />
             </form>
 
             <p class="mt-6 mb-0 text-center text-sm text-[#697386]">Already have a workspace? <RouterLink class="font-semibold text-[#5962d8] hover:underline" :to="{ name: 'login' }">Sign in</RouterLink></p>

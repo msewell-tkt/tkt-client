@@ -22,9 +22,9 @@ let timer: number | undefined
 const label = computed(() => (unread.value > 0 ? `Inbox, ${unread.value} unread` : 'Inbox'))
 
 const ICONS: Record<string, string> = {
-  'message.reply': 'bi-chat-left-dots',
-  'job.declined': 'bi-x-circle',
-  'job.extra': 'bi-plus-circle',
+  'message.reply': 'pi-comments',
+  'job.declined': 'pi-times-circle',
+  'job.extra': 'pi-plus-circle',
 }
 const TITLES: Record<string, string> = {
   'message.reply': 'Reply',
@@ -102,7 +102,7 @@ const canOpen = (item: InboxItem) => item.type === 'message.reply' || Boolean(it
 <template>
   <div class="relative shrink-0">
     <Button type="button" severity="secondary" text rounded :aria-label="label" :aria-expanded="open" @click="open = !open">
-      <i class="bi bi-bell text-lg" />
+      <i class="pi pi-bell text-lg" />
       <span
         v-if="unread > 0"
         class="absolute -top-0.5 -right-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-[#d52d38] px-1 text-[.65rem] leading-[1.15rem] font-bold text-white"
@@ -123,7 +123,7 @@ const canOpen = (item: InboxItem) => item.type === 'message.reply' || Boolean(it
             :class="[item.unread ? 'border-[#cfe0ff] bg-[#f1f6ff]' : 'border-[#e2e6ef] bg-white', canOpen(item) ? 'cursor-pointer hover:bg-[#fafbff]' : '']"
             @click="canOpen(item) && go(item)"
           >
-            <i :class="['bi mt-1', ICONS[item.type] ?? 'bi-info-circle', item.type === 'job.declined' ? 'text-[#d52d38]' : 'text-[#5962d8]']" />
+            <i :class="['pi mt-1', ICONS[item.type] ?? 'pi-info-circle', item.type === 'job.declined' ? 'text-[#d52d38]' : 'text-[#5962d8]']" />
             <span class="min-w-0">
               <span class="flex items-baseline justify-between gap-2">
                 <span class="text-xs font-bold tracking-[.04em] text-[#8a93a5] uppercase">{{ TITLES[item.type] ?? 'Update' }}</span>

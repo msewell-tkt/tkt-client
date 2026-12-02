@@ -249,7 +249,7 @@ function statusSeverity(value: UserStatus) {
   <div>
     <div v-if="loading" class="grid place-items-center py-16"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" aria-label="Loading user" /></div>
     <Message v-else-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
-    <div v-else-if="!user" class="rounded-2xl border border-[#e2e6ef] bg-white p-12 text-center"><i class="bi bi-person text-4xl text-[#a1a8b5]" /><h1>User not found</h1><p class="text-[#717b8f]">This user may have been removed.</p><Button label="Back" @click="emit('back')" /></div>
+    <div v-else-if="!user" class="rounded-2xl border border-[#e2e6ef] bg-white p-12 text-center"><i class="pi pi-user text-4xl text-[#a1a8b5]" /><h1>User not found</h1><p class="text-[#717b8f]">This user may have been removed.</p><Button label="Back" @click="emit('back')" /></div>
 
     <template v-else>
       <section class="mb-6 flex items-center gap-4">
@@ -260,7 +260,7 @@ function statusSeverity(value: UserStatus) {
       <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(280px,.8fr)] items-start gap-5 max-[850px]:grid-cols-1">
         <div class="grid gap-5">
           <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Contact details on file.</p></div><Button label="Edit" icon="bi bi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
+            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Contact details on file.</p></div><Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
             <dl class="m-0 grid grid-cols-2 gap-5 text-sm max-[560px]:grid-cols-1">
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">First name</dt><dd class="m-0 font-semibold">{{ user.firstName || '—' }}</dd></div>
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Last name</dt><dd class="m-0 font-semibold">{{ user.lastName || '—' }}</dd></div>
@@ -310,15 +310,15 @@ function statusSeverity(value: UserStatus) {
           <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <h2 class="mt-0 mb-1 text-base">Primary user</h2>
             <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698]">The workspace’s billing contact. Billing notices go to this user’s email.</p>
-            <p v-if="isPrimary" class="m-0 flex items-center gap-2 text-sm font-semibold text-[#138c74]"><i class="bi bi-check-circle" /> This is the primary user.</p>
+            <p v-if="isPrimary" class="m-0 flex items-center gap-2 text-sm font-semibold text-[#138c74]"><i class="pi pi-check-circle" /> This is the primary user.</p>
             <template v-else>
-              <Button label="Make primary user" icon="bi bi-star" severity="secondary" outlined :loading="busy" :disabled="busy || !canBePrimaryUser(user)" @click="makePrimary" />
+              <Button label="Make primary user" icon="pi pi-star" severity="secondary" outlined :loading="busy" :disabled="busy || !canBePrimaryUser(user)" @click="makePrimary" />
               <p v-if="!canBePrimaryUser(user)" class="mt-3 mb-0 text-xs text-[#7d8698]">Only an active Admin can be the primary user.</p>
             </template>
           </section>
-          <Button v-if="!user.archived" label="Archive user" icon="bi bi-inbox" severity="secondary" outlined :disabled="busy" @click="archiveOpen = true" />
-          <Button v-else label="Restore user" icon="bi bi-arrow-counterclockwise" severity="secondary" outlined :loading="busy" @click="setArchived(false)" />
-          <Button label="Remove from workspace" icon="bi bi-person-dash" severity="danger" outlined :disabled="busy" @click="removeOpen = true" />
+          <Button v-if="!user.archived" label="Archive user" icon="pi pi-inbox" severity="secondary" outlined :disabled="busy" @click="archiveOpen = true" />
+          <Button v-else label="Restore user" icon="pi pi-replay" severity="secondary" outlined :loading="busy" @click="setArchived(false)" />
+          <Button label="Remove from workspace" icon="pi pi-user-minus" severity="danger" outlined :disabled="busy" @click="removeOpen = true" />
         </aside>
       </div>
     </template>
