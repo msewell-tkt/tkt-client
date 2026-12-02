@@ -112,7 +112,7 @@ let loadSequence = 0
 function jobClasses(item: ScheduleItem) {
   return [
     'relative mb-[.38rem] block min-h-12 w-full cursor-grab overflow-hidden rounded-[.65rem] border border-[rgba(36,48,71,.7)] px-[.58rem] pt-2 pb-[.45rem] pr-[1.65rem] text-left font-[inherit] shadow-sm hover:z-[1] hover:-translate-y-px hover:shadow-md active:cursor-grabbing',
-    item.alert ? 'border-2 border-[#ff4d4f] pt-[calc(.5rem-1px)] ring-2 ring-white ring-inset' : '',
+    item.alert ? '!border-2 !border-[#ff4d4f] pt-[calc(.5rem-1px)]' : '',
     draggedJobId.value === item.id ? 'opacity-35' : '',
     item.saving ? 'animate-pulse cursor-wait' : '',
   ]
@@ -600,7 +600,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 >
                   <span class="block overflow-hidden text-[.74rem] font-extrabold text-ellipsis whitespace-nowrap">{{ item.property }}</span>
                   <span v-if="item.detail.trim()" class="mt-[.18rem] block overflow-hidden text-[.68rem] font-semibold text-ellipsis whitespace-nowrap">{{ item.detail }}</span>
-                  <i v-if="item.dispatched" class="pi pi-send absolute top-[.3rem] right-[.3rem] rounded-full bg-white p-[.2rem] text-[.68rem] text-red-500" aria-label="Dispatched" />
+                  <span v-if="item.dispatched" class="absolute top-[.25rem] right-[.3rem] flex h-[1.1rem] w-[1.1rem] items-center justify-center rounded-full bg-white text-red-500" role="img" aria-label="Dispatched"><i class="pi pi-user text-[.72rem]" /><i class="pi pi-cog absolute right-[-.05rem] bottom-[.05rem] text-[.45rem] font-bold" /></span>
                   <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white p-[.15rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
                 </button>
               </div>
