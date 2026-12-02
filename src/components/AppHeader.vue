@@ -46,6 +46,17 @@
     <InboxBell v-if="inbox" />
 
     <Button
+      icon="pi pi-comments"
+      severity="secondary"
+      text
+      rounded
+      aria-label="Text message settings"
+      class="shrink-0"
+      @click="textOpen = true"
+    />
+    <TextMessageSettings v-model:open="textOpen" />
+
+    <Button
       icon="pi pi-sign-out"
       label="Sign out"
       severity="secondary"
@@ -69,6 +80,7 @@ import { tenantSwitchService } from '../services/TenantSwitchService'
 import { loadSession } from '../session'
 import InboxBell from './InboxBell.vue'
 import TenantLogo from './TenantLogo.vue'
+import TextMessageSettings from './TextMessageSettings.vue'
 
 const links = [
   { to: '/scheduler', label: 'Scheduler', icon: 'pi-calendar' },
@@ -125,6 +137,7 @@ const visibleLinks = computed(() => links.filter((link) => (!link.superAdmin || 
 const route = useRoute()
 const router = useRouter()
 const signingOut = ref(false)
+const textOpen = ref(false)
 
 function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
