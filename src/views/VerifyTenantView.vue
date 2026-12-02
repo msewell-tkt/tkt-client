@@ -24,6 +24,7 @@
 
         <template v-else-if="registration">
           <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Confirm your email</p>
+          <img v-if="registration.hasLogo" :src="tenantRegistrationService.logoUrl(token)" :alt="`${registration.tenantName} logo`" class="mb-4 h-16 max-w-[12rem] object-contain object-left" />
           <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">Create {{ registration.tenantName }}</h2>
           <p class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386]">Confirming <strong>{{ registration.email }}</strong> creates your workspace and makes you its administrator.<template v-if="registration.existingUser"> You already have an account with this email, so it will be used.</template></p>
           <Message v-if="error" severity="error" :closable="false" class="mb-5">{{ error }}</Message>

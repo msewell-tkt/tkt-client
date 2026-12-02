@@ -48,6 +48,24 @@
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="phone">Phone <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="phone" v-model.trim="form.phone" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
               <div class="grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="mobile">Mobile <span class="font-normal text-[#8a93a5]">(optional)</span></label><InputText id="mobile" v-model.trim="form.mobile" type="tel" maxlength="15" autocomplete="tel" fluid /></div>
               <div class="col-span-full grid gap-2"><label class="text-sm font-bold text-[#323b50]" for="time-zone">Time zone <span class="font-normal text-[#8a93a5]">(shown everywhere in your workspace)</span></label><TimeZoneSelect v-model="form.timeZone" input-id="time-zone" /></div>
+              <div class="col-span-full grid gap-2">
+                <label class="text-sm font-bold text-[#323b50]" for="tenant-logo">Logo <span class="font-normal text-[#8a93a5]">(optional)</span></label>
+                <div class="flex items-center gap-4">
+                  <div class="grid h-16 w-28 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] bg-[#f6f7fb] text-[#8a93a5]">
+                    <img v-if="logoPreview" :src="logoPreview" alt="Logo preview" class="h-full w-full object-contain p-2" />
+                    <i v-else class="pi pi-image text-xl" />
+                  </div>
+                  <div class="grid gap-1">
+                    <input id="tenant-logo" ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" class="hidden" @change="chooseLogo">
+                    <div class="flex gap-2">
+                      <Button type="button" :label="logo ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" @click="logoInput?.click()" />
+                      <Button v-if="logo" type="button" label="Remove" icon="pi pi-trash" severity="danger" text size="small" @click="clearLogo" />
+                    </div>
+                    <small class="text-[#8a93a5]">PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</small>
+                    <small v-if="logoError" class="text-red-600">{{ logoError }}</small>
+                  </div>
+                </div>
+              </div>
               <Button type="submit" label="Email me a confirmation link" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" class="col-span-full" fluid />
             </form>
 
@@ -60,13 +78,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import TimeZoneSelect from '../components/TimeZoneSelect.vue'
+import { LOGO_TYPES, MAX_LOGO_BYTES } from '../services/TenantService'
 import { tenantRegistrationService } from '../services/TenantRegistrationService'
 import { browserTimeZone } from '../utils/timeZone'
 
@@ -75,12 +94,38 @@ const loading = ref(false)
 const error = ref('')
 const sent = ref(false)
 
+const logoInput = ref<HTMLInputElement | null>(null)
+const logo = ref<File | null>(null)
+const logoPreview = ref('')
+const logoError = ref('')
+
+function clearLogo() {
+  if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
+  logo.value = null
+  logoPreview.value = ''
+  logoError.value = ''
+}
+
+function chooseLogo(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!LOGO_TYPES.includes(file.type)) { logoError.value = 'The logo must be a PNG, JPEG, GIF or WebP image.'; return }
+  if (file.size > MAX_LOGO_BYTES) { logoError.value = `The logo must be at most ${MAX_LOGO_BYTES / 1024} KB.`; return }
+  clearLogo()
+  logo.value = file
+  logoPreview.value = URL.createObjectURL(file)
+}
+
+onBeforeUnmount(clearLogo)
+
 async function submit() {
   if (loading.value) return
   loading.value = true
   error.value = ''
   try {
-    await tenantRegistrationService.register(form.value)
+    await tenantRegistrationService.register(form.value, logo.value)
     sent.value = true
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Unable to start your registration.'
