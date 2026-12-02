@@ -44,8 +44,15 @@ class UserService extends BaseApiService {
    * user as loaded with the edits applied. Requires the Admin or Super Admin role.
    */
   async update(user: User): Promise<User> {
-    const { roles: _roles, ...profile } = user
+    // The consent fields are the user's own; an admin can only opt them out, with `optOutOfTextMessages`.
+    const { roles: _roles, termsAcceptedAt: _terms, smsTransactional: _sms, smsConsentAt: _consent, ...profile } = user
     return this.data<User>(await this.post(`/users/${user.id}`, profile), 'Unable to save the user.')
+  }
+
+  /** Opts the user out of transactional text messages, as an admin does when they ask (`POST /users/{id}`). */
+  async optOutOfTextMessages(user: User): Promise<User> {
+    const { roles: _roles, termsAcceptedAt: _terms, smsConsentAt: _consent, ...profile } = user
+    return this.data<User>(await this.post(`/users/${user.id}`, { ...profile, smsTransactional: false }), 'Unable to opt the user out.')
   }
 
   /** Archives the user (`POST /api/users/{id}/archive`); they can no longer sign in. You can't archive yourself. */

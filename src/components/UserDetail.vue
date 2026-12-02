@@ -70,6 +70,17 @@ async function refreshPrimary() {
 }
 
 /** Runs a change, shows its error, and leaves the page as it was when it fails. */
+/** An admin opts the user out of text messages when they ask; opting in is only for the user. */
+async function optOutOfTextMessages() {
+  const current = user.value
+  if (!current || busy.value) return
+  await change(async () => {
+    const saved = await userService.optOutOfTextMessages(current)
+    current.smsTransactional = saved.smsTransactional ?? false
+    current.smsConsentAt = saved.smsConsentAt ?? null
+  }, 'Unable to opt the user out.')
+}
+
 async function change(action: () => Promise<void>, fallback: string) {
   if (busy.value) return
   busy.value = true
@@ -306,7 +317,7 @@ function statusSeverity(value: UserStatus) {
         </div>
 
         <aside class="grid gap-5">
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8]">{{ user.id }}</dd></div></dl></section>
+          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8]">{{ user.id }}</dd></div></dl></section>
           <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <h2 class="mt-0 mb-1 text-base">Primary user</h2>
             <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698]">The workspace’s billing contact. Billing notices go to this user’s email.</p>

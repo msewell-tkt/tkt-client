@@ -17,6 +17,12 @@ export interface User {
   city?: string | null
   state?: string | null
   postal?: string | null
+  /** When the user accepted the Terms of Service and Privacy Policy; null for users who haven't been asked yet. */
+  termsAcceptedAt?: string | null
+  /** Whether the user agreed to transactional text messages (job and schedule alerts). */
+  smsTransactional?: boolean
+  /** When the text message choice was last made, by the user or by an admin opting them out. */
+  smsConsentAt?: string | null
   /** False until the user has signed in with their PIN (an invited user). */
   valid?: boolean
   archived?: boolean
