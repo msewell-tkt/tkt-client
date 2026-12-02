@@ -335,7 +335,7 @@ onMounted(async () => {
         <div v-if="filteredProperties.length">
           <button v-for="item in filteredProperties" :key="item.id ?? item.name" type="button" class="group grid w-full grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] items-center border-0 border-b border-[#edf0f4] bg-white px-5 py-4 text-left text-inherit last:border-b-0 hover:bg-[#fafbff] max-[800px]:grid-cols-[1fr_auto] max-[800px]:gap-3" @click="openProperty(item)">
             <span class="flex min-w-0 items-center gap-3.5">
-              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] text-[#667085]"><i class="pi pi-building text-lg" /></span>
+              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] text-[#667085]"><img v-if="item.image" :src="item.image" alt="" class="h-full w-full object-cover"><i v-else class="pi pi-building text-lg" /></span>
               <span class="min-w-0"><strong class="block overflow-hidden text-[.94rem] text-ellipsis whitespace-nowrap text-[#293246]">{{ item.name }}</strong><small class="mt-1 flex items-center gap-1.5 text-[#858ea0]"><i :class="['pi text-[.65rem]', item.archived ? 'pi-archive' : 'pi-circle-fill text-[#25a582]']" />{{ item.archived ? 'Archived' : 'Active' }}</small></span>
             </span>
             <span class="min-w-0 max-[800px]:col-start-1 max-[800px]:ml-[3.4rem] max-[800px]:-mt-4"><span class="block overflow-hidden text-[.86rem] text-ellipsis whitespace-nowrap text-[#4e586d]">{{ item.address1 }}</span><small class="mt-1 block text-[#8b93a3]">{{ item.city }}, {{ item.state }} {{ item.postalCode }}</small></span>
