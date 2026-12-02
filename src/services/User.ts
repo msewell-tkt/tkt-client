@@ -48,3 +48,16 @@ export const canBePrimaryUser = (user: User) => !user.archived && (user.roles ??
 export function userName(user: User | null | undefined) {
   return [user?.firstName, user?.lastName].filter(Boolean).join(' ')
 }
+
+/** Light row colors for the scheduler, offered as a new user's starting color. */
+export const ROW_COLORS = ['#dbe4ff', '#d3f9d8', '#fff3bf', '#ffe3e3', '#e5dbff', '#c5f6fa', '#ffe8cc', '#fcc2d7', '#d8f5a2', '#e9ecef']
+
+/** The first row color no user has yet, or the least used one when all are taken. */
+export function suggestRowColor(users: readonly User[]): string {
+  const counts = new Map(ROW_COLORS.map((color) => [color, 0]))
+  for (const user of users) {
+    const color = user.color?.toLowerCase()
+    if (color && counts.has(color)) counts.set(color, counts.get(color)! + 1)
+  }
+  return ROW_COLORS.reduce((best, color) => (counts.get(color)! < counts.get(best)! ? color : best), ROW_COLORS[0])
+}

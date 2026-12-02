@@ -31,10 +31,10 @@ class InvitationService extends BaseApiService {
 
   /**
    * Emails each address a registration link (`POST /api/invitations`, up to 50). `role` is given to each person when they
-   * register; Property Manager, QA and Technician get the mobile registration email. Requires the Admin or Super Admin role.
+   * register, and `color` (`#rrggbb`) is the scheduler row color they start with; Property Manager, QA and Technician get the mobile registration email. Requires the Admin or Super Admin role.
    */
-  async invite(emails: string[], role?: string): Promise<InvitationResult[]> {
-    const payload = await this.data<InvitationResult[] | null>(await this.post('/invitations', { emails, role }), 'Unable to send the invitations.')
+  async invite(emails: string[], role?: string, color?: string | null): Promise<InvitationResult[]> {
+    const payload = await this.data<InvitationResult[] | null>(await this.post('/invitations', { emails, role, color: color || undefined }), 'Unable to send the invitations.')
     return Array.isArray(payload) ? payload : []
   }
 

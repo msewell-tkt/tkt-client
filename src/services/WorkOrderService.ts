@@ -9,6 +9,8 @@ export interface WorkOrderProperty {
   address1?: string | null
   city?: string | null
   state?: string | null
+  /** The property needs every extra approved before work starts. */
+  requiresApproval?: boolean | null
 }
 
 /** A work order with its jobs (only the fields the client reads). The list endpoint may leave `jobs` out. */

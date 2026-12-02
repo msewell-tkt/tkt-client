@@ -9,9 +9,10 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
+import ColorPicker from 'primevue/colorpicker'
 import AppHeader from '../components/AppHeader.vue'
 import { hasAdminRole, INVITE_ROLES, MOBILE_ROLES, ROLES, type RoleEnum } from '../constants/roles'
-import { userColor, userInitials, userName, userRoleNames, userStatus, type User, type UserStatus } from '../services/User'
+import { userColor, userInitials, userName, userRoleNames, userStatus, ROW_COLORS, suggestRowColor, type User, type UserStatus } from '../services/User'
 import { invitationService, type InvitationResult, type InvitationStatus } from '../services/InvitationService'
 import { userService } from '../services/UserService'
 import { billingService } from '../services/BillingService'
@@ -84,6 +85,12 @@ const adminCount = computed(() => users.value.filter((user) => hasAdminRole(user
 const inviteOpen = ref(false)
 const inviteText = ref('')
 const inviteRole = ref<RoleEnum | null>(null)
+/** The scheduler row color the invited users start with (`#rrggbb`); a dispatcher or admin can change it later. */
+const inviteColor = ref(ROW_COLORS[0])
+const inviteColorHex = computed({
+  get: () => inviteColor.value.replace('#', ''),
+  set: (hex: string) => { inviteColor.value = `#${String(hex).replace('#', '').toLowerCase()}` },
+})
 const inviting = ref(false)
 const inviteError = ref('')
 const inviteResults = ref<InvitationResult[]>([])
@@ -93,6 +100,7 @@ const inviteEmails = computed(() => inviteText.value.split(/[\s,;]+/).filter(Boo
 function openInvite() {
   inviteText.value = ''
   inviteRole.value = null
+  inviteColor.value = suggestRowColor(users.value)
   inviteError.value = ''
   inviteResults.value = []
   inviteOpen.value = true
@@ -103,7 +111,7 @@ async function sendInvites() {
   inviting.value = true
   inviteError.value = ''
   try {
-    inviteResults.value = await invitationService.invite(inviteEmails.value, inviteRole.value)
+    inviteResults.value = await invitationService.invite(inviteEmails.value, inviteRole.value, inviteColor.value)
     void loadInviteCount()
     // Leave only the addresses that still need attention, so they can be corrected and sent again.
     inviteText.value = inviteResults.value.filter((item) => item.status === 'INVALID_EMAIL' || item.status === 'SEND_FAILED').map((item) => item.email).join('\n')
@@ -187,6 +195,13 @@ function statusSeverity(status: UserStatus) {
           <Select v-model="inviteRole" :options="INVITE_ROLES" placeholder="Choose a role" class="w-full" :disabled="inviting" />
           <span class="font-normal text-[#7d8698]">{{ inviteRole && MOBILE_ROLES.includes(inviteRole) ? 'They get a registration link and the mobile app download links.' : 'Given to everyone in this batch when they register.' }}</span>
         </label>
+        <div class="mt-4 grid gap-2 text-sm font-semibold">Scheduler color
+          <div class="flex flex-wrap items-center gap-2">
+            <button v-for="color in ROW_COLORS" :key="color" type="button" :aria-label="`Use ${color}`" :disabled="inviting" class="h-7 w-7 cursor-pointer rounded-full border-2 border-solid p-0" :class="color === inviteColor ? 'border-[#4e58c4]' : 'border-[#e2e6ef]'" :style="{ backgroundColor: color }" @click="inviteColor = color" />
+            <ColorPicker v-model="inviteColorHex" format="hex" :disabled="inviting" aria-label="Custom scheduler color" />
+          </div>
+          <span class="font-normal text-[#7d8698]">Starting color of their row on the scheduler, given to everyone in this batch. It can be changed later from the user’s page.</span>
+        </div>
         <Message v-if="inviteError" severity="error" :closable="false" class="mt-4">{{ inviteError }}</Message>
         <ul v-if="inviteResults.length" class="mt-4 mb-0 grid list-none gap-2 p-0">
           <li v-for="item in inviteResults" :key="item.email" class="flex items-center justify-between gap-3 text-sm"><span class="break-all">{{ item.email }}</span><Tag :value="inviteLabels[item.status]" :severity="inviteSeverity(item.status)" /></li>
