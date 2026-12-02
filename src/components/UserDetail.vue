@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
+import ColorPicker from 'primevue/colorpicker'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
@@ -104,6 +105,21 @@ const userRoles = computed({
 
 /** Only a Super Admin can hand out the Super Admin role; Admins hand out the rest. */
 const roleOptions = computed(() => ROLES.map((role) => ({ name: role, locked: role === RoleEnum.SUPER_ADMIN && !isSuperAdmin.value })))
+
+/** The scheduler row color; the picker works in `rrggbb`, the API stores `#rrggbb`. */
+const rowColor = computed({
+  get: () => user.value?.color?.replace('#', '') || 'ffffff',
+  set: (hex: string) => void saveColor(`#${String(hex).replace('#', '').toLowerCase()}`),
+})
+
+async function saveColor(color: string | null) {
+  const current = user.value
+  if (!current || busy.value || color === (current.color ?? null)) return
+  await change(async () => {
+    const saved = await userService.update({ ...current, color })
+    current.color = saved.color ?? color
+  }, 'Unable to change the color.')
+}
 
 const tenantIds = computed({
   get: () => userTenants.value.map((item) => item.id),
@@ -258,6 +274,15 @@ function statusSeverity(value: UserStatus) {
           <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">What this user can do in your workspace.</p></div>
             <MultiSelect v-model="userRoles" :options="roleOptions" option-label="name" option-value="name" option-disabled="locked" display="chip" placeholder="No roles assigned" class="w-full" :disabled="busy" />
+          </section>
+
+          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Scheduler color</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Background color of this user’s row on the scheduler.</p></div>
+            <div class="flex items-center gap-3">
+              <ColorPicker v-model="rowColor" format="hex" :disabled="busy" input-id="user-color" aria-label="Scheduler row color" />
+              <span class="rounded-md border border-[#e2e6ef] px-3 py-1 text-sm font-semibold" :style="user.color ? { backgroundColor: user.color } : undefined">{{ user.color ?? 'No color' }}</span>
+              <Button v-if="user.color" label="Clear" severity="secondary" text size="small" :disabled="busy" @click="saveColor(null)" />
+            </div>
           </section>
 
           <section v-if="isSuperAdmin" class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">

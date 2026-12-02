@@ -44,6 +44,7 @@ interface Resource {
   id: string
   name: string
   roles: string[]
+  color: string | null
 }
 
 /** Time of day given to a job dropped from the queue when it has no scheduled time yet. */
@@ -221,6 +222,7 @@ async function loadWeek(silent = false) {
       id: user.id,
       name: personName(user),
       roles: user.roles ?? [],
+      color: user.color || null,
     }))
     jobs.value = users.flatMap((user) => (user.workOrderJobs ?? [])
       .map((job) => toItem(job, user.id))
@@ -576,13 +578,14 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
               <component
                 :is="canViewUsers ? 'button' : 'div'"
                 v-bind="canViewUsers ? { type: 'button', title: `View ${resource.name}` } : {}"
-                :class="['sticky left-0 z-2 flex min-h-28 items-start gap-[.7rem] border-0 border-r border-b border-solid border-[#dfe4ec] bg-[#fbfcfe] px-[.85rem] py-4 text-left font-[inherit]', canViewUsers ? 'cursor-pointer hover:bg-[#f0f2ff]' : '']"
+                :class="['sticky left-0 z-2 flex min-h-28 items-start gap-[.7rem] border-0 border-r border-b border-solid border-[#dfe4ec] px-[.85rem] py-4 text-left font-[inherit]', resource.color ? '' : 'bg-[#fbfcfe]', canViewUsers ? 'cursor-pointer hover:brightness-95' : '']"
+                :style="resource.color ? { backgroundColor: resource.color } : undefined"
                 @click="canViewUsers && (openUserId = resource.id)"
               >
                 <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[.6rem] bg-[#e9ebff] text-[.68rem] font-extrabold text-[#4e58c4]">{{ resource.name.split(' ').map((part) => part[0]).slice(0, 2).join('') }}</span>
                 <div class="min-w-0"><strong class="block overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#2d374b]">{{ resource.name }}</strong><small class="mt-1 block text-[.7rem] text-[#8a93a5]">{{ resource.roles.join(' · ') || 'Team member' }}</small></div>
               </component>
-              <div v-for="day in visibleDays" :key="`${resource.id}-${day}`" :class="['min-h-28 border-r border-b border-[#e2e6ed] p-[.38rem] transition-colors has-[.dragging]:bg-[#f0f2ff]', isToday(day) ? 'bg-[#fafaff]' : 'bg-white']" @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day)">
+              <div v-for="day in visibleDays" :key="`${resource.id}-${day}`" :class="['min-h-28 border-r border-b border-[#e2e6ed] p-[.38rem] transition-colors has-[.dragging]:bg-[#f0f2ff]', resource.color ? '' : isToday(day) ? 'bg-[#fafaff]' : 'bg-white']" :style="resource.color ? { backgroundColor: resource.color } : undefined" @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day)">
                 <button
                   v-for="note in eventsFor(resource.id, day)" :key="`note-${note.id}`" type="button"
                   class="mb-[.38rem] flex w-full items-start gap-[.4rem] rounded-[.65rem] border border-dashed border-[#c5cbe0] bg-[#f7f8fd] px-[.55rem] py-[.45rem] text-left font-[inherit] text-[.72rem] font-semibold text-[#4a5470] hover:border-[#8f99d8] hover:bg-white"

@@ -146,7 +146,9 @@ async function saveProperty(): Promise<boolean> {
   saving.value = true
   saveError.value = ''
   try {
-    const saved = await propertyService.save(editing.value, cloneFromId.value || null)
+    // the server cleans these too; trimming here keeps the form in step with what is saved
+    const draft = { ...editing.value, name: editing.value.name.trim(), description: editing.value.description?.trim() ?? '', phone: editing.value.phone?.trim() ?? '' }
+    const saved = await propertyService.save(draft, cloneFromId.value || null)
     editing.value = cloneProperty(saved)
     upsertProperty(saved)
     flashSaved()
@@ -213,7 +215,7 @@ async function saveServiceItem(index: number) {
   rowSaving.value = `service-${index}`
   saveError.value = ''
   try {
-    services.value[index] = await propertyService.saveServiceItem(propertyId, item)
+    services.value[index] = await propertyService.saveServiceItem(propertyId, { ...item, name: item.name.trim() })
     flashSaved()
   } catch (reason) {
     saveError.value = message(reason, 'Unable to save the service item.')

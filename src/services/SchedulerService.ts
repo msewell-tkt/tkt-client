@@ -69,6 +69,8 @@ export interface ScheduleUser {
   firstName: string | null
   lastName: string | null
   image: string | null
+  /** Row background color on the scheduler, as `#rrggbb`. */
+  color?: string | null
   roles: RoleEnum[] | null
   workOrderJobs: ScheduleJob[] | null
   /** Notes touching the week; every day they cover is in `startDate`–`endDate`. */

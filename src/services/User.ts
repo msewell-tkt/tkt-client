@@ -10,6 +10,8 @@ export interface User {
   phone?: string | null
   mobile?: string | null
   image?: string | null
+  /** Background color of the user's row on the scheduler, as `#rrggbb`; null for none. */
+  color?: string | null
   address?: string | null
   address2?: string | null
   city?: string | null
