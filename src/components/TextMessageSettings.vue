@@ -10,8 +10,8 @@
       >
         <Checkbox v-model="sms" binary input-id="settings-sms" class="mt-[.15rem] shrink-0" @update:model-value="saved = false" />
         <span class="grid gap-1">
-          <strong class="text-[.95rem] text-[#1f2937]">Transactional Messages</strong>
-          <span class="text-sm leading-6 text-[#697386]">Text message alerts about your work: job assignments, schedule changes, appointment reminders and account alerts. Untick to opt out.</span>
+          <strong class="text-[.95rem] text-[#1f2937]">I agree to receive text messages from Turnkey Tracker</strong>
+          <span class="text-sm leading-6 text-[#697386]">At the number below: two-factor authentication codes, job assignments, schedule changes, appointment reminders and account alerts. Message frequency varies. Untick to opt out.</span>
         </span>
       </label>
       <div class="grid gap-2">

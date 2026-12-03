@@ -6,10 +6,10 @@
     >
       <Checkbox v-model="smsTransactional" binary input-id="sms-transactional" class="mt-[.15rem] shrink-0" />
       <span class="grid gap-1">
-        <strong class="text-[.95rem] text-[#1f2937]">Transactional Messages</strong>
+        <strong class="text-[.95rem] text-[#1f2937]">I agree to receive text messages from Turnkey Tracker</strong>
         <span class="text-sm leading-6 text-[#697386]">
-          Two factor authentication, text message alerts about your work: job assignments, schedule changes, appointment reminders and account alerts.
-          Frequency depends on your activity.
+          At the number above: two-factor authentication codes, job assignments, schedule changes, appointment reminders and account alerts.
+          Message frequency varies.
         </span>
       </span>
     </label>
@@ -20,7 +20,7 @@
     </label>
 
     <div class="grid gap-2 rounded-lg border border-[#e2e6ef] bg-[#f6f7fb] p-4 text-[.8rem] leading-5 text-[#697386]">
-      <p class="m-0"><strong class="text-[#374151]">Msg &amp; data rates may apply.</strong> Message frequency varies by subscription type. You are not required to consent to text messages as a condition of using Turnkey Tracker.</p>
+      <p class="m-0"><strong class="text-[#374151]">Msg &amp; data rates may apply.</strong> Message frequency varies. You are not required to consent to text messages as a condition of using Turnkey Tracker.</p>
       <p class="m-0">Reply <strong class="text-[#374151]">STOP</strong> to opt out of any or all messages at any time. Reply <strong class="text-[#374151]">HELP</strong> for help or contact us at <a :href="`mailto:${SUPPORT_EMAIL}`" class="text-[#2f3a8f] underline">{{ SUPPORT_EMAIL }}</a>.</p>
       <p class="m-0">For more information, see our <a :href="TERMS_URL" target="_blank" rel="noopener" class="text-[#2f3a8f] underline">Terms of Service</a> and <a :href="PRIVACY_URL" target="_blank" rel="noopener" class="text-[#2f3a8f] underline">Privacy Policy</a>.</p>
     </div>
