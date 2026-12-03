@@ -8,7 +8,7 @@
       <span class="grid gap-1">
         <strong class="text-[.95rem] text-[#1f2937]">Transactional Messages</strong>
         <span class="text-sm leading-6 text-[#697386]">
-          Text message alerts about your work: job assignments, schedule changes, appointment reminders and account alerts.
+          Two factor authentication, text message alerts about your work: job assignments, schedule changes, appointment reminders and account alerts.
           Frequency depends on your activity.
         </span>
       </span>
