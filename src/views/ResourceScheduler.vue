@@ -15,7 +15,7 @@ import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
-import { INITIAL_STATUS, jobStatusStyle } from '../constants/jobStatus'
+import { INITIAL_STATUS, jobStatusStyle, jobStatusTextStyle } from '../constants/jobStatus'
 import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
 import { orderRequest } from '../services/inboxNavigation'
@@ -661,7 +661,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         <div class="col-span-2 max-[520px]:col-span-1"><dt>Property</dt><dd>{{ selectedJob.property }}</dd></div>
         <div><dt>Unit</dt><dd>{{ selectedJob.source.workOrder?.unit || '—' }}</dd></div>
         <div><dt>Service</dt><dd>{{ selectedJob.source.serviceItem?.name || '—' }}</dd></div>
-        <div><dt>Status</dt><dd>{{ selectedJob.status }}</dd></div>
+        <div><dt>Status</dt><dd :style="jobStatusTextStyle(selectedJob.status)">{{ selectedJob.status }}</dd></div>
         <div><dt>Scheduled</dt><dd>{{ formatDateTime(selectedJob.source.scheduled) }}</dd></div>
         <div><dt>Work order</dt><dd>{{ selectedJob.source.workOrder?.num ? `#${selectedJob.source.workOrder.num}` : '—' }}</dd></div>
         <div><dt>Job</dt><dd>{{ selectedJob.source.num ? `#${selectedJob.source.num}` : '—' }}</dd></div>

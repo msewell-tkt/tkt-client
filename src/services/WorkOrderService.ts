@@ -53,6 +53,28 @@ export interface WorkOrderPage {
   offset: number
 }
 
+/** A job as the job search lists it, with the work order (and its property) it belongs to. */
+export interface JobListItem extends WorkOrderJob {
+  workOrder: Omit<WorkOrder, 'jobs'> | null
+}
+
+export interface JobQuery {
+  /** Matches job or work order number, unit, property name, service item or assignee. */
+  q?: string
+  propertyId?: string
+  /** A job status (see `JOB_STATUSES`). */
+  status?: string
+  /** Page size (API default 50, max 200). */
+  limit?: number
+  offset?: number
+}
+
+export interface JobPage {
+  jobs: JobListItem[]
+  /** Total matches across all pages. */
+  total: number
+}
+
 /** A note on a job. */
 export interface JobNote {
   id: string
@@ -189,6 +211,36 @@ class WorkOrderService extends BaseApiService {
       limit: payload?.limit ?? workOrders.length,
       offset: payload?.offset ?? 0,
     }
+  }
+
+  /** Jobs across the tenant's work orders, unscheduled first, then latest scheduled (`GET /api/work-orders/jobs`). */
+  async listJobs(query: JobQuery = {}): Promise<JobPage> {
+    const params = new URLSearchParams()
+    if (query.q?.trim()) params.set('q', query.q.trim())
+    if (query.propertyId) params.set('propertyId', query.propertyId)
+    if (query.status) params.set('status', query.status)
+    if (query.limit) params.set('limit', String(query.limit))
+    if (query.offset) params.set('offset', String(query.offset))
+    const qs = params.toString()
+    const payload = await this.data<Partial<JobPage> | null>(
+      await this.get(`/work-orders/jobs${qs ? `?${qs}` : ''}`),
+      'Couldn’t load jobs.',
+    )
+    const jobs = Array.isArray(payload?.jobs) ? payload.jobs.map((job) => ({ ...reviveJob(job), workOrder: job.workOrder ?? null })) : []
+    return { jobs, total: payload?.total ?? jobs.length }
+  }
+
+  /**
+   * Gives every listed job the status (`POST /api/work-orders/jobs/status`), changing nothing else. All or nothing:
+   * on an error no job changed. Returns how many jobs changed (those already in the status don't count). Requires
+   * the Admin, Super Admin or Dispatcher role.
+   */
+  async changeJobStatuses(jobIds: string[], status: string): Promise<number> {
+    const payload = await this.data<{ changed?: number } | null>(
+      await this.post('/work-orders/jobs/status', { jobIds, status }),
+      'Unable to change the job status.',
+    )
+    return payload?.changed ?? 0
   }
 
   /** Values for the `status` filter: Open, Complete, Canceled, Archive (`GET /api/work-orders/statuses`). */

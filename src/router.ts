@@ -25,11 +25,13 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/work-orders',
-      name: 'work-orders',
-      component: () => import('./views/WorkOrdersView.vue'),
+      path: '/jobs',
+      name: 'jobs',
+      component: () => import('./views/JobsView.vue'),
       meta: { requiresAuth: true },
     },
+    // old links (bookmarks, `?order=` links) keep working
+    { path: '/work-orders', redirect: (to) => ({ name: 'jobs', query: to.query }) },
     {
       path: '/users',
       name: 'users',

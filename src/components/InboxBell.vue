@@ -91,8 +91,8 @@ function go(item: InboxItem) {
   if (item.type === 'message.reply') {
     void router.push({ name: 'user-detail', params: { id: item.userId } })
   } else if (item.workOrderId) {
-    if (route.name === 'scheduler' || route.name === 'work-orders') requestOrder(item.workOrderId)
-    else void router.push({ name: 'work-orders', query: { order: item.workOrderId } })
+    if (route.name === 'scheduler' || route.name === 'jobs') requestOrder(item.workOrderId)
+    else void router.push({ name: 'jobs', query: { order: item.workOrderId } })
   }
 }
 

@@ -85,7 +85,7 @@ import TextMessageSettings from './TextMessageSettings.vue'
 const links = [
   { to: '/scheduler', label: 'Scheduler', icon: 'pi-calendar' },
   { to: '/properties', label: 'Properties', icon: 'pi-building' },
-  { to: '/work-orders', label: 'Work orders', icon: 'pi-briefcase' },
+  { to: '/jobs', label: 'Jobs', icon: 'pi-briefcase' },
   { to: '/users', label: 'Users', icon: 'pi-users' },
   { to: '/settings', label: 'Settings', icon: 'pi-cog', admin: true },
   { to: '/tenants', label: 'Tenants', icon: 'pi-sitemap', superAdmin: true },

@@ -11,7 +11,7 @@
           :is="item.workOrderId ? RouterLink : 'div'"
           v-for="item in items"
           :key="item.id"
-          v-bind="item.workOrderId ? { to: { name: 'work-orders', query: { order: item.workOrderId } } } : {}"
+          v-bind="item.workOrderId ? { to: { name: 'jobs', query: { order: item.workOrderId } } } : {}"
           :class="['grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-[#edf0f5] py-4 last:border-0', item.workOrderId ? 'transition-colors hover:bg-[#f8f9fd]' : '']"
         >
           <span :class="['grid h-[2.4rem] w-[2.4rem] place-items-center rounded-[.7rem]', look(item.type).color]"><i :class="['pi', look(item.type).icon]" /></span>
