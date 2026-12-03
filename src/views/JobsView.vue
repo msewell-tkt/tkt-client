@@ -12,9 +12,9 @@ import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
 import { propertyService, type Property } from '../services/PropertyService'
-import { workOrderService, type JobListItem, type WorkOrder } from '../services/WorkOrderService'
+import { workOrderService, type JobListItem, type JobSortKey, type WorkOrder } from '../services/WorkOrderService'
 import { userName } from '../services/User'
-import { formatDate } from '../utils/workOrderFormat'
+import { formatAge, formatDate, formatTimestamp } from '../utils/workOrderFormat'
 import { JOB_STATUSES, jobStatusTextStyle } from '../constants/jobStatus'
 import JobStatusSelect from '../components/JobStatusSelect.vue'
 import { orderRequest } from '../services/inboxNavigation'
@@ -28,6 +28,44 @@ const query = persistedRef('jobs-search', '')
 const statusFilter = persistedRef('jobs-status', ALL_STATUSES)
 const propertyFilter = persistedRef('jobs-property', ALL_PROPERTIES)
 const statusOptions = [ALL_STATUSES, ...JOB_STATUSES]
+
+/** The list's columns, in order; each sorts the list. */
+const COLUMNS: { key: JobSortKey; label: string }[] = [
+  { key: 'property', label: 'Property' },
+  { key: 'scheduled', label: 'Scheduled' },
+  { key: 'unit', label: 'Unit' },
+  { key: 'status', label: 'Status' },
+  { key: 'assignedTo', label: 'Assigned to' },
+  { key: 'dispatched', label: 'Dispatched' },
+  { key: 'desc', label: 'Desc' },
+  { key: 'updated', label: 'Last updated' },
+]
+/** Columns that start newest (or yes) first when picked; the rest start A to Z. */
+const DESCENDING_FIRST: JobSortKey[] = ['updated', 'scheduled', 'dispatched']
+const DEFAULT_SORT: JobSortKey = 'updated'
+/** The chosen order is remembered in this browser. */
+const sortKey = persistedRef<string>('jobs-sort', DEFAULT_SORT)
+const sortDir = persistedRef<string>('jobs-sort-dir', 'desc')
+if (!COLUMNS.some((column) => column.key === sortKey.value)) sortKey.value = DEFAULT_SORT
+if (sortDir.value !== 'asc' && sortDir.value !== 'desc') sortDir.value = 'desc'
+
+function sortBy(key: JobSortKey) {
+  if (sortKey.value === key) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
+  else {
+    sortKey.value = key
+    sortDir.value = DESCENDING_FIRST.includes(key) ? 'desc' : 'asc'
+  }
+}
+
+function sortIcon(key: JobSortKey) {
+  if (sortKey.value !== key) return 'pi-sort-alt text-[#c3c8d2]'
+  return sortDir.value === 'asc' ? 'pi-sort-amount-up-alt text-[#5962d8]' : 'pi-sort-amount-down text-[#5962d8]'
+}
+
+function sortLabel(column: { key: JobSortKey; label: string }) {
+  if (sortKey.value !== column.key) return `Sort by ${column.label}`
+  return `${column.label}, sorted ${sortDir.value === 'asc' ? 'ascending' : 'descending'}. Click to reverse.`
+}
 const loading = ref(false)
 const loadError = ref('')
 const total = ref(0)
@@ -63,6 +101,8 @@ async function loadJobs(append = false) {
       q: query.value,
       propertyId: properties.value.find((item) => item.name === propertyFilter.value)?.id ?? undefined,
       status: statusFilter.value === ALL_STATUSES ? undefined : statusFilter.value,
+      sort: sortKey.value as JobSortKey,
+      dir: sortDir.value === 'asc' ? 'asc' : 'desc',
       limit: PAGE_SIZE,
       offset: append ? jobs.value.length : 0,
     })
@@ -100,7 +140,7 @@ watch(orderRequest, (request) => {
   editingId.value = request.id
   drawerOpen.value = true
 })
-watch([statusFilter, propertyFilter], () => void loadJobs())
+watch([statusFilter, propertyFilter, sortKey, sortDir], () => void loadJobs())
 watch(query, () => {
   window.clearTimeout(searchTimer)
   searchTimer = window.setTimeout(() => void loadJobs(), 300)
@@ -108,8 +148,8 @@ watch(query, () => {
 
 /** Desktop grid; a checkbox column leads when the user may change statuses. */
 const gridColumns = computed(() => canChangeStatus.value
-  ? 'grid-cols-[28px_minmax(180px,1.2fr)_130px_90px_120px_minmax(140px,1fr)_100px_minmax(160px,1.2fr)_36px] max-[1100px]:grid-cols-[28px_1fr_auto]'
-  : 'grid-cols-[minmax(180px,1.2fr)_130px_90px_120px_minmax(140px,1fr)_100px_minmax(160px,1.2fr)_36px] max-[1100px]:grid-cols-[1fr_auto]')
+  ? 'grid-cols-[28px_minmax(170px,1.2fr)_120px_80px_110px_minmax(130px,1fr)_100px_minmax(150px,1.2fr)_110px_36px] max-[1240px]:grid-cols-[28px_1fr_auto]'
+  : 'grid-cols-[minmax(170px,1.2fr)_120px_80px_110px_minmax(130px,1fr)_100px_minmax(150px,1.2fr)_110px_36px] max-[1240px]:grid-cols-[1fr_auto]')
 
 const propertyOptions = computed(() => [ALL_PROPERTIES, ...properties.value.map((item) => item.name).sort()])
 
@@ -191,6 +231,7 @@ function onDeleted() {
           <div class="relative min-w-0 flex-1"><i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" /><InputText v-model="query" class="w-full !pl-10" placeholder="Search job, unit, property, service, technician…" aria-label="Search jobs" /></div>
           <Select v-model="propertyFilter" :options="propertyOptions" class="w-60 max-[760px]:w-full" aria-label="Filter by property" />
           <JobStatusSelect v-model="statusFilter" :options="statusOptions" class="w-45 max-[760px]:w-full" aria-label="Filter by job status" />
+          <div class="flex gap-2 min-[1241px]:hidden"><Select :model-value="sortKey" :options="COLUMNS" option-label="label" option-value="key" class="flex-1" aria-label="Sort by" @update:model-value="(key: JobSortKey) => sortBy(key)" /><Button type="button" :icon="sortDir === 'asc' ? 'pi pi-sort-amount-up-alt' : 'pi pi-sort-amount-down'" severity="secondary" outlined :aria-label="sortDir === 'asc' ? 'Ascending; switch to descending' : 'Descending; switch to ascending'" @click="sortDir = sortDir === 'asc' ? 'desc' : 'asc'" /></div>
           <span class="shrink-0 text-[.8rem] font-semibold whitespace-nowrap text-[#7d8698]" aria-live="polite">{{ total }} job{{ total === 1 ? '' : 's' }}</span>
         </div>
         <Message v-if="notice" severity="success" closable class="m-4" @close="notice = ''">{{ notice }}</Message>
@@ -199,20 +240,21 @@ function onDeleted() {
           <Button type="button" icon="pi pi-sync" label="Change Status" size="small" @click="openStatusDialog" />
           <Button type="button" label="Clear" size="small" severity="secondary" text @click="selected = new Set()" />
         </div>
-        <div :class="['grid gap-4 border-b border-[#e8ebf1] bg-[#fafbfc] px-5 py-3 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] uppercase max-[1100px]:hidden', gridColumns]"><span v-if="canChangeStatus" class="flex items-center"><Checkbox :model-value="allSelected" :indeterminate="someSelected" binary :disabled="!jobs.length" aria-label="Select all loaded jobs" @update:model-value="toggleAll" /></span><span>Property</span><span>Scheduled</span><span>Unit</span><span>Status</span><span>Assigned to</span><span>Dispatched</span><span>Desc</span><span></span></div>
+        <div :class="['grid gap-4 border-b border-[#e8ebf1] bg-[#fafbfc] px-5 py-3 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] uppercase max-[1240px]:hidden', gridColumns]"><span v-if="canChangeStatus" class="flex items-center"><Checkbox :model-value="allSelected" :indeterminate="someSelected" binary :disabled="!jobs.length" aria-label="Select all loaded jobs" @update:model-value="toggleAll" /></span><button v-for="column in COLUMNS" :key="column.key" type="button" class="flex min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left font-[inherit] tracking-[inherit] text-inherit uppercase hover:text-[#3b4252]" :class="sortKey === column.key ? 'text-[#3b4252]' : ''" :aria-label="sortLabel(column)" @click="sortBy(column.key)"><span class="truncate">{{ column.label }}</span><i :class="['pi text-[.7rem]', sortIcon(column.key)]" aria-hidden="true" /></button><span></span></div>
         <Message v-if="loadError" severity="error" :closable="false" class="m-4">{{ loadError }}</Message>
         <div v-if="loading && !jobs.length" class="grid min-h-64 place-items-center" role="status" aria-label="Loading jobs"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
         <div v-else-if="jobs.length">
           <div v-for="job in jobs" :key="job.id" :class="['group grid w-full cursor-pointer items-center gap-4 border-b border-[#edf0f4] px-5 py-4 text-left last:border-b-0 hover:bg-[#fafbff]', gridColumns, selected.has(job.id) ? 'bg-[#f7f8ff]' : 'bg-white']" @click="openJob(job)">
-            <span v-if="canChangeStatus" class="flex items-center max-[1100px]:row-span-2" @click.stop><Checkbox :model-value="selected.has(job.id)" binary :aria-label="`Select job ${job.num || ''} at ${job.workOrder?.property?.name || 'unknown property'}`" @update:model-value="(checked: boolean) => toggleJob(job.id, checked)" /></span>
-            <span class="min-w-0"><button type="button" class="block max-w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-left text-[.9rem] font-bold text-ellipsis whitespace-nowrap text-[#293246] hover:underline" @click.stop="openJob(job)">{{ job.workOrder?.property?.name || 'Unknown property' }}</button><small class="mt-1 block text-[#8a93a4]">WO #{{ job.workOrder?.num || '—' }} · Job #{{ job.num || '—' }}<span class="min-[1101px]:hidden"> · {{ job.serviceItem?.name || '—' }}</span></small></span>
-            <span class="text-[.84rem] text-[#4e586d] max-[1100px]:hidden">{{ formatDate(job.scheduled) }}</span>
-            <span class="text-[.84rem] font-semibold text-[#4e586d] max-[1100px]:hidden">{{ job.workOrder?.unit || '—' }}</span>
-            <span :class="canChangeStatus ? 'max-[1100px]:col-start-2 max-[1100px]:row-start-2' : 'max-[1100px]:row-start-2'"><span class="text-[.84rem] font-bold" :style="jobStatusTextStyle(job.status)">{{ job.status || '—' }}</span></span>
-            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[1100px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#9aa2b0]" />{{ userName(job.assignedTo) || 'Unassigned' }}</span>
-            <span class="max-[1100px]:hidden"><span v-if="job.dispatched" class="inline-flex items-center gap-1.5 text-[.8rem] font-semibold text-[#13836e]"><i class="pi pi-check-circle text-xs" />Yes</span><span v-else class="text-[.8rem] font-semibold text-[#9aa2b0]">No</span></span>
-            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[1100px]:hidden">{{ job.serviceItem?.name || '—' }}</span>
-            <span :class="['grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8] max-[1100px]:row-span-2 max-[1100px]:row-start-1', canChangeStatus ? 'max-[1100px]:col-start-3' : 'max-[1100px]:col-start-2']" aria-hidden="true"><i class="pi pi-chevron-right text-xs" /></span>
+            <span v-if="canChangeStatus" class="flex items-center max-[1240px]:row-span-2" @click.stop><Checkbox :model-value="selected.has(job.id)" binary :aria-label="`Select job ${job.num || ''} at ${job.workOrder?.property?.name || 'unknown property'}`" @update:model-value="(checked: boolean) => toggleJob(job.id, checked)" /></span>
+            <span class="min-w-0"><button type="button" class="block max-w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-left text-[.9rem] font-bold text-ellipsis whitespace-nowrap text-[#293246] hover:underline" @click.stop="openJob(job)">{{ job.workOrder?.property?.name || 'Unknown property' }}</button><small class="mt-1 block text-[#8a93a4]">WO #{{ job.workOrder?.num || '—' }} · Job #{{ job.num || '—' }}<span class="min-[1241px]:hidden"> · {{ job.serviceItem?.name || '—' }}</span></small></span>
+            <span class="text-[.84rem] text-[#4e586d] max-[1240px]:hidden">{{ formatDate(job.scheduled) }}</span>
+            <span class="text-[.84rem] font-semibold text-[#4e586d] max-[1240px]:hidden">{{ job.workOrder?.unit || '—' }}</span>
+            <span :class="canChangeStatus ? 'max-[1240px]:col-start-2 max-[1240px]:row-start-2' : 'max-[1240px]:row-start-2'"><span class="text-[.84rem] font-bold" :style="jobStatusTextStyle(job.status)">{{ job.status || '—' }}</span></span>
+            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[1240px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#9aa2b0]" />{{ userName(job.assignedTo) || 'Unassigned' }}</span>
+            <span class="max-[1240px]:hidden"><span v-if="job.dispatched" class="inline-flex items-center gap-1.5 text-[.8rem] font-semibold text-[#13836e]"><i class="pi pi-check-circle text-xs" />Yes</span><span v-else class="text-[.8rem] font-semibold text-[#9aa2b0]">No</span></span>
+            <span class="overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#4e586d] max-[1240px]:hidden">{{ job.serviceItem?.name || '—' }}</span>
+            <span class="text-[.84rem] text-[#4e586d] max-[1240px]:hidden" :title="formatTimestamp(job.updated)">{{ job.updated ? formatAge(job.updated) : '—' }}</span>
+            <span :class="['grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8] max-[1240px]:row-span-2 max-[1240px]:row-start-1', canChangeStatus ? 'max-[1240px]:col-start-3' : 'max-[1240px]:col-start-2']" aria-hidden="true"><i class="pi pi-chevron-right text-xs" /></span>
           </div>
         </div>
         <div v-else-if="!loadError" class="grid min-h-64 place-items-center px-6 py-12 text-center"><div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="pi pi-filter-slash" /></span><strong class="mt-4 block">No jobs found</strong><p class="mt-1 text-sm text-[#858ea0]">Try a different search, property or status.</p></div></div>

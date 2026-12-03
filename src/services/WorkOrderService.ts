@@ -56,7 +56,13 @@ export interface WorkOrderPage {
 /** A job as the job search lists it, with the work order (and its property) it belongs to. */
 export interface JobListItem extends WorkOrderJob {
   workOrder: Omit<WorkOrder, 'jobs'> | null
+  /** ISO instant the office last changed the job. */
+  updated: string | null
 }
+
+/** Columns the job list can be ordered by (the API's `sort` keys). */
+export type JobSortKey = 'property' | 'scheduled' | 'unit' | 'status' | 'assignedTo' | 'dispatched' | 'desc' | 'updated'
+
 
 export interface JobQuery {
   /** Matches job or work order number, unit, property name, service item or assignee. */
@@ -64,6 +70,10 @@ export interface JobQuery {
   propertyId?: string
   /** A job status (see `JOB_STATUSES`). */
   status?: string
+  /** API default: updated. Status sorts in workflow order; empty values come last either way. */
+  sort?: JobSortKey
+  /** API default: desc. */
+  dir?: 'asc' | 'desc'
   /** Page size (API default 50, max 200). */
   limit?: number
   offset?: number
@@ -213,12 +223,14 @@ class WorkOrderService extends BaseApiService {
     }
   }
 
-  /** Jobs across the tenant's work orders, unscheduled first, then latest scheduled (`GET /api/work-orders/jobs`). */
+  /** Jobs across the tenant's work orders, most recently updated first unless sorted otherwise (`GET /api/work-orders/jobs`). */
   async listJobs(query: JobQuery = {}): Promise<JobPage> {
     const params = new URLSearchParams()
     if (query.q?.trim()) params.set('q', query.q.trim())
     if (query.propertyId) params.set('propertyId', query.propertyId)
     if (query.status) params.set('status', query.status)
+    if (query.sort) params.set('sort', query.sort)
+    if (query.dir) params.set('dir', query.dir)
     if (query.limit) params.set('limit', String(query.limit))
     if (query.offset) params.set('offset', String(query.offset))
     const qs = params.toString()
@@ -226,7 +238,7 @@ class WorkOrderService extends BaseApiService {
       await this.get(`/work-orders/jobs${qs ? `?${qs}` : ''}`),
       'Couldn’t load jobs.',
     )
-    const jobs = Array.isArray(payload?.jobs) ? payload.jobs.map((job) => ({ ...reviveJob(job), workOrder: job.workOrder ?? null })) : []
+    const jobs = Array.isArray(payload?.jobs) ? payload.jobs.map((job) => ({ ...reviveJob(job), workOrder: job.workOrder ?? null, updated: job.updated ?? null })) : []
     return { jobs, total: payload?.total ?? jobs.length }
   }
 
