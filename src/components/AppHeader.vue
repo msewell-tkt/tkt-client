@@ -148,7 +148,7 @@ const signingOut = ref(false)
 const textOpen = ref(false)
 
 /** The help guide for the page being viewed; pages without one get the getting-started guide. */
-const HELP_GUIDES: Record<string, string> = { '/': 'dashboard', '/scheduler': 'scheduler', '/jobs': 'jobs', '/users': 'users', '/settings': 'settings' }
+const HELP_GUIDES: Record<string, string> = { '/': 'dashboard', '/scheduler': 'scheduler', '/jobs': 'jobs', '/reports': 'reports', '/users': 'users', '/settings': 'settings' }
 const helpLink = computed(() => {
   const section = route.path === '/' ? '/' : `/${route.path.split('/')[1]}`
   const guide = HELP_GUIDES[section]

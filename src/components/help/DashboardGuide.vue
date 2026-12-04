@@ -48,7 +48,7 @@ const sections: GuideSection[] = [
     <template #header>
       <p>The bar at the top of every page has:</p>
       <ul>
-        <li><strong>Menu links</strong>: Scheduler, Properties, Jobs, Users and, for Admins, Settings. On a small screen they show as icons.</li>
+        <li><strong>Menu links</strong>: Scheduler, Properties, Jobs, Reports (Admins, Dispatchers and Property Managers), Users and, for Admins, Settings. On a small screen they show as icons.</li>
         <li><strong>Workspace switcher</strong>: shown only if you belong to more than one workspace. Pick another one to switch; the page reloads in that workspace.</li>
         <li><i class="pi pi-bell text-xs" /> <strong>Inbox</strong> (Admins and Dispatchers): what technicians do in the field, such as replies, declined jobs and extras added.</li>
         <li><i class="pi pi-question-circle text-xs" /> <strong>Help</strong>: these guides.</li>

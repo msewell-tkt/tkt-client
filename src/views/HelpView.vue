@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DashboardGuide from '../components/help/DashboardGuide.vue'
 import JobsGuide from '../components/help/JobsGuide.vue'
+import ReportsGuide from '../components/help/ReportsGuide.vue'
 import SchedulerGuide from '../components/help/SchedulerGuide.vue'
 import SettingsGuide from '../components/help/SettingsGuide.vue'
 import UsersGuide from '../components/help/UsersGuide.vue'
@@ -49,6 +50,7 @@ const guides = [
   { id: 'dashboard', label: 'Dashboard', icon: 'pi-home', title: 'The dashboard', intro: 'Your workspace at a glance: summary numbers, recent activity, your access and the top bar.' },
   { id: 'scheduler', label: 'Scheduler', icon: 'pi-calendar', title: 'Using the scheduler', intro: 'Everything the scheduler does: reading the grid, creating work orders, scheduling and moving jobs, notes and more.' },
   { id: 'jobs', label: 'Jobs', icon: 'pi-briefcase', title: 'Using the jobs page', intro: 'Find any job, sort and filter the list, open work orders and change statuses in bulk.' },
+  { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill.' },
   { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access, message people and manage who can sign in.' },
   { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone and your own text message settings.' },
 ] as const
@@ -114,6 +116,7 @@ function go(offset: number) {
       <DashboardGuide v-if="guide === 'dashboard'" />
       <SchedulerGuide v-else-if="guide === 'scheduler'" />
       <JobsGuide v-else-if="guide === 'jobs'" />
+      <ReportsGuide v-else-if="guide === 'reports'" />
       <UsersGuide v-else-if="guide === 'users'" />
       <SettingsGuide v-else-if="guide === 'settings'" />
 
@@ -199,12 +202,13 @@ function go(offset: number) {
                   <tbody>
                     <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Admin</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Owners and office managers. Full access, including Settings.</td></tr>
                     <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Dispatcher</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Schedules and assigns jobs from the office.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field. Sees only the jobs dispatched to them.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work. Sees every technician’s dispatched jobs.</td></tr>
                     <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs. Doesn’t use a license seat.</td></tr>
                   </tbody>
                 </table>
               </div>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>The mobile app goes by these roles exactly. An Admin or Dispatcher who also wants to use the app needs the <strong>Technician</strong> or <strong>QA</strong> role too; otherwise the app shows them no jobs.</p></div>
               <p>New users are added by invitation (the next two steps). Once someone has accepted, finish setting them up:</p>
               <ol>
                 <li>Open <strong>Users</strong> and click the person.</li>

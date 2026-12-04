@@ -21,7 +21,7 @@ const sections: GuideSection[] = [
         <li><strong>Scheduled</strong> date and <strong>Unit</strong>.</li>
         <li><strong>Status</strong>, in the status’s color.</li>
         <li><strong>Assigned to</strong>: the team member, or “Unassigned”.</li>
-        <li><strong>Dispatched</strong>: whether the job has been sent to its team member.</li>
+        <li><strong>Dispatched</strong>: whether the job has been sent to its team member. Technicians only see dispatched jobs in the mobile app.</li>
         <li><strong>Desc</strong>: the service item.</li>
         <li><strong>Last updated</strong>: how long ago the job changed. Hover over it for the exact time.</li>
       </ul>
@@ -35,7 +35,7 @@ const sections: GuideSection[] = [
         <li><strong>Status</strong>: show only jobs in one status, such as Declined or Ready to Bill.</li>
       </ul>
       <p>Search and filters work together, and the page remembers them the next time you open it.</p>
-      <div class="help-tip"><i class="pi pi-lightbulb" /><p>To find everything waiting to be billed, choose <strong>Ready to Bill</strong> under Status, then tick all the jobs and change them to <strong>Invoiced</strong> once the invoices go out.</p></div>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>To find everything waiting to be billed, choose <strong>Ready to Bill</strong> under Status, then tick all the jobs and change them to <strong>Invoiced</strong> once the invoices go out. <strong>Reports → Ready to Bill</strong> does the same with totals per property and a spreadsheet export.</p></div>
     </template>
 
     <template #sort>

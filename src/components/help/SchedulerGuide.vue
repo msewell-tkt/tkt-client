@@ -28,7 +28,7 @@ const sections: GuideSection[] = [
       <ul>
         <li><strong>Card color</strong> shows the job’s status (see below).</li>
         <li>A <strong class="text-[#ff4d4f]">red border</strong> means the job has an <strong>Alert</strong> and needs attention.</li>
-        <li>A <i class="pi pi-send text-[.8rem] text-red-500" /> <strong>send icon</strong> in the top corner means the job has been <strong>dispatched</strong> to its team member.</li>
+        <li>A <i class="pi pi-send text-[.8rem] text-red-500" /> <strong>send icon</strong> in the top corner means the job has been <strong>dispatched</strong> to its team member. Technicians only see dispatched jobs in the mobile app.</li>
         <li>A <i class="pi pi-info-circle text-[.8rem] text-[#335cff]" /> <strong>blue info icon</strong> in the bottom corner means the technician <strong>updated the job</strong> from the mobile app.</li>
         <li>A dashed card with a <i class="pi pi-comment text-[.8rem] text-[#7a84c8]" /> is a <strong>schedule note</strong>, not a job.</li>
       </ul>
@@ -86,7 +86,7 @@ const sections: GuideSection[] = [
         <li><strong>Back to the queue:</strong> drag the card off the grid and drop it anywhere outside the schedule. Its date and team member are cleared and its status goes back to <strong>New</strong>. Use this for a <strong>Declined</strong> job you want to reassign later. Finished jobs (Serviced and later, or Canceled) can’t be sent back.</li>
       </ul>
       <p>A card pulses while the move is saving. If the save fails, the card goes back where it was and an error message appears above the grid.</p>
-      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Changing a job’s date or team member takes it <strong>off dispatch</strong>. Mark it <strong>Dispatched</strong> again once the new assignment is final.</p></div>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Changing a job’s date or team member takes it <strong>off dispatch</strong>, and technicians only see dispatched jobs in the app, so the job <strong>disappears from their phone</strong> until it’s dispatched again. Once the new assignment is final, use <strong>Send schedule</strong> (or tick <strong>Dispatched</strong> on the job).</p></div>
     </template>
 
     <template #details>
