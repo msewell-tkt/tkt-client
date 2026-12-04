@@ -1,0 +1,290 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import DashboardGuide from '../components/help/DashboardGuide.vue'
+import JobsGuide from '../components/help/JobsGuide.vue'
+import SchedulerGuide from '../components/help/SchedulerGuide.vue'
+import SettingsGuide from '../components/help/SettingsGuide.vue'
+import UsersGuide from '../components/help/UsersGuide.vue'
+import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
+import Tag from 'primevue/tag'
+import AppHeader from '../components/AppHeader.vue'
+import { MOBILE_ROLES, RoleEnum } from '../constants/roles'
+import { persistedRef } from '../utils/persistedRef'
+
+type StepId = 'properties' | 'services' | 'users' | 'invite-mobile' | 'invite-web'
+
+interface Step {
+  id: StepId
+  title: string
+  summary: string
+  icon: string
+  /** Where the step is done in the app. */
+  to: string
+  action: string
+}
+
+const steps: Step[] = [
+  { id: 'properties', title: 'Add your properties', summary: 'The sites your team works at.', icon: 'pi-building', to: '/properties', action: 'Go to Properties' },
+  { id: 'services', title: 'Set up service items', summary: 'The work types, costs and prices for each property.', icon: 'pi-wrench', to: '/properties', action: 'Go to Properties' },
+  { id: 'users', title: 'Set up your users', summary: 'Roles, properties, user types and scheduler colors.', icon: 'pi-users', to: '/users', action: 'Go to Users' },
+  { id: 'invite-mobile', title: 'Invite mobile app users', summary: 'Technicians, QA and Property Managers in the field.', icon: 'pi-mobile', to: '/users', action: 'Go to Users' },
+  { id: 'invite-web', title: 'Invite web-only users', summary: 'Admins and Dispatchers who work from the office.', icon: 'pi-desktop', to: '/users', action: 'Go to Users' },
+]
+
+/** Steps the user has ticked off; kept in this browser so the checklist remembers where they left off. */
+const completed = persistedRef<string[]>('onboarding-completed', [])
+const active = ref<StepId>(steps.find((step) => !completed.value.includes(step.id))?.id ?? steps[0].id)
+const activeIndex = computed(() => steps.findIndex((step) => step.id === active.value))
+const activeStep = computed(() => steps[activeIndex.value])
+const doneCount = computed(() => steps.filter((step) => completed.value.includes(step.id)).length)
+const progress = computed(() => Math.round((doneCount.value / steps.length) * 100))
+
+const WEB_ROLES = [RoleEnum.ADMIN, RoleEnum.DISPATCHER]
+
+/** Which guide is shown, from `?guide=` so other pages can link straight to one. */
+const guides = [
+  { id: 'start', label: 'Getting started', icon: 'pi-flag', title: 'Getting started', intro: 'Set up your workspace in five steps: properties first, then their service items, then your team.' },
+  { id: 'dashboard', label: 'Dashboard', icon: 'pi-home', title: 'The dashboard', intro: 'Your workspace at a glance: summary numbers, recent activity, your access and the top bar.' },
+  { id: 'scheduler', label: 'Scheduler', icon: 'pi-calendar', title: 'Using the scheduler', intro: 'Everything the scheduler does: reading the grid, creating work orders, scheduling and moving jobs, notes and more.' },
+  { id: 'jobs', label: 'Jobs', icon: 'pi-briefcase', title: 'Using the jobs page', intro: 'Find any job, sort and filter the list, open work orders and change statuses in bulk.' },
+  { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access, message people and manage who can sign in.' },
+  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone and your own text message settings.' },
+] as const
+type GuideId = (typeof guides)[number]['id']
+const route = useRoute()
+const router = useRouter()
+const guide = computed<GuideId>(() => guides.find((item) => item.id === route.query.guide)?.id ?? 'start')
+const currentGuide = computed(() => guides.find((item) => item.id === guide.value) ?? guides[0])
+function showGuide(id: GuideId) {
+  void router.replace({ query: id === 'start' ? {} : { guide: id } })
+}
+
+function isDone(id: StepId) {
+  return completed.value.includes(id)
+}
+
+function setDone(id: StepId, done: boolean) {
+  completed.value = done ? [...new Set([...completed.value, id])] : completed.value.filter((item) => item !== id)
+}
+
+function completeAndNext() {
+  setDone(active.value, true)
+  const next = steps.slice(activeIndex.value + 1).find((step) => !isDone(step.id)) ?? steps[activeIndex.value + 1]
+  if (next) active.value = next.id
+}
+
+function go(offset: number) {
+  const next = steps[activeIndex.value + offset]
+  if (next) active.value = next.id
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#f5f7fb]">
+    <AppHeader />
+
+    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
+      <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:flex-col max-[680px]:items-stretch">
+        <div>
+          <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Help</p>
+          <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ currentGuide.title }}</h1>
+          <p class="mt-3 mb-0 max-w-[640px] text-[#717b8f]">{{ currentGuide.intro }}</p>
+        </div>
+        <div v-if="guide === 'start'" class="min-w-[220px] rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4">
+          <div class="mb-2 flex items-center justify-between text-sm"><strong>{{ doneCount }} of {{ steps.length }} done</strong><span class="text-[#7d8698]">{{ progress }}%</span></div>
+          <div class="h-2 overflow-hidden rounded-full bg-[#eceeff]" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Setup progress">
+            <div class="h-full rounded-full bg-[#5962d8] transition-[width]" :style="{ width: `${progress}%` }" />
+          </div>
+        </div>
+      </section>
+
+      <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef]" aria-label="Help guides">
+        <button
+          v-for="item in guides"
+          :key="item.id"
+          type="button"
+          :aria-current="guide === item.id ? 'page' : undefined"
+          :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.88rem] font-semibold', guide === item.id ? 'border-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#667085] hover:text-[#313a51]']"
+          @click="showGuide(item.id)"
+        ><i :class="['pi text-[.85rem]', item.icon]" />{{ item.label }}</button>
+      </nav>
+
+      <DashboardGuide v-if="guide === 'dashboard'" />
+      <SchedulerGuide v-else-if="guide === 'scheduler'" />
+      <JobsGuide v-else-if="guide === 'jobs'" />
+      <UsersGuide v-else-if="guide === 'users'" />
+      <SettingsGuide v-else-if="guide === 'settings'" />
+
+      <div v-else class="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-5 max-[860px]:grid-cols-1">
+        <nav class="grid gap-2 min-[861px]:sticky min-[861px]:top-[88px]" aria-label="Setup steps">
+          <button
+            v-for="(step, index) in steps"
+            :key="step.id"
+            type="button"
+            :aria-current="active === step.id ? 'step' : undefined"
+            :class="[
+              'flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left text-inherit',
+              active === step.id ? 'border-[#5962d8] shadow-[0_8px_24px_rgba(89,98,216,.12)]' : 'border-[#e3e7ef] hover:border-[#c9cdf3]',
+            ]"
+            @click="active = step.id"
+          >
+            <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold', isDone(step.id) ? 'bg-[#e2f7f1] text-[#138c74]' : active === step.id ? 'bg-[#5962d8] text-white' : 'bg-[#f0f2f7] text-[#667085]']">
+              <i v-if="isDone(step.id)" class="pi pi-check text-xs" />
+              <template v-else>{{ index + 1 }}</template>
+            </span>
+            <span class="min-w-0">
+              <strong class="block text-[.9rem] text-[#293246]">{{ step.title }}</strong>
+              <small class="mt-0.5 block text-[#858ea0]">{{ step.summary }}</small>
+            </span>
+          </button>
+        </nav>
+
+        <article class="rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+          <header class="flex items-start justify-between gap-4 border-b border-[#e8ebf1] px-6 py-5 max-[520px]:px-4">
+            <div class="flex items-center gap-3">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i :class="['pi', activeStep.icon]" /></span>
+              <div>
+                <p class="m-0 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] uppercase">Step {{ activeIndex + 1 }} of {{ steps.length }}</p>
+                <h2 class="m-0 text-xl tracking-[-.03em]">{{ activeStep.title }}</h2>
+              </div>
+            </div>
+            <RouterLink :to="activeStep.to" class="shrink-0"><Button :label="activeStep.action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
+          </header>
+
+          <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] max-[520px]:px-4">
+            <!-- 1. Properties -->
+            <template v-if="active === 'properties'">
+              <p>Everything in Turnkey Tracker hangs off a property: its service items, its jobs and the people linked to it. Add each property you service before anything else.</p>
+              <ol>
+                <li>Open <strong>Properties</strong> from the top menu and click <strong>Add property</strong>.</li>
+                <li>On the <strong>Property info</strong> tab, enter the <strong>Property name</strong> (required), street address, city, state and ZIP.</li>
+                <li>Add the <strong>Gate code</strong>, phone and any <strong>Notes</strong> your team needs on site, such as parking or access instructions.</li>
+                <li>If another property already has the service items you want, choose it under <strong>Copy service items from</strong>. This is only offered when creating a property.</li>
+                <li>Click <strong>Save property</strong>. The Contacts, Service items and Images tabs unlock once the property is saved.</li>
+              </ol>
+              <h3>Optional: contacts and images</h3>
+              <ul>
+                <li><strong>Contacts</strong> are people your team may need on site, such as a manager or leasing office. Click the star on a saved contact to make it the <strong>Primary contact</strong>.</li>
+                <li><strong>Images</strong> are reference photos for dispatchers and field teams, added by URL. Star one to make it the image shown in the property list.</li>
+              </ul>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>Properties are never deleted. <strong>Archive</strong> one to hide it from active lists; tick <strong>Archived</strong> on the list to find and restore it.</p></div>
+            </template>
+
+            <!-- 2. Service items -->
+            <template v-else-if="active === 'services'">
+              <p>Service items are the work types offered at a property, like “Full paint” or “Carpet clean”. A job can only be created from a service item on its property, so each property needs at least one.</p>
+              <ol>
+                <li>Open <strong>Properties</strong> and click the property.</li>
+                <li>Go to the <strong>Service items</strong> tab and click <strong>Add item</strong>.</li>
+                <li>Enter the <strong>Name</strong>, the <strong>Cost</strong> (what the work costs you) and the <strong>List price</strong> (what you charge).</li>
+                <li>Turn on <strong>Extra (add-on item)</strong> for items that are added to an existing job rather than booked on their own, such as an extra room or a stain treatment.</li>
+                <li>Click <strong>Add item</strong> on the card to save it. Repeat for each work type.</li>
+              </ol>
+              <h3>Regular items vs. extras</h3>
+              <ul>
+                <li><strong>Regular items</strong> show up as the job type when you create a job.</li>
+                <li><strong>Extras</strong> show up as add-ons you can attach to a job that already has a type.</li>
+              </ul>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>Set up one property’s price list completely, then use <strong>Copy service items from</strong> when adding the rest. The copies are independent, so you can adjust prices per property afterwards. Each name can only be used once per property.</p></div>
+            </template>
+
+            <!-- 3. Users -->
+            <template v-else-if="active === 'users'">
+              <p>Every person who signs in has a <strong>role</strong> that decides what they can do and whether they use the web app or the mobile app.</p>
+              <div class="my-4 overflow-x-auto rounded-xl border border-[#e2e6ed]">
+                <table class="w-full min-w-[480px] border-collapse text-left text-sm">
+                  <thead class="bg-[#fafbfc] text-[.7rem] tracking-[.08em] text-[#7d8698] uppercase"><tr><th class="px-4 py-2.5">Role</th><th class="px-4 py-2.5">Works in</th><th class="px-4 py-2.5">Typically</th></tr></thead>
+                  <tbody>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Admin</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Owners and office managers. Full access, including Settings.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Dispatcher</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Schedules and assigns jobs from the office.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work.</td></tr>
+                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs. Doesn’t use a license seat.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>New users are added by invitation (the next two steps). Once someone has accepted, finish setting them up:</p>
+              <ol>
+                <li>Open <strong>Users</strong> and click the person.</li>
+                <li>Under <strong>Roles</strong>, add or remove roles. A person can have more than one.</li>
+                <li>Under <strong>Properties</strong>, link them to the properties they work at or manage. This matters most for Property Managers and Technicians.</li>
+                <li>Under <strong>User types</strong>, add them to the scheduling groups they belong to.</li>
+                <li>Under <strong>Scheduler color</strong>, pick the color of their row on the scheduler.</li>
+              </ol>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>The <strong>Primary user</strong> is the workspace’s billing contact and must be an Admin. You can change it from any Admin’s page.</p></div>
+            </template>
+
+            <!-- 4. Invite mobile users -->
+            <template v-else-if="active === 'invite-mobile'">
+              <p>Use this for people who work from their phone: <strong>{{ MOBILE_ROLES.join(', ') }}</strong>. Their invitation email includes a registration link <em>and</em> links to download the mobile app.</p>
+              <p><strong>Property Manager users don’t count against your license’s per-seat total</strong>, so you can invite as many as you need.</p>
+              <ol>
+                <li>Open <strong>Users</strong> and click <strong>Invite users</strong>.</li>
+                <li>Enter up to 50 email addresses, separated by commas, spaces or new lines.</li>
+                <li>Under <strong>Role</strong>, choose <strong>Technician</strong>, <strong>QA</strong> or <strong>Property Manager</strong>. The dialog confirms they’ll get the mobile app download links.</li>
+                <li>Pick a <strong>Scheduler color</strong> for their row, then click <strong>Send invitation</strong>.</li>
+              </ol>
+              <h3>What the invited person does</h3>
+              <ol>
+                <li>Opens the email and taps the registration link.</li>
+                <li>Enters their name and <strong>mobile phone number</strong>, accepts the terms and taps <strong>Create my account</strong>. Ask them to opt in to text messages so they get job assignments and schedule changes by text.</li>
+                <li>Installs the mobile app from the download link in the email.</li>
+                <li>Signs in to the app with their email. A one-time PIN is emailed to them each time they sign in.</li>
+              </ol>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>Everyone in one batch gets the same role and color, so send Technicians and Property Managers as separate batches. After they accept, link each one to their properties (step 3).</p></div>
+            </template>
+
+            <!-- 5. Invite web users -->
+            <template v-else>
+              <p>Use this for people who work at a computer: <strong>{{ WEB_ROLES.join(' and ') }}</strong>. Their invitation email has a registration link only, with no app download. They use Turnkey Tracker in the browser.</p>
+              <ol>
+                <li>Open <strong>Users</strong> and click <strong>Invite users</strong>.</li>
+                <li>Enter their email addresses.</li>
+                <li>Under <strong>Role</strong>, choose <strong>Admin</strong> or <strong>Dispatcher</strong>.</li>
+                <li>Pick a <strong>Scheduler color</strong> and click <strong>Send invitation</strong>.</li>
+              </ol>
+              <h3>What the invited person does</h3>
+              <ol>
+                <li>Opens the email and clicks the registration link.</li>
+                <li>Enters their name, accepts the terms and clicks <strong>Create my account</strong>. A phone number is optional unless they want text messages.</li>
+                <li>Signs in on the web with their email and the PIN that is emailed to them.</li>
+              </ol>
+              <h3>Checking on invitations</h3>
+              <ul>
+                <li>Each address shows a result after sending: <Tag value="Invited" severity="success" />, <Tag value="Already a member" severity="secondary" />, or <Tag value="Invalid email" severity="danger" />. Addresses that failed stay in the box so you can fix them and send again.</li>
+                <li><strong>Pending invites</strong> on the Users page counts invitations not yet accepted. Links expire after a week; send a new invitation if one expires.</li>
+                <li>Someone who already has a Turnkey Tracker account in another workspace just accepts, and this workspace is added to their account.</li>
+              </ul>
+            </template>
+          </div>
+
+          <footer class="flex items-center justify-between gap-3 border-t border-[#e8ebf1] px-6 py-4 max-[520px]:flex-col max-[520px]:items-stretch max-[520px]:px-4">
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#5f687c]">
+              <Checkbox :model-value="isDone(activeStep.id)" binary @update:model-value="setDone(activeStep.id, $event)" /> Mark this step done
+            </label>
+            <div class="flex gap-2">
+              <Button label="Back" icon="pi pi-arrow-left" severity="secondary" text :disabled="activeIndex === 0" @click="go(-1)" />
+              <Button v-if="activeIndex < steps.length - 1" label="Done, next step" icon="pi pi-arrow-right" icon-pos="right" @click="completeAndNext" />
+              <Button v-else label="Finish" icon="pi pi-check" :disabled="isDone(activeStep.id)" @click="setDone(activeStep.id, true)" />
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style>
+/* Shared by every help guide (not scoped, so the guide components pick it up). */
+.help-body p { margin: 0 0 1rem; }
+.help-body h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; color: #293246; letter-spacing: -.01em; }
+.help-body ol, .help-body ul { margin: 0 0 1rem; padding-left: 1.4rem; display: grid; gap: .35rem; }
+.help-body ol { list-style: decimal; }
+.help-body ul { list-style: disc; }
+.help-body strong { color: #293246; }
+.help-tip { display: flex; gap: .75rem; margin-top: 1.25rem; border: 1px solid #f3e2b8; background: #fffaf0; border-radius: .75rem; padding: .85rem 1rem; color: #6b5a2e; }
+.help-tip i { margin-top: .4rem; color: #c58a12; }
+.help-body .help-tip p { margin: 0; }
+</style>

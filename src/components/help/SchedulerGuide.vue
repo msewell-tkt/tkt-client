@@ -1,0 +1,142 @@
+<script setup lang="ts">
+import Tag from 'primevue/tag'
+import { JOB_STATUSES, jobStatusStyle } from '../../constants/jobStatus'
+import GuideLayout from './GuideLayout.vue'
+import type { GuideSection } from './guide'
+
+const sections: GuideSection[] = [
+  { id: 'grid', title: 'Reading the schedule', icon: 'pi-table' },
+  { id: 'navigate', title: 'Weeks, filters and preferences', icon: 'pi-filter' },
+  { id: 'work-orders', title: 'Creating work orders', icon: 'pi-plus' },
+  { id: 'scheduling', title: 'Scheduling and moving jobs', icon: 'pi-arrows-alt' },
+  { id: 'details', title: 'Job details and editing', icon: 'pi-file-edit' },
+  { id: 'notes', title: 'Schedule notes', icon: 'pi-comment' },
+  { id: 'team', title: 'Team member details', icon: 'pi-user' },
+  { id: 'inbox', title: 'The inbox', icon: 'pi-bell' },
+  { id: 'send', title: 'Sending the schedule', icon: 'pi-send' },
+]
+</script>
+
+<template>
+  <GuideLayout eyebrow="Scheduler" :sections="sections" to="/scheduler" action="Open scheduler">
+    <template #grid>
+      <p>The scheduler shows one week at a time. Each <strong>row</strong> is a team member and each <strong>column</strong> is a day. Today’s date is circled. The tag at the top right counts the jobs scheduled this week.</p>
+      <h3>Rows</h3>
+      <p>A row is shaded in the team member’s <strong>scheduler color</strong>, which is set on their user page. Their roles are listed under their name.</p>
+      <h3>Job cards</h3>
+      <p>Each card shows the <strong>property</strong> on the first line and the <strong>unit · service item</strong> on the second. Hover over a card to see its status. Cards in a day are listed in the order the team member should work them.</p>
+      <ul>
+        <li><strong>Card color</strong> shows the job’s status (see below).</li>
+        <li>A <strong class="text-[#ff4d4f]">red border</strong> means the job has an <strong>Alert</strong> and needs attention.</li>
+        <li>A <i class="pi pi-send text-[.8rem] text-red-500" /> <strong>send icon</strong> in the top corner means the job has been <strong>dispatched</strong> to its team member.</li>
+        <li>A <i class="pi pi-info-circle text-[.8rem] text-[#335cff]" /> <strong>blue info icon</strong> in the bottom corner means the technician <strong>updated the job</strong> from the mobile app.</li>
+        <li>A dashed card with a <i class="pi pi-comment text-[.8rem] text-[#7a84c8]" /> is a <strong>schedule note</strong>, not a job.</li>
+      </ul>
+      <h3>Status colors</h3>
+      <div class="flex flex-wrap gap-2">
+        <span v-for="status in JOB_STATUSES" :key="status" class="rounded-lg border border-[rgba(36,48,71,.35)] px-2.5 py-1 text-xs font-bold" :style="jobStatusStyle(status)">{{ status }}</span>
+      </div>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>The schedule refreshes itself every 10 seconds, so changes made by other dispatchers and by technicians in the field show up without reloading. It pauses while you’re dragging a job or have a work order or note open.</p></div>
+    </template>
+
+    <template #navigate>
+      <h3>Changing the week</h3>
+      <ul>
+        <li>Use the <i class="pi pi-chevron-left text-xs" /> and <i class="pi pi-chevron-right text-xs" /> arrows to go back or forward a week.</li>
+        <li>Click <strong>Today</strong> to jump back to the current week.</li>
+      </ul>
+      <h3>Filtering by user type</h3>
+      <p>Use the <strong>All types</strong> dropdown to show only team members in certain <strong>user types</strong>, the scheduling groups set on each user’s page (for example, “Painters” or “Cleaners”). Pick one or more; clear it to show everyone. The scheduler remembers your filter next time.</p>
+      <h3>Preferences</h3>
+      <p>Click the <i class="pi pi-cog text-xs" /> <strong>gear</strong> to choose which days to show:</p>
+      <ul>
+        <li><strong>Hide Sunday</strong> starts the week on Monday. It’s on by default.</li>
+        <li><strong>Hide Saturday</strong> shows weekdays only.</li>
+      </ul>
+      <p>Click <strong>Save preferences</strong>. They’re saved in this browser.</p>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Days run midnight to midnight in your workspace’s time zone, which an Admin sets under <strong>Settings</strong>.</p></div>
+    </template>
+
+    <template #work-orders>
+      <p>A <strong>work order</strong> is a request for work at one property and unit. It holds one or more <strong>jobs</strong>, and each job is one service item done by one team member.</p>
+      <ol>
+        <li>Click <strong>New work order</strong> in the scheduler toolbar.</li>
+        <li>On the <strong>Overview</strong> tab, choose the <strong>Property</strong> and enter the <strong>Unit</strong>. Add the <strong>Move in</strong> and <strong>Move out</strong> dates if you know them.</li>
+        <li>Turn on <strong>Occupied unit</strong> if someone lives there, so the technician knows to notify them before entering.</li>
+        <li>Click <strong>Add job</strong> and choose the <strong>Job type</strong>. The list contains the property’s regular service items, and the cost and list price fill in from the item.</li>
+        <li>Optionally set <strong>Scheduled</strong> and <strong>Assigned to</strong> now, or leave them blank to schedule from the queue later.</li>
+        <li>Add more jobs to the same order if needed, then click <strong>Create work order</strong>.</li>
+      </ol>
+      <p>Every new job starts as <strong>New</strong>. Jobs without a date and a team member go to the <strong>unscheduled queue</strong>; jobs with both appear on the grid right away.</p>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>If the job type you need isn’t listed, add it as a service item on the property first. See <strong>Getting started → Set up service items</strong>.</p></div>
+    </template>
+
+    <template #scheduling>
+      <h3>Scheduling from the unscheduled queue</h3>
+      <ol>
+        <li>Click the <i class="pi pi-inbox text-xs" /> <strong>queue</strong> button in the toolbar. Its badge shows how many jobs are waiting. Alerted jobs are listed first, then the oldest.</li>
+        <li>Drag a job from the queue onto a team member’s day.</li>
+      </ol>
+      <p>The job is assigned to that person on that day. If it already had a time of day, that time is kept; otherwise it starts at <strong>8:00 AM</strong>.</p>
+      <p>The queue holds only jobs in the <strong>New</strong> status that are missing a date or a team member. A job in any other status never appears there, so it has to be scheduled from the grid or its work order.</p>
+      <h3>Moving a job</h3>
+      <ul>
+        <li><strong>Different day or person:</strong> drag the card to another cell. It keeps its time of day.</li>
+        <li><strong>Order within a day:</strong> drop the card on top of another card to put it just before that one. Drop it in the empty part of the cell to put it last.</li>
+        <li><strong>Back to the queue:</strong> drag the card off the grid and drop it anywhere outside the schedule. Its date and team member are cleared and its status goes back to <strong>New</strong>. Use this for a <strong>Declined</strong> job you want to reassign later. Finished jobs (Serviced and later, or Canceled) can’t be sent back.</li>
+      </ul>
+      <p>A card pulses while the move is saving. If the save fails, the card goes back where it was and an error message appears above the grid.</p>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Changing a job’s date or team member takes it <strong>off dispatch</strong>. Mark it <strong>Dispatched</strong> again once the new assignment is final.</p></div>
+    </template>
+
+    <template #details>
+      <p>Click any job card to see a summary: property, unit, service, status, scheduled time, work order and job numbers, PO and flags. Click <strong>Open work order</strong> to edit it.</p>
+      <p>The work order opens with a tab for each job. Each job has these sections:</p>
+      <ul>
+        <li><strong>Details</strong>: <strong>Status</strong>, <strong>PO number</strong>, <strong>Scheduled</strong> date and time, <strong>Assigned to</strong>, <strong>Cost</strong> and <strong>List price</strong>. On the right, <strong>Dispatched</strong> marks the job as sent to its assignee, and <strong>Alert</strong> flags it as needing attention (a red border on the schedule).</li>
+        <li><strong>Notes</strong>: updates for the team. Notes save as soon as you add them.</li>
+        <li><strong>Additional items</strong>: extras (add-on service items) done on the job, such as an extra room. You can create a new service item for the property here too.</li>
+        <li><strong>Attachments</strong>: photos and files, including photos technicians upload from the app.</li>
+        <li><strong>Status history</strong>: every status change, with who made it and when.</li>
+      </ul>
+      <p>Click <strong>Save work order</strong> to save changes to the details.</p>
+      <h3>Canceling or deleting</h3>
+      <ul>
+        <li><strong>Cancel job</strong> keeps the job on the work order, marked <Tag value="Canceled" severity="secondary" />, and takes it off the open queues.</li>
+        <li><strong>Delete job</strong> or <strong>Delete work order</strong> removes it permanently.</li>
+      </ul>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Clearing a job’s <strong>Scheduled</strong> date or its <strong>Assigned to</strong> in the work order sends it back to the unscheduled queue and sets it to <strong>New</strong>, just like dragging it off the grid.</p></div>
+    </template>
+
+    <template #notes>
+      <p>Schedule notes mark a team member’s days for things that aren’t jobs, such as vacation, training or “no more work today”. They appear as dashed cards on each day they cover.</p>
+      <ol>
+        <li>Click the <i class="pi pi-file-edit text-xs" /> <strong>note</strong> button in the toolbar.</li>
+        <li>Choose the <strong>Team member</strong>.</li>
+        <li>Set the <strong>From</strong> date. For a note over several days, also set <strong>Through</strong>, the last day it covers.</li>
+        <li>Type the <strong>Note</strong> (up to 128 characters) and click <strong>Add note</strong>.</li>
+      </ol>
+      <p>To change or remove a note, click it on the grid. Edit it and click <strong>Save note</strong>, or click <strong>Delete</strong> to remove it from every day it covers.</p>
+    </template>
+
+    <template #team>
+      <p>Admins can click a team member’s <strong>name</strong> on the left of the grid to open their details without leaving the scheduler. From there you can change their roles, <strong>scheduler color</strong>, <strong>user types</strong> and <strong>properties</strong>, and see their text message history.</p>
+      <p>When you close the panel, the scheduler reloads so any changes show up right away. For example, a new user type may move them in or out of your current filter.</p>
+    </template>
+
+    <template #inbox>
+      <p>The <i class="pi pi-bell text-xs" /> <strong>bell</strong> in the top bar collects what happens in the field, for Admins and Dispatchers:</p>
+      <ul>
+        <li>a technician <strong>replies</strong> to a text message,</li>
+        <li>a technician <strong>declines</strong> a job, which then needs reassigning,</li>
+        <li>a technician <strong>adds an extra</strong> to a job.</li>
+      </ul>
+      <p>The badge counts events you haven’t seen yet. Click an event to open its work order. On the scheduler or Jobs page it opens right there; from anywhere else it takes you to Jobs.</p>
+    </template>
+
+    <template #send>
+      <p><Tag value="Coming soon" severity="warn" class="mr-1" /> <strong>Send schedule</strong> will send the week’s schedule to every team member currently shown on the grid. Use the user type filter to choose who gets it.</p>
+      <p>Until then, open each job and tick <strong>Dispatched</strong> to mark it as sent to its team member.</p>
+    </template>
+  </GuideLayout>
+</template>

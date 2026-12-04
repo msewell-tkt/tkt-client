@@ -11,6 +11,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
+import { RouterLink } from 'vue-router'
 import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
@@ -346,8 +347,8 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
 
 /**
  * A job dropped anywhere that isn't a schedulable cell (cells stop their own drops) goes back to the
- * unscheduled queue: its team member and scheduled date are cleared via POST /scheduler/jobs/{id}/unschedule.
- * Rolls back if the save fails.
+ * unscheduled queue: its team member and scheduled date are cleared and its status goes back to New (the queue
+ * holds only New jobs) via POST /scheduler/jobs/{id}/unschedule. Rolls back if the save fails.
  */
 async function unscheduleDrop() {
   const jobId = draggedJobId.value
@@ -355,10 +356,16 @@ async function unscheduleDrop() {
   const item = jobs.value.find((candidate) => candidate.id === jobId)
   if (!item?.source || item.saving || item.resourceId === null) return
 
-  const previous = { resourceId: item.resourceId, day: item.day, priority: item.priority, scheduled: item.source.scheduled }
+  const previous = {
+    resourceId: item.resourceId, day: item.day, priority: item.priority, scheduled: item.source.scheduled,
+    status: item.status, sourceStatus: item.source.status, dispatched: item.dispatched,
+  }
   item.resourceId = null
   item.day = null
   item.source.scheduled = null
+  item.status = INITIAL_STATUS
+  item.source.status = INITIAL_STATUS
+  item.dispatched = false
   item.saving = true
   try {
     await schedulerService.unscheduleJob(item.id)
@@ -367,6 +374,9 @@ async function unscheduleDrop() {
     item.day = previous.day
     item.priority = previous.priority
     item.source.scheduled = previous.scheduled
+    item.status = previous.status
+    item.source.status = previous.sourceStatus
+    item.dispatched = previous.dispatched
     showNotice('error', reason instanceof Error ? reason.message : 'Unable to unschedule the job.')
   } finally {
     item.saving = false
@@ -566,6 +576,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
           <Button icon="pi pi-plus" label="New work order" severity="secondary" outlined @click="newWorkOrder" />
           <Button icon="pi pi-file-edit" severity="secondary" text rounded aria-label="Add schedule note" @click="openEventDialog" />
           <Button icon="pi pi-inbox" severity="secondary" text rounded aria-label="Open unscheduled queue" :badge="unscheduledJobs.length ? String(unscheduledJobs.length) : undefined" @click="queueOpen = true" />
+          <RouterLink :to="{ name: 'help', query: { guide: 'scheduler' } }"><Button icon="pi pi-question-circle" severity="secondary" text rounded aria-label="Scheduler help" title="Scheduler help" tabindex="-1" /></RouterLink>
           <Button icon="pi pi-send" label="Send schedule" :loading="sending" :disabled="loading || !visibleResources.length" @click="sendSchedule" />
         </div>
       </section>
@@ -624,7 +635,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
     </Drawer>
 
     <Drawer v-model:visible="queueOpen" header="Unscheduled jobs" position="right" :modal="false">
-      <p class="mt-0 mb-4 leading-6 text-[#778195]">Drag a job from this queue onto a team member’s day.</p>
+      <p class="mt-0 mb-4 leading-6 text-[#778195]">New jobs waiting for a date or a team member. Drag one onto a team member’s day.</p>
       <div v-if="unscheduledJobs.length" class="grid gap-[.65rem]">
         <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] p-[.85rem]" :class="item.alert ? '!border-2' : ''" :style="jobStyle(item)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
           <span class="text-[.72rem] font-extrabold uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small>{{ item.status }}</small>

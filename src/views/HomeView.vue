@@ -16,6 +16,9 @@
             <p class="mt-[.6rem] mb-0 text-[#697386]">{{ session.email }}</p>
           </div>
           <div class="flex items-stretch gap-3 max-[580px]:flex-col">
+            <RouterLink class="flex max-[580px]:[&_.p-button]:w-full" to="/help">
+              <Button icon="pi pi-question-circle" label="Getting started" size="large" severity="secondary" outlined />
+            </RouterLink>
             <RouterLink class="flex max-[580px]:[&_.p-button]:w-full" to="/scheduler">
               <Button icon="pi pi-calendar" label="Open scheduler" size="large" />
             </RouterLink>

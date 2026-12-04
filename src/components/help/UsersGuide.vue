@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import Tag from 'primevue/tag'
+import GuideLayout from './GuideLayout.vue'
+import type { GuideSection } from './guide'
+
+const sections: GuideSection[] = [
+  { id: 'list', title: 'The users list', icon: 'pi-users' },
+  { id: 'invite', title: 'Inviting users', icon: 'pi-user-plus' },
+  { id: 'profile', title: 'A user’s page', icon: 'pi-id-card' },
+  { id: 'access', title: 'Roles, properties and user types', icon: 'pi-shield' },
+  { id: 'messages', title: 'Text messages', icon: 'pi-comments' },
+  { id: 'primary', title: 'Primary user', icon: 'pi-star' },
+  { id: 'remove', title: 'Archiving and removing', icon: 'pi-user-minus' },
+]
+</script>
+
+<template>
+  <GuideLayout eyebrow="Users" :sections="sections" to="/users" action="Open users">
+    <template #list>
+      <p>The <strong>Users</strong> page lists everyone in your workspace. The cards at the top count <strong>Active users</strong>, <strong>Pending invites</strong> (sent but not yet accepted) and <strong>Managers &amp; admins</strong>.</p>
+      <p>Each row shows the person’s name and email, roles, phone, status and last sign-in. The workspace’s billing contact is tagged <Tag value="Primary user" severity="info" />.</p>
+      <h3>Statuses</h3>
+      <ul>
+        <li><Tag value="Active" severity="success" />: can sign in.</li>
+        <li><Tag value="Invited" severity="warn" />: hasn’t signed in yet.</li>
+        <li><Tag value="Inactive" severity="secondary" />: has signed in before but the account isn’t active now.</li>
+        <li><Tag value="Archived" severity="secondary" />: can’t sign in. Archived users only show when you choose <strong>Archived</strong> in the status filter.</li>
+      </ul>
+      <h3>Finding someone</h3>
+      <p>Search by name, email, phone or role, or use the <strong>role</strong> and <strong>status</strong> dropdowns. The page remembers your search and filters. Click a row to open that user’s page.</p>
+    </template>
+
+    <template #invite>
+      <p>Click <strong>Invite users</strong>, enter up to 50 email addresses, choose a <strong>Role</strong> and a <strong>Scheduler color</strong>, and click <strong>Send invitation</strong>. Everyone in one batch gets the same role and color.</p>
+      <p>Technicians, QA and Property Managers also get links to download the mobile app. Admins and Dispatchers get a web registration link only. Property Manager users don’t count against your license’s per-seat total.</p>
+      <p>For the full walkthrough, including what the invited person sees, see <strong>Getting started</strong> steps 4 and 5.</p>
+    </template>
+
+    <template #profile>
+      <p>A user’s page has everything about them in one place. Admins can change it; changes save as soon as you make them.</p>
+      <ul>
+        <li><strong>Profile information</strong>: name, email, phone, mobile and address. Click <strong>Edit</strong> to change them.</li>
+        <li><strong>Scheduler color</strong>: the background of their row on the scheduler. Pick a color or click <strong>Clear</strong> for none.</li>
+        <li><strong>Account</strong>: last sign-in, when they joined, when they accepted the terms, whether they’ve opted in to text messages, and their user ID (useful for support).</li>
+      </ul>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>On the scheduler, Admins can click a team member’s name to open this same page in a side panel.</p></div>
+    </template>
+
+    <template #access>
+      <ul>
+        <li><strong>Roles</strong>: what the user can do. A user can have several. Only a Super Admin can give the Super Admin role.</li>
+        <li><strong>Properties</strong>: the properties the user is linked to. Link Property Managers to the properties they manage, and Technicians to the sites they work at.</li>
+        <li><strong>User types</strong>: the scheduling groups the user belongs to, such as “Painters”. The scheduler’s type filter uses them.</li>
+        <li><strong>Workspaces</strong> (Super Admins only): every workspace the user can sign in to. Roles in another workspace are set from within that workspace.</li>
+      </ul>
+      <p>See <strong>Getting started → Set up your users</strong> for what each role is for.</p>
+    </template>
+
+    <template #messages>
+      <p>The <strong>Messages</strong> panel on a user’s page is your conversation with them. Admins and Dispatchers can use it.</p>
+      <ol>
+        <li>Type your message and add photos if needed.</li>
+        <li>Optionally choose the open job it’s <strong>about</strong>. The message and photos are then also copied into that job’s notes and attachments.</li>
+        <li>Click <strong>Send</strong>.</li>
+      </ol>
+      <p>Their replies appear here, and in the inbox for Admins and Dispatchers. Click <strong>Load older messages</strong> to see further back.</p>
+      <h3>Text message opt-in</h3>
+      <p>People only get text messages if they opted in. Their choice shows under <strong>Account → Text messages</strong>. If someone asks to stop, click <strong>Opt out</strong> there. Only the person can opt themselves back in, from the <i class="pi pi-comments text-xs" /> button in the top bar.</p>
+    </template>
+
+    <template #primary>
+      <p>The <strong>primary user</strong> is the workspace’s billing contact; billing notices go to their email. It must be an active Admin.</p>
+      <p>To change it, open another Admin’s page and click <strong>Make primary user</strong>. If the primary user is archived or loses the Admin role, the role passes to another Admin automatically.</p>
+    </template>
+
+    <template #remove>
+      <p>At the bottom of a user’s page there are two ways to take away someone’s access:</p>
+      <ul>
+        <li><strong>Archive user</strong>: they can no longer sign in, but their roles and property links are kept. Choose <strong>Archived</strong> in the status filter to find them, then click <strong>Restore user</strong> to bring them back as they were.</li>
+        <li><strong>Remove from workspace</strong>: they lose access to this workspace, along with their roles and property links here. Their account and job history are kept, and they can still use any other workspaces they belong to. To bring them back, invite them again.</li>
+      </ul>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Use <strong>Archive</strong> for someone who might come back, such as a seasonal technician. Use <strong>Remove</strong> for someone who has left for good.</p></div>
+    </template>
+  </GuideLayout>
+</template>

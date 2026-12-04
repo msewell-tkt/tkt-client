@@ -143,14 +143,14 @@ class SchedulerService extends BaseApiService {
     )
   }
 
-  /** Returns a job to the unscheduled queue: clears its date and team member (`POST /scheduler/jobs/{jobId}/unschedule`). Requires the Admin, Super Admin or Dispatcher role. */
+  /** Returns a job to the unscheduled queue: clears its date and team member and sets it back to New (`POST /scheduler/jobs/{jobId}/unschedule`). Requires the Admin, Super Admin or Dispatcher role. */
   async unscheduleJob(jobId: string): Promise<void> {
     const response = await this.post(`/scheduler/jobs/${jobId}/unschedule`)
     if (!response.ok) throw new Error(await this.errorMessage(response, 'Unable to unschedule the job.'))
   }
 
   /**
-   * Open jobs missing a date or a technician (`GET /scheduler/unscheduled`), for the unscheduled queue.
+   * New jobs missing a date or a technician (`GET /scheduler/unscheduled`), for the unscheduled queue. Jobs in any other status are never in it.
    * Alerted jobs come first, then oldest first; the API returns at most `limit` (default 200, max 1000).
    */
   async unscheduled(limit?: number): Promise<ScheduleJob[]> {

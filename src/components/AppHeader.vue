@@ -45,6 +45,10 @@
 
     <InboxBell v-if="inbox" />
 
+    <RouterLink :to="helpLink" class="shrink-0" aria-label="Help for this page">
+      <Button icon="pi pi-question-circle" severity="secondary" text rounded aria-label="Help for this page" title="Help" tabindex="-1" />
+    </RouterLink>
+
     <Button
       icon="pi pi-comments"
       severity="secondary"
@@ -138,6 +142,14 @@ const route = useRoute()
 const router = useRouter()
 const signingOut = ref(false)
 const textOpen = ref(false)
+
+/** The help guide for the page being viewed; pages without one get the getting-started guide. */
+const HELP_GUIDES: Record<string, string> = { '/': 'dashboard', '/scheduler': 'scheduler', '/jobs': 'jobs', '/users': 'users', '/settings': 'settings' }
+const helpLink = computed(() => {
+  const section = route.path === '/' ? '/' : `/${route.path.split('/')[1]}`
+  const guide = HELP_GUIDES[section]
+  return { name: 'help', query: guide ? { guide } : {} }
+})
 
 function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
