@@ -90,6 +90,7 @@ const links = [
   { to: '/scheduler', label: 'Scheduler', icon: 'pi-calendar' },
   { to: '/properties', label: 'Properties', icon: 'pi-building' },
   { to: '/jobs', label: 'Jobs', icon: 'pi-briefcase' },
+  { to: '/reports', label: 'Reports', icon: 'pi-chart-bar', reports: true },
   { to: '/users', label: 'Users', icon: 'pi-users' },
   { to: '/settings', label: 'Settings', icon: 'pi-cog', admin: true },
   { to: '/tenants', label: 'Tenants', icon: 'pi-sitemap', superAdmin: true },
@@ -105,6 +106,7 @@ onMounted(async () => {
     const session = await loadSession()
     superAdmin.value = session.roles.includes(RoleEnum.SUPER_ADMIN)
     admin.value = hasAdminRole(session.roles)
+    reports.value = session.roles.some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN || role === RoleEnum.DISPATCHER || role === RoleEnum.PROPERTY_MANAGER)
     inbox.value = session.roles.some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN || role === RoleEnum.DISPATCHER)
     tenantId.value = session.tid
     tenantName.value = session.tenantName
@@ -136,7 +138,9 @@ async function switchTenant(id: string) {
 }
 
 const admin = ref(false)
-const visibleLinks = computed(() => links.filter((link) => (!link.superAdmin || superAdmin.value) && (!link.admin || admin.value)))
+/** Reports are for the office, and Property Managers over their own properties (the API checks too). */
+const reports = ref(false)
+const visibleLinks = computed(() => links.filter((link) => (!link.superAdmin || superAdmin.value) && (!link.admin || admin.value) && (!link.reports || reports.value)))
 
 const route = useRoute()
 const router = useRouter()

@@ -99,6 +99,32 @@ export interface JobMoveResult {
   dayOrder: Array<{ jobId: string; priority: number }>
 }
 
+/** Someone with unfinished jobs on a day; `dispatched` of their `jobs` were already sent to them. */
+export interface DispatchTechnician {
+  id: string
+  firstName: string | null
+  lastName: string | null
+  email: string | null
+  jobs: number
+  dispatched: number
+}
+
+export interface DispatchDay {
+  /** `YYYY-MM-DD`. */
+  day: string
+  technicians: DispatchTechnician[]
+  /** False while schedule emails aren't set up on the server. */
+  emailReady: boolean
+}
+
+export interface DispatchResult {
+  day: string
+  sent: { userId: string; name: string | null; email: string; jobs: number }[]
+  notSent: { userId: string; name: string | null; reason: string }[]
+  /** Jobs marked dispatched across everyone the email went to. */
+  dispatchedJobs: number
+}
+
 class SchedulerService extends BaseApiService {
   constructor(authentication: ApiAuthentication) {
     super(authentication)
@@ -179,13 +205,39 @@ class SchedulerService extends BaseApiService {
   }
 
   /**
-   * Sends the week's schedule to the given team members (`userIds`), for the 7 days starting at `weekStart` (`YYYY-MM-DD`).
-   * TODO: call the tkt-core endpoint once it exists; until then the scheduler shows this error.
+   * Everyone with unfinished jobs on `day` (`YYYY-MM-DD` in the tenant's time zone; default today), by name
+   * (`GET /api/dispatch`). `emailReady` is false while schedule emails aren't set up. Office roles only.
    */
-  async send(weekStart: string, userIds: string[]): Promise<void> {
-    void weekStart
-    void userIds
-    throw new Error('Sending schedules isn’t available yet.')
+  async dispatchDay(day?: string): Promise<DispatchDay> {
+    const payload = await this.data<Partial<DispatchDay> | null>(
+      await this.get(`/dispatch${day ? `?day=${encodeURIComponent(day)}` : ''}`),
+      'Couldn’t load who is working that day.',
+    )
+    // The API leaves out empty lists.
+    return {
+      day: payload?.day ?? day ?? '',
+      technicians: Array.isArray(payload?.technicians)
+        ? payload.technicians.map((tech) => ({ ...tech, jobs: tech.jobs ?? 0, dispatched: tech.dispatched ?? 0 }))
+        : [],
+      emailReady: payload?.emailReady ?? false,
+    }
+  }
+
+  /**
+   * Emails each team member their unfinished jobs on `day` and marks those jobs dispatched (`POST /api/dispatch`).
+   * Anyone who couldn't be sent to comes back in `notSent` with the reason; the others still go.
+   */
+  async sendSchedule(day: string, userIds: string[]): Promise<DispatchResult> {
+    const payload = await this.data<Partial<DispatchResult> | null>(
+      await this.post('/dispatch', { day, userIds }),
+      'Unable to send the schedule.',
+    )
+    return {
+      day: payload?.day ?? day,
+      sent: Array.isArray(payload?.sent) ? payload.sent : [],
+      notSent: Array.isArray(payload?.notSent) ? payload.notSent : [],
+      dispatchedJobs: payload?.dispatchedJobs ?? 0,
+    }
   }
 }
 

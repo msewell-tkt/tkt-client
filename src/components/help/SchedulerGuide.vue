@@ -77,11 +77,11 @@ const sections: GuideSection[] = [
         <li>Click the <i class="pi pi-inbox text-xs" /> <strong>queue</strong> button in the toolbar. Its badge shows how many jobs are waiting. Alerted jobs are listed first, then the oldest.</li>
         <li>Drag a job from the queue onto a team member’s day.</li>
       </ol>
-      <p>The job is assigned to that person on that day. If it already had a time of day, that time is kept; otherwise it starts at <strong>8:00 AM</strong>.</p>
+      <p>The job is assigned to that person on that day and its status changes to <strong>Assigned</strong>. If it already had a time of day, that time is kept; otherwise it starts at <strong>8:00 AM</strong>.</p>
       <p>The queue holds only jobs in the <strong>New</strong> status that are missing a date or a team member. A job in any other status never appears there, so it has to be scheduled from the grid or its work order.</p>
       <h3>Moving a job</h3>
       <ul>
-        <li><strong>Different day or person:</strong> drag the card to another cell. It keeps its time of day.</li>
+        <li><strong>Different day or person:</strong> drag the card to another cell. It keeps its time of day, and its status changes to <strong>Assigned</strong> so the team member confirms it again, even if it was Confirmed, Hold, Go Back or Declined. Finished jobs (Serviced and later, or Canceled) keep their status. Reordering within the same day doesn’t change the status.</li>
         <li><strong>Order within a day:</strong> drop the card on top of another card to put it just before that one. Drop it in the empty part of the cell to put it last.</li>
         <li><strong>Back to the queue:</strong> drag the card off the grid and drop it anywhere outside the schedule. Its date and team member are cleared and its status goes back to <strong>New</strong>. Use this for a <strong>Declined</strong> job you want to reassign later. Finished jobs (Serviced and later, or Canceled) can’t be sent back.</li>
       </ul>
@@ -135,8 +135,14 @@ const sections: GuideSection[] = [
     </template>
 
     <template #send>
-      <p><Tag value="Coming soon" severity="warn" class="mr-1" /> <strong>Send schedule</strong> will send the week’s schedule to every team member currently shown on the grid. Use the user type filter to choose who gets it.</p>
-      <p>Until then, open each job and tick <strong>Dispatched</strong> to mark it as sent to its team member.</p>
+      <p><strong>Send schedule</strong> emails team members their jobs for one day. Admins and Dispatchers can use it.</p>
+      <ol>
+        <li>Click <i class="pi pi-send text-[.8rem]" /> <strong>Send schedule</strong> above the grid. It starts on today; change the <strong>Day</strong> to send another.</li>
+        <li>Everyone with jobs that day is listed, with how many jobs they have and how many were already sent. Tick the people who should get their schedule, or use <strong>Not yet sent</strong> to tick everyone with jobs they haven’t been sent.</li>
+        <li>Click <strong>Send</strong>. Each person gets an email listing their jobs in order, with the property, address (linked to a map), primary contact, what’s to be done and the job’s notes.</li>
+      </ol>
+      <p>The jobs in each email are then marked <strong>Dispatched</strong> and show the send icon on the grid. If someone can’t be sent to (no email address, or no jobs that day) the dialog says so, and their jobs are left as they were. Finished and canceled jobs aren’t included.</p>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Moving a job takes it off dispatch, so after rearranging a day, send that person’s schedule again.</p></div>
     </template>
   </GuideLayout>
 </template>

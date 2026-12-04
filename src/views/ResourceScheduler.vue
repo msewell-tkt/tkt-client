@@ -16,11 +16,12 @@ import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
-import { INITIAL_STATUS, jobStatusStyle, jobStatusTextStyle } from '../constants/jobStatus'
+import SendScheduleDialog from '../components/SendScheduleDialog.vue'
+import { INITIAL_STATUS, isClosedStatus, jobStatusStyle, jobStatusTextStyle, StatusEnum } from '../constants/jobStatus'
 import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
 import { orderRequest } from '../services/inboxNavigation'
-import { schedulerService, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
+import { schedulerService, type DispatchResult, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
 import { addDays, dayOf, daysBetween, formatInZone, startOfDay, startOfWeekDay, today, zonedParts, zonedTime } from '../utils/timeZone'
 
 /** One card: a job from the API, scheduled or in the unscheduled queue. */
@@ -78,7 +79,8 @@ const hideSaturday = ref(readPreference('scheduler-hide-saturday') === 'true')
 const settingsOpen = ref(false)
 const eventOpen = ref(false)
 const queueOpen = ref(false)
-const sending = ref(false)
+/** The Send schedule dialog; the grid doesn't refresh while it's open. */
+const sendOpen = ref(false)
 const notice = ref<{ severity: 'success' | 'error'; text: string } | null>(null)
 let noticeTimer: number | undefined
 const jobOpen = ref(false)
@@ -313,13 +315,16 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
     resourceId: item.resourceId, day: item.day, priority: item.priority,
     status: item.status, dispatched: item.dispatched,
   }
+  const previousSourceStatus = item.source.status
   const previousOrder = new Map(others.map((other) => [other, other.priority]))
   const scheduled = scheduledFor(item, day)
 
   others.splice(position, 0, item)
   others.forEach((other, index) => { other.priority = index })
-  if (item.resourceId === null) {
-    item.status = item.source.status?.trim() || INITIAL_STATUS
+  // An open job on a new day or team member is a fresh assignment to confirm; the server does the same.
+  if (!sameCell && !isClosedStatus(item.source.status)) {
+    item.status = StatusEnum.ASSIGNED
+    item.source.status = StatusEnum.ASSIGNED
   }
   item.resourceId = resourceId
   item.day = day
@@ -338,6 +343,7 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
     item.source.dispatched = result.dispatched
   } catch (reason) {
     Object.assign(item, previous)
+    item.source.status = previousSourceStatus
     previousOrder.forEach((priority, other) => { other.priority = priority })
     showNotice('error', reason instanceof Error ? reason.message : 'Unable to move the job.')
   } finally {
@@ -489,18 +495,11 @@ async function deleteEvent() {
   }
 }
 
-async function sendSchedule() {
-  const userIds = visibleResources.value.map((resource) => resource.id)
-  if (!userIds.length) return
-  sending.value = true
-  try {
-    await schedulerService.send(weekStart.value, userIds)
-    showNotice('success', `Schedule sent to ${userIds.length} ${userIds.length === 1 ? 'team member' : 'team members'}.`)
-  } catch (reason) {
-    showNotice('error', reason instanceof Error ? reason.message : 'Unable to send the schedule.')
-  } finally {
-    sending.value = false
-  }
+/** After a send the emailed jobs are dispatched, so the grid is fetched again to show it. */
+function onScheduleSent(result: DispatchResult) {
+  if (!result.sent.length) return
+  showNotice('success', `Schedule sent to ${result.sent.length} ${result.sent.length === 1 ? 'team member' : 'team members'}; ${result.dispatchedJobs} ${result.dispatchedJobs === 1 ? 'job' : 'jobs'} dispatched.`)
+  void loadWeek(true)
 }
 
 function savePreferences() {
@@ -526,7 +525,7 @@ let refreshTimer: number | undefined
 
 /** Skips a tick while the page is hidden or the user is mid-action, so nothing is overwritten. */
 function autoRefresh() {
-  if (document.hidden || loading.value || sending.value || draggedJobId.value) return
+  if (document.hidden || loading.value || sendOpen.value || draggedJobId.value) return
   if (orderOpen.value || eventOpen.value || openUserId.value) return
   if (jobs.value.some((item) => item.saving)) return
   void loadWeek(true)
@@ -552,11 +551,11 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb]" @dragover.prevent @drop.prevent="unscheduleDrop">
+  <div class="min-h-screen bg-[#f5f7fb] tall:flex tall:h-dvh tall:min-h-0 tall:flex-col" @dragover.prevent @drop.prevent="unscheduleDrop">
     <AppHeader />
 
-    <main class="px-[clamp(1rem,3vw,2.5rem)] pt-7 pb-12 max-[600px]:px-[.65rem] max-[600px]:pt-4 max-[600px]:pb-8">
-      <section class="mx-auto mb-[1.35rem] flex max-w-[1800px] items-end justify-between gap-4 max-[600px]:items-start">
+    <main class="px-[clamp(1rem,3vw,2.5rem)] pt-7 pb-12 max-[600px]:px-[.65rem] max-[600px]:pt-4 max-[600px]:pb-8 tall:flex tall:min-h-0 tall:flex-1 tall:flex-col tall:pb-6 max-[600px]:tall:pb-3">
+      <section class="mx-auto mb-[1.35rem] flex w-full max-w-[1800px] shrink-0 items-end justify-between gap-4 max-[600px]:hidden">
         <div>
           <p class="mb-[.35rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Resource planning</p>
           <div class="flex items-baseline gap-4 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.35rem]"><h1 class="m-0 text-[2rem] leading-none tracking-[-.04em] text-[#172033] max-[600px]:text-[1.6rem]">{{ monthLabel }}</h1><span class="text-[.9rem] text-[#7a8498]">{{ weekRange }}</span></div>
@@ -564,11 +563,12 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         <Tag v-if="!loading && !loadError" class="max-[600px]:hidden" :value="`${jobCount} ${jobCount === 1 ? 'job' : 'jobs'} this week`" severity="secondary" icon="pi pi-briefcase" />
       </section>
 
-      <section class="mx-auto flex min-h-[58px] max-w-[1800px] items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-[#e2e6ef] bg-white px-[.7rem] py-[.55rem] max-[900px]:flex-col max-[900px]:items-stretch" aria-label="Schedule controls">
+      <section class="mx-auto flex min-h-[58px] w-full max-w-[1800px] shrink-0 items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-[#e2e6ef] bg-white px-[.7rem] py-[.55rem] max-[900px]:flex-col max-[900px]:items-stretch" aria-label="Schedule controls">
         <div class="flex items-center gap-1">
           <Button label="Today" severity="secondary" outlined @click="goToToday" />
           <Button icon="pi pi-chevron-left" severity="secondary" text rounded aria-label="Previous week" @click="shiftWeek(-1)" />
           <Button icon="pi pi-chevron-right" severity="secondary" text rounded aria-label="Next week" @click="shiftWeek(1)" />
+          <span class="ml-1 text-[.9rem] font-semibold text-[#30394c] min-[601px]:hidden">{{ weekRange }}</span>
         </div>
         <div class="flex items-center gap-1 max-[900px]:flex-wrap max-[900px]:[&_.p-button:last-child]:flex-1">
           <MultiSelect v-model="selectedUserTypes" :options="userTypes" :max-selected-labels="1" selected-items-label="{0} types" placeholder="All types" :filter="userTypes.length > 8" show-clear class="w-48" aria-label="Filter by user type" />
@@ -577,17 +577,17 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
           <Button icon="pi pi-file-edit" severity="secondary" text rounded aria-label="Add schedule note" @click="openEventDialog" />
           <Button icon="pi pi-inbox" severity="secondary" text rounded aria-label="Open unscheduled queue" :badge="unscheduledJobs.length ? String(unscheduledJobs.length) : undefined" @click="queueOpen = true" />
           <RouterLink :to="{ name: 'help', query: { guide: 'scheduler' } }"><Button icon="pi pi-question-circle" severity="secondary" text rounded aria-label="Scheduler help" title="Scheduler help" tabindex="-1" /></RouterLink>
-          <Button icon="pi pi-send" label="Send schedule" :loading="sending" :disabled="loading || !visibleResources.length" @click="sendSchedule" />
+          <Button icon="pi pi-send" label="Send schedule" @click="sendOpen = true" />
         </div>
       </section>
 
-      <div v-if="notice" :class="['mx-auto max-w-[1800px] border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] bg-[#e8faf5] text-[#08745f]' : 'border-[#f0c7c7] bg-[#fff7f7] text-[#9c3f3f]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
-      <Message v-if="loadError" severity="error" :closable="false" class="mx-auto max-w-[1800px]">{{ loadError }}</Message>
+      <div v-if="notice" :class="['mx-auto w-full max-w-[1800px] shrink-0 border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] bg-[#e8faf5] text-[#08745f]' : 'border-[#f0c7c7] bg-[#fff7f7] text-[#9c3f3f]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
+      <Message v-if="loadError" severity="error" :closable="false" class="mx-auto w-full max-w-[1800px] shrink-0">{{ loadError }}</Message>
 
-      <section class="relative mx-auto max-w-[1800px] overflow-hidden rounded-b-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.05)]">
+      <section class="relative mx-auto w-full max-w-[1800px] overflow-hidden rounded-b-2xl tall:flex tall:min-h-0 tall:flex-1 tall:flex-col border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.05)]">
         <div v-if="loading" class="absolute inset-0 z-10 grid place-items-center bg-white/70" role="status" aria-label="Loading schedule"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
         <div v-if="!loading && !loadError && !visibleResources.length" class="px-6 py-16 text-center text-[#7f899b]"><i class="pi pi-users text-2xl" /><p class="mb-0">{{ selectedUserTypes.length ? 'No team members in the selected user types.' : 'No technicians to schedule.' }}</p></div>
-        <div v-else class="overflow-x-auto">
+        <div v-else class="overflow-x-auto tall:min-h-0 tall:flex-1 tall:overflow-y-auto">
           <div class="grid min-w-[calc(210px+var(--day-count)*180px)] [grid-template-columns:210px_repeat(var(--day-count),minmax(180px,1fr))] max-[600px]:min-w-[calc(160px+var(--day-count)*170px)] max-[600px]:[grid-template-columns:160px_repeat(var(--day-count),minmax(170px,1fr))]" :style="{ '--day-count': visibleDays.length }">
             <div class="sticky top-0 left-0 z-4 flex min-h-[68px] flex-col justify-center border-r border-b border-[#dfe4ec] bg-[#f8f9fc] px-4"><span class="text-[.76rem] font-extrabold tracking-[.04em] text-[#414b60] uppercase">Team member</span><small class="mt-[.22rem] text-[#9098a8]">{{ visibleResources.length }} resources</small></div>
             <div v-for="day in visibleDays" :key="`header-${day}`" class="sticky top-0 z-3 flex min-h-[68px] items-center justify-center gap-2 border-r border-b border-[#e5e8ef] bg-[#f8f9fc] text-[#7c8598]">
@@ -682,6 +682,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
       <template #footer><Button v-if="selectedJob?.source?.workOrder" label="Open work order" icon="pi pi-external-link" severity="secondary" text @click="editWorkOrder" /><Button label="Done" @click="jobOpen = false" /></template>
     </Dialog>
 
+    <SendScheduleDialog v-model:visible="sendOpen" @sent="onScheduleSent" />
     <WorkOrderDrawer v-model:visible="orderOpen" :order-id="orderId" @saved="onOrderSaved" @deleted="onOrderSaved" />
   </div>
 </template>

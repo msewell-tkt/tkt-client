@@ -158,7 +158,7 @@ export type NewJob = Draft<WorkOrderJob, 'serviceItem'>
 export type NewWorkOrder = Omit<Draft<WorkOrder, 'property'>, 'jobs'> & { jobs: NewJob[] }
 
 /** The API sends scheduled instants as ISO strings. */
-function reviveJob(job: WorkOrderJob): WorkOrderJob {
+export function reviveJob(job: WorkOrderJob): WorkOrderJob {
   return {
     ...job,
     scheduled: job.scheduled ? new Date(job.scheduled) : null,
