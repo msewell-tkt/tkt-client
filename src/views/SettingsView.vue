@@ -8,7 +8,15 @@ import TimeZoneSelect from '../components/TimeZoneSelect.vue'
 import { hasAdminRole } from '../constants/roles'
 import { loadSession } from '../session'
 import { tenantSettingsService } from '../services/TenantSettingsService'
+import SelectButton from 'primevue/selectbutton'
 import { formatInZone, setTenantTimeZone } from '../utils/timeZone'
+import { setThemeMode, themeMode, type ThemeMode } from '../utils/theme'
+
+const themeOptions: { label: string; value: ThemeMode }[] = [
+  { label: 'Auto', value: 'auto' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+]
 
 const loading = ref(true)
 const loadError = ref('')
@@ -64,29 +72,37 @@ async function save() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f7f8fc]">
+  <div class="min-h-screen bg-[#f7f8fc] dark:bg-[#0d0f17]">
     <AppHeader />
     <main class="mx-auto w-full max-w-[760px] px-4 py-8">
       <h1 class="m-0 text-[1.9rem] tracking-[-.04em]">Settings</h1>
-      <p class="mt-3 mb-6 text-[#717b8f]">{{ tenantName ? `Settings for ${tenantName}.` : 'Settings for your workspace.' }}</p>
+      <p class="mt-3 mb-6 text-[#717b8f] dark:text-[#8c94a5]">{{ tenantName ? `Settings for ${tenantName}.` : 'Settings for your workspace.' }}</p>
 
       <div v-if="loading" class="grid place-items-center p-12"><ProgressSpinner style="width: 2rem; height: 2rem" /></div>
       <Message v-else-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
-      <section v-else class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+      <section v-else class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
         <h2 class="mt-0 mb-1 text-base">Time zone</h2>
-        <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597]">
+        <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]">
           Every time in Turnkey Tracker is shown in this zone, on the web and in the mobile apps, and a scheduler day runs from midnight to midnight in it.
           Times are stored in UTC, so changing the zone never moves a job in time.
         </p>
         <Message v-if="saveError" severity="error" :closable="false" class="mb-4">{{ saveError }}</Message>
         <Message v-if="saved" severity="success" :closable="false" class="mb-4">Time zone saved.</Message>
-        <label for="tenant-time-zone" class="mb-2 block text-sm font-bold text-[#323b50]">Workspace time zone</label>
+        <label for="tenant-time-zone" class="mb-2 block text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]">Workspace time zone</label>
         <TimeZoneSelect v-model="timeZone" input-id="tenant-time-zone" :disabled="!canEdit || saving" />
-        <p v-if="preview" class="mt-3 mb-0 text-sm text-[#697386]">It is now {{ preview }} there.</p>
-        <p v-if="!canEdit" class="mt-3 mb-0 text-sm text-[#8a93a5]">Only an Admin can change this.</p>
+        <p v-if="preview" class="mt-3 mb-0 text-sm text-[#697386] dark:text-[#7e879a]">It is now {{ preview }} there.</p>
+        <p v-if="!canEdit" class="mt-3 mb-0 text-sm text-[#8a93a5] dark:text-[#717c91]">Only an Admin can change this.</p>
         <div v-else class="mt-5 flex justify-end">
           <Button type="button" label="Save" icon="pi pi-check" :disabled="!changed" :loading="saving" @click="save" />
         </div>
+      </section>
+
+      <section class="mt-6 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+        <h2 class="mt-0 mb-1 text-base">Appearance</h2>
+        <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]">
+          Auto follows your browser or device setting. Light and Dark stay fixed. This applies to this browser only.
+        </p>
+        <SelectButton :model-value="themeMode" :options="themeOptions" option-label="label" option-value="value" :allow-empty="false" aria-label="Appearance" @update:model-value="setThemeMode($event)" />
       </section>
     </main>
   </div>

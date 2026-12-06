@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 /* Screens tall enough to pin a page's toolbar and scroll only its content (the scheduler grid). */
+@custom-variant dark (&:where(.app-dark, .app-dark *));
 @custom-variant tall (@media (min-height: 560px));
 
 @layer base {
@@ -10,6 +11,11 @@
     background: #f4f6fa;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+  }
+
+  :root.app-dark {
+    color: #e4e8f0;
+    background: #0e121b;
   }
 
   * { @apply box-border; }

@@ -260,54 +260,54 @@ function statusSeverity(value: UserStatus) {
   <div>
     <div v-if="loading" class="grid place-items-center py-16"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" aria-label="Loading user" /></div>
     <Message v-else-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
-    <div v-else-if="!user" class="rounded-2xl border border-[#e2e6ef] bg-white p-12 text-center"><i class="pi pi-user text-4xl text-[#a1a8b5]" /><h1>User not found</h1><p class="text-[#717b8f]">This user may have been removed.</p><Button label="Back" @click="emit('back')" /></div>
+    <div v-else-if="!user" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-12 text-center"><i class="pi pi-user text-4xl text-[#a1a8b5] dark:text-[#606a7b]" /><h1>User not found</h1><p class="text-[#717b8f] dark:text-[#8c94a5]">This user may have been removed.</p><Button label="Back" @click="emit('back')" /></div>
 
     <template v-else>
       <section class="mb-6 flex items-center gap-4">
         <span class="grid h-16 w-16 shrink-0 place-items-center rounded-full text-xl font-bold text-white shadow-[0_8px_20px_rgba(30,41,75,.15)]" :style="{ background: userColor(user) }">{{ userInitials(user) }}</span>
-        <div><div class="flex items-center gap-2"><h1 class="m-0 text-[clamp(1.7rem,4vw,2.5rem)] tracking-[-.04em]">{{ userName(user) }}</h1><Tag :value="status" :severity="statusSeverity(status)" /><Tag v-if="isPrimary" value="Primary user" severity="info" /></div><p class="mt-1 mb-0 text-sm text-[#717b8f]">{{ user.email }}</p></div>
+        <div><div class="flex items-center gap-2"><h1 class="m-0 text-[clamp(1.7rem,4vw,2.5rem)] tracking-[-.04em]">{{ userName(user) }}</h1><Tag :value="status" :severity="statusSeverity(status)" /><Tag v-if="isPrimary" value="Primary user" severity="info" /></div><p class="mt-1 mb-0 text-sm text-[#717b8f] dark:text-[#8c94a5]">{{ user.email }}</p></div>
       </section>
 
       <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(280px,.8fr)] items-start gap-5 max-[850px]:grid-cols-1">
         <div class="grid gap-5">
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Contact details on file.</p></div><Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Contact details on file.</p></div><Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
             <dl class="m-0 grid grid-cols-2 gap-5 text-sm max-[560px]:grid-cols-1">
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">First name</dt><dd class="m-0 font-semibold">{{ user.firstName || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Last name</dt><dd class="m-0 font-semibold">{{ user.lastName || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Email address</dt><dd class="m-0 font-semibold break-all">{{ user.email || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Phone</dt><dd class="m-0 font-semibold">{{ user.phone || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Mobile</dt><dd class="m-0 font-semibold">{{ user.mobile || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Address</dt><dd class="m-0 font-semibold"><template v-if="addressLines.length"><span v-for="line in addressLines" :key="line" class="block">{{ line }}</span></template><template v-else>—</template></dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">First name</dt><dd class="m-0 font-semibold">{{ user.firstName || '—' }}</dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last name</dt><dd class="m-0 font-semibold">{{ user.lastName || '—' }}</dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Email address</dt><dd class="m-0 font-semibold break-all">{{ user.email || '—' }}</dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Phone</dt><dd class="m-0 font-semibold">{{ user.phone || '—' }}</dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Mobile</dt><dd class="m-0 font-semibold">{{ user.mobile || '—' }}</dd></div>
+              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Address</dt><dd class="m-0 font-semibold"><template v-if="addressLines.length"><span v-for="line in addressLines" :key="line" class="block">{{ line }}</span></template><template v-else>—</template></dd></div>
             </dl>
           </section>
 
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">What this user can do in your workspace.</p></div>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">What this user can do in your workspace.</p></div>
             <MultiSelect v-model="userRoles" :options="roleOptions" option-label="name" option-value="name" option-disabled="locked" display="chip" placeholder="No roles assigned" class="w-full" :disabled="busy" />
           </section>
 
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Scheduler color</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Background color of this user’s row on the scheduler.</p></div>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Scheduler color</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Background color of this user’s row on the scheduler.</p></div>
             <div class="flex items-center gap-3">
               <ColorPicker v-model="rowColor" format="hex" :disabled="busy" input-id="user-color" aria-label="Scheduler row color" />
-              <span class="rounded-md border border-[#e2e6ef] px-3 py-1 text-sm font-semibold" :style="user.color ? { backgroundColor: user.color } : undefined">{{ user.color ?? 'No color' }}</span>
+              <span class="rounded-md border border-[#e2e6ef] dark:border-[#242d42] px-3 py-1 text-sm font-semibold" :style="user.color ? { backgroundColor: user.color } : undefined">{{ user.color ?? 'No color' }}</span>
               <Button v-if="user.color" label="Clear" severity="secondary" text size="small" :disabled="busy" @click="saveColor(null)" />
             </div>
           </section>
 
-          <section v-if="isSuperAdmin" class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Workspaces</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Every workspace this user can sign in to. Use “Remove from workspace” to leave this one. Roles in another workspace are set from within it.</p></div>
+          <section v-if="isSuperAdmin" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Workspaces</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Every workspace this user can sign in to. Use “Remove from workspace” to leave this one. Roles in another workspace are set from within it.</p></div>
             <MultiSelect v-model="tenantIds" :options="tenantOptions" option-label="name" option-value="id" option-disabled="locked" display="chip" filter placeholder="No workspaces" class="w-full" :disabled="busy" />
           </section>
 
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">User types</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">The scheduling groups this user belongs to.</p></div>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">User types</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The scheduling groups this user belongs to.</p></div>
             <MultiSelect v-model="userTypeIds" :options="allUserTypes" option-label="name" option-value="id" display="chip" placeholder="No user types" class="w-full" :disabled="busy" />
           </section>
 
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">The properties this user is linked to.</p></div>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this user is linked to.</p></div>
             <MultiSelect v-model="propertyIds" :options="allProperties" option-label="name" option-value="id" display="chip" filter placeholder="No properties" class="w-full" :disabled="busy" />
           </section>
 
@@ -317,14 +317,14 @@ function statusSeverity(value: UserStatus) {
         </div>
 
         <aside class="grid gap-5">
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8]">{{ user.id }}</dd></div></dl></section>
-          <section class="rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8] dark:text-[#979de7]">{{ user.id }}</dd></div></dl></section>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <h2 class="mt-0 mb-1 text-base">Primary user</h2>
-            <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698]">The workspace’s billing contact. Billing notices go to this user’s email.</p>
-            <p v-if="isPrimary" class="m-0 flex items-center gap-2 text-sm font-semibold text-[#138c74]"><i class="pi pi-check-circle" /> This is the primary user.</p>
+            <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698] dark:text-[#818a9b]">The workspace’s billing contact. Billing notices go to this user’s email.</p>
+            <p v-if="isPrimary" class="m-0 flex items-center gap-2 text-sm font-semibold text-[#138c74] dark:text-[#74ecd4]"><i class="pi pi-check-circle" /> This is the primary user.</p>
             <template v-else>
               <Button label="Make primary user" icon="pi pi-star" severity="secondary" outlined :loading="busy" :disabled="busy || !canBePrimaryUser(user)" @click="makePrimary" />
-              <p v-if="!canBePrimaryUser(user)" class="mt-3 mb-0 text-xs text-[#7d8698]">Only an active Admin can be the primary user.</p>
+              <p v-if="!canBePrimaryUser(user)" class="mt-3 mb-0 text-xs text-[#7d8698] dark:text-[#818a9b]">Only an active Admin can be the primary user.</p>
             </template>
           </section>
           <Button v-if="!user.archived" label="Archive user" icon="pi pi-inbox" severity="secondary" outlined :disabled="busy" @click="archiveOpen = true" />
@@ -347,7 +347,7 @@ function statusSeverity(value: UserStatus) {
           <label class="grid gap-1 text-sm font-semibold">State<InputText v-model="form.state" autocomplete="off" /></label>
           <label class="grid gap-1 text-sm font-semibold">Postal<InputText v-model="form.postal" autocomplete="off" /></label>
         </div>
-        <label class="col-span-full flex items-center gap-2 text-sm font-semibold"><ToggleSwitch v-model="active" input-id="user-active" />Active<span class="font-normal text-[#7d8698]">Off marks the user inactive, or invited if they have never signed in.</span></label>
+        <label class="col-span-full flex items-center gap-2 text-sm font-semibold"><ToggleSwitch v-model="active" input-id="user-active" />Active<span class="font-normal text-[#7d8698] dark:text-[#818a9b]">Off marks the user inactive, or invited if they have never signed in.</span></label>
         <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
       </form>
       <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
@@ -355,12 +355,12 @@ function statusSeverity(value: UserStatus) {
     </Dialog>
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive user?" :style="{ width: '28rem' }">
-      <p class="mt-0 leading-6 text-[#667085]"><strong>{{ user ? userName(user) : '' }}</strong> will no longer be able to sign in. Their roles and property links are kept, and you can restore them from the Archived filter on the users list.</p>
+      <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ user ? userName(user) : '' }}</strong> will no longer be able to sign in. Their roles and property links are kept, and you can restore them from the Archived filter on the users list.</p>
       <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="archiveOpen = false" /><Button label="Archive user" :loading="busy" @click="setArchived(true)" /></template>
     </Dialog>
 
     <Dialog v-model:visible="removeOpen" modal header="Remove user?" :style="{ width: '28rem' }">
-      <p class="mt-0 leading-6 text-[#667085]"><strong>{{ user ? userName(user) : '' }}</strong> will lose access to this workspace, along with their roles and property links here. Their account and history are kept.</p>
+      <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ user ? userName(user) : '' }}</strong> will lose access to this workspace, along with their roles and property links here. Their account and history are kept.</p>
       <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="removeOpen = false" /><Button label="Remove user" severity="danger" :loading="busy" @click="removeUser" /></template>
     </Dialog>
   </div>

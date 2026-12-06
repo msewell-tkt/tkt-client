@@ -215,11 +215,11 @@ async function removeUser() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb]">
+  <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016]">
     <AppHeader />
 
     <main class="mx-auto w-[min(1320px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
-      <RouterLink to="/tenants" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#5962d8]"><i class="pi pi-arrow-left text-xs" /> All tenants</RouterLink>
+      <RouterLink to="/tenants" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-arrow-left text-xs" /> All tenants</RouterLink>
 
       <Message v-if="loadError" severity="error" :closable="false" class="mb-5">{{ loadError }} <Button label="Try again" text size="small" @click="load" /></Message>
       <div v-else-if="loading" class="grid place-items-center py-16"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" aria-label="Loading tenant" /></div>
@@ -227,9 +227,9 @@ async function removeUser() {
       <template v-else-if="tenant">
         <section class="mb-7 flex items-end justify-between gap-6">
           <div>
-            <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Tenant</p>
+            <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Tenant</p>
             <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ tenant.name }}<Tag v-if="tenant.archived" value="Archived" severity="secondary" class="ml-3 align-middle" /></h1>
-            <p class="mt-3 mb-0 text-[#717b8f]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}<template v-if="tenant.timeZone"> · {{ tenant.timeZone }}</template></p>
+            <p class="mt-3 mb-0 text-[#717b8f] dark:text-[#8c94a5]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}<template v-if="tenant.timeZone"> · {{ tenant.timeZone }}</template></p>
           </div>
           <div class="flex flex-wrap gap-2">
             <Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined :disabled="busy" @click="openEdit" />
@@ -243,15 +243,15 @@ async function removeUser() {
 
         <Message v-if="actionError" severity="error" :closable="false" class="mb-5">{{ actionError }}</Message>
 
-        <section class="mb-5 flex items-center gap-5 rounded-2xl border border-[#e2e6ef] bg-white p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)] max-[560px]:flex-col max-[560px]:items-start">
-          <div class="relative grid h-20 w-40 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] bg-[#f6f7fb] text-[#8a93a5]">
+        <section class="mb-5 flex items-center gap-5 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)] max-[560px]:flex-col max-[560px]:items-start">
+          <div class="relative grid h-20 w-40 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] dark:border-[#262e40] bg-[#f6f7fb] dark:bg-[#0e0f16] text-[#8a93a5] dark:text-[#717c91]">
             <TenantLogo v-if="tenant.logoUpdated" :tenant-id="tenant.id" :version="tenant.logoUpdated" :alt="`${tenant.name} logo`" img-class="absolute inset-0 h-full w-full object-contain p-2">
               <i class="pi pi-image text-2xl" />
             </TenantLogo>
             <i v-else class="pi pi-image text-2xl" />
           </div>
           <div class="grid gap-2">
-            <div><h2 class="m-0 text-base">Logo</h2><p class="mt-1 mb-0 text-sm text-[#7d8698]">Shown in the app header and on the sign-in page. PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</p></div>
+            <div><h2 class="m-0 text-base">Logo</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Shown in the app header and on the sign-in page. PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</p></div>
             <div class="flex flex-wrap gap-2">
               <input ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" class="hidden" @change="chooseLogo">
               <Button :label="tenant.logoUpdated ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" :loading="busy" @click="logoInput?.click()" />
@@ -260,12 +260,12 @@ async function removeUser() {
           </div>
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+        <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
           <div class="overflow-x-auto">
             <table class="w-full min-w-[760px] border-collapse text-left">
-              <thead class="bg-[#fafbfc] text-[.7rem] tracking-[.08em] text-[#7d8698] uppercase"><tr><th class="px-5 py-3.5">User</th><th class="px-4 py-3.5">Roles</th><th class="px-4 py-3.5">Status</th><th class="px-4 py-3.5">Last sign-in</th><th class="px-4 py-3.5" /></tr></thead>
+              <thead class="bg-[#fafbfc] dark:bg-[#0f1215] text-[.7rem] tracking-[.08em] text-[#7d8698] dark:text-[#818a9b] uppercase"><tr><th class="px-5 py-3.5">User</th><th class="px-4 py-3.5">Roles</th><th class="px-4 py-3.5">Status</th><th class="px-4 py-3.5">Last sign-in</th><th class="px-4 py-3.5" /></tr></thead>
               <tbody>
-                <tr v-for="user in users" :key="user.id" class="border-t border-[#edf0f4]">
+                <tr v-for="user in users" :key="user.id" class="border-t border-[#edf0f4] dark:border-[#27313f]">
                   <td class="px-5 py-4">
                     <div class="flex items-center gap-3">
                       <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold text-white" :style="{ background: userColor(user) }">{{ userInitials(user) }}</span>
@@ -273,21 +273,21 @@ async function removeUser() {
                         <RouterLink v-if="isCurrentTenant" :to="`/users/${user.id}`" class="block text-sm font-bold hover:underline">{{ userName(user) }}</RouterLink>
                         <strong v-else class="block text-sm">{{ userName(user) }}</strong>
                         <Tag v-if="user.id === tenant.primaryUserId" value="Primary user" severity="info" class="mt-1" />
-                        <span class="mt-1 block text-xs text-[#7d8698]">{{ user.email }}</span>
+                        <span class="mt-1 block text-xs text-[#7d8698] dark:text-[#818a9b]">{{ user.email }}</span>
                       </div>
                     </div>
                   </td>
                   <td class="px-4 py-4 text-sm font-semibold">{{ userRoleNames(user).join(', ') || '—' }}</td>
                   <td class="px-4 py-4"><Tag :value="userStatus(user)" :severity="statusSeverity(userStatus(user))" /></td>
-                  <td class="px-4 py-4 text-sm text-[#697386]">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</td>
+                  <td class="px-4 py-4 text-sm text-[#697386] dark:text-[#7e879a]">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</td>
                   <td class="px-4 py-4 text-right"><Button v-if="user.id !== tenant.primaryUserId" icon="pi pi-star" severity="secondary" text rounded aria-label="Make primary user" :disabled="busy || !canBePrimaryUser(user)" :title="canBePrimaryUser(user) ? 'Make primary user (billing contact)' : 'Only an active Admin can be the primary user'" @click="makePrimary(user)" /><Button icon="pi pi-user-minus" severity="danger" text rounded aria-label="Remove from tenant" :disabled="busy || user.id === currentUserId" :title="user.id === currentUserId ? 'You can’t remove yourself' : 'Remove from tenant'" @click="removing = user" /></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div v-if="!users.length" class="px-6 py-16 text-center"><strong class="block">No users yet</strong><p class="mt-1 text-sm text-[#858ea0]">Invite someone to get this tenant started.</p></div>
+          <div v-if="!users.length" class="px-6 py-16 text-center"><strong class="block">No users yet</strong><p class="mt-1 text-sm text-[#858ea0] dark:text-[#778195]">Invite someone to get this tenant started.</p></div>
         </section>
-        <p class="mt-3 text-xs text-[#858ea0]">Roles are managed from within each tenant by its admins<template v-if="!isCurrentTenant">; sign in to this tenant to change them</template>.</p>
+        <p class="mt-3 text-xs text-[#858ea0] dark:text-[#778195]">Roles are managed from within each tenant by its admins<template v-if="!isCurrentTenant">; sign in to this tenant to change them</template>.</p>
       </template>
 
       <Dialog v-model:visible="editOpen" modal header="Edit tenant" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
@@ -304,7 +304,7 @@ async function removeUser() {
       </Dialog>
 
       <Dialog v-model:visible="archiveOpen" modal header="Archive this tenant?" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
-        <p class="mt-0 leading-6 text-[#667085]"><strong>{{ tenant?.name }}</strong> will disappear from every tenant list and no one will be able to sign in to it; anyone signed in loses access immediately. Its data is kept, and you can restore it from the Archived filter on the tenants list.</p>
+        <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ tenant?.name }}</strong> will disappear from every tenant list and no one will be able to sign in to it; anyone signed in loses access immediately. Its data is kept, and you can restore it from the Archived filter on the tenants list.</p>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="archiveOpen = false" />
           <Button label="Archive" icon="pi pi-inbox" severity="danger" :loading="busy" @click="saveTenant({ archived: true })" />
@@ -312,11 +312,11 @@ async function removeUser() {
       </Dialog>
 
       <Dialog v-model:visible="inviteOpen" modal header="Invite users" :style="{ width: '34rem', maxWidth: 'calc(100vw - 2rem)' }">
-        <p class="mt-0 mb-3 text-sm leading-6 text-[#667085]">Enter up to 50 email addresses, separated by commas, spaces or new lines. Each person gets a link to register for <strong>{{ tenant?.name }}</strong>; people who already have an account are simply added when they accept. Links expire after a week.</p>
+        <p class="mt-0 mb-3 text-sm leading-6 text-[#667085] dark:text-[#7f889d]">Enter up to 50 email addresses, separated by commas, spaces or new lines. Each person gets a link to register for <strong>{{ tenant?.name }}</strong>; people who already have an account are simply added when they accept. Links expire after a week.</p>
         <Textarea v-model="inviteText" rows="5" class="w-full" placeholder="jane@example.com, sam@example.com" :disabled="inviting" auto-resize />
         <label class="mt-4 grid gap-1 text-sm font-semibold">Role
           <Select v-model="inviteRole" :options="INVITE_ROLES" placeholder="Choose a role" class="w-full" :disabled="inviting" />
-          <span class="font-normal text-[#7d8698]">{{ inviteRole && MOBILE_ROLES.includes(inviteRole) ? 'They get a registration link and the mobile app download links.' : 'Given to everyone in this batch when they register.' }}</span>
+          <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">{{ inviteRole && MOBILE_ROLES.includes(inviteRole) ? 'They get a registration link and the mobile app download links.' : 'Given to everyone in this batch when they register.' }}</span>
         </label>
         <Message v-if="inviteError" severity="error" :closable="false" class="mt-4">{{ inviteError }}</Message>
         <ul v-if="inviteResults.length" class="mt-4 mb-0 grid list-none gap-2 p-0">
@@ -329,7 +329,7 @@ async function removeUser() {
       </Dialog>
 
       <Dialog :visible="removing !== null" modal header="Remove from tenant?" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }" @update:visible="removing = null">
-        <p class="mt-0 leading-6 text-[#667085]"><strong>{{ removing ? userName(removing) : '' }}</strong> will lose access to <strong>{{ tenant?.name }}</strong>, along with their roles and property links there. Their account and any other workspaces are kept.</p>
+        <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ removing ? userName(removing) : '' }}</strong> will lose access to <strong>{{ tenant?.name }}</strong>, along with their roles and property links there. Their account and any other workspaces are kept.</p>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="removing = null" />
           <Button label="Remove" icon="pi pi-user-minus" severity="danger" :loading="busy" @click="removeUser" />

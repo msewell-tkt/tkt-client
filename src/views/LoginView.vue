@@ -1,13 +1,13 @@
 <template>
-  <main class="grid min-h-screen grid-cols-1 bg-white min-[861px]:grid-cols-[minmax(380px,.9fr)_minmax(520px,1.1fr)]">
+  <main class="grid min-h-screen grid-cols-1 bg-white dark:bg-[#161b26] min-[861px]:grid-cols-[minmax(380px,.9fr)_minmax(520px,1.1fr)]">
     <section class="relative hidden flex-col justify-center overflow-hidden bg-[radial-gradient(circle_at_10%_10%,#5b63d3_0,transparent_38%),linear-gradient(145deg,#10172b,#19244a_62%,#252e68)] p-[clamp(3rem,7vw,7rem)] text-white after:absolute after:right-[-10rem] after:bottom-[-12rem] after:h-[32rem] after:w-[32rem] after:rounded-full after:border after:border-white/12 after:content-[''] after:shadow-[0_0_0_5rem_rgba(255,255,255,.025),0_0_0_10rem_rgba(255,255,255,.02)] min-[861px]:flex">
       <img src="https://static.turnkeytracker.com/images/logo.png" alt="Turnkey Tracker" class="mb-7 block h-11 w-auto self-start object-contain" />
-      <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#aeb5ff] uppercase">Turnkey Tracker</p>
+      <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#aeb5ff] dark:text-[#000fb2] uppercase">Turnkey Tracker</p>
       <h1 class="m-0 max-w-[580px] text-[clamp(2.7rem,5vw,5rem)] leading-[.98] tracking-[-.055em]">Keep every detail moving.</h1>
-      <p class="my-7 mb-10 max-w-[520px] text-[1.08rem] leading-7 text-[#c7cee8]">
+      <p class="my-7 mb-10 max-w-[520px] text-[1.08rem] leading-7 text-[#c7cee8] dark:text-[#34447f]">
         One calm workspace for your team, your properties, and the work that connects them.
       </p>
-      <div class="grid gap-4 text-[.92rem] text-[#e5e9f8] [&_i]:mr-[.7rem] [&_i]:text-[#8de1ce]">
+      <div class="grid gap-4 text-[.92rem] text-[#e5e9f8] dark:text-[#263b8d] [&_i]:mr-[.7rem] [&_i]:text-[#8de1ce]">
         <span><i class="pi pi-check-circle" /> Tenant-aware access</span>
         <span><i class="pi pi-check-circle" /> Secure session renewal</span>
         <span><i class="pi pi-check-circle" /> Clear operational overview</span>
@@ -15,7 +15,7 @@
     </section>
 
     <section class="grid min-h-screen place-items-center bg-linear-to-br from-[#fafbfe] to-[#f1f3f9] p-4 min-[581px]:p-8 min-[861px]:min-h-0">
-      <Card class="w-full max-w-[470px] rounded-[1.25rem] border border-[#e6e9f2] shadow-[0_25px_70px_rgba(21,30,59,.1)] [&_.p-card-body]:p-[clamp(1.5rem,4vw,2.6rem)]">
+      <Card class="w-full max-w-[470px] rounded-[1.25rem] border border-[#e6e9f2] dark:border-[#232b43] shadow-[0_25px_70px_rgba(21,30,59,.1)] [&_.p-card-body]:p-[clamp(1.5rem,4vw,2.6rem)]">
         <template #content>
           <TenantLogo v-if="tenantId" :tenant-id="tenantId" alt="Workspace logo" img-class="mb-6 block max-h-16 w-auto max-w-[14rem] object-contain" />
           <div class="mb-8 flex items-center gap-[.8rem] min-[861px]:hidden">
@@ -23,11 +23,11 @@
             <strong>Turnkey Tracker</strong>
           </div>
           <div>
-            <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Welcome back</p>
+            <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Welcome back</p>
             <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">{{ tenantChoices.length ? 'Choose a workspace' : pinRequested ? 'Check your email' : 'Sign in to your workspace' }}</h2>
-            <p v-if="tenantChoices.length" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386]">Your account belongs to more than one workspace. Which would you like to use?</p>
-            <p v-else-if="pinRequested" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386]">We sent a PIN to <strong>{{ email }}</strong>.</p>
-            <p v-else class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386]">Enter your email and we’ll send you a one-time PIN.</p>
+            <p v-if="tenantChoices.length" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">Your account belongs to more than one workspace. Which would you like to use?</p>
+            <p v-else-if="pinRequested" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">We sent a PIN to <strong>{{ email }}</strong>.</p>
+            <p v-else class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">Enter your email and we’ll send you a one-time PIN.</p>
           </div>
 
           <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
@@ -37,7 +37,7 @@
               <label
                 v-for="option in tenantChoices"
                 :key="option.id"
-                class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#e6e9f2] p-3 has-[:checked]:border-[#5b63d3] has-[:checked]:bg-[#f3f4ff]"
+                class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#e6e9f2] dark:border-[#232b43] p-3 has-[:checked]:border-[#5b63d3] has-[:checked]:bg-[#f3f4ff]"
               >
                 <input v-model="selectedTenantId" type="radio" name="tenant" :value="option.id" class="accent-[#5b63d3]" required />
                 <strong>{{ option.name }}</strong>
@@ -50,7 +50,7 @@
 
           <form v-else-if="!pinRequested" class="mt-5 grid gap-5" @submit.prevent="sendPin">
             <div class="grid gap-2">
-              <label class="text-sm font-bold text-[#323b50]" for="email">Email address</label>
+              <label class="text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]" for="email">Email address</label>
               <InputText
                 id="email"
                 v-model.trim="email"
@@ -67,7 +67,7 @@
 
           <form v-else class="mt-5 grid gap-5" @submit.prevent="verifyPin">
             <div class="grid gap-2">
-              <label class="text-sm font-bold text-[#323b50]" for="pin">PIN</label>
+              <label class="text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]" for="pin">PIN</label>
               <Password
                 input-id="pin"
                 v-model="pin"
@@ -89,7 +89,7 @@
             </div>
           </form>
 
-          <p class="mt-6 mb-0 text-center text-xs text-[#7a8498] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="pi pi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
+          <p class="mt-6 mb-0 text-center text-xs text-[#7a8498] dark:text-[#818b9e] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="pi pi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
         </template>
       </Card>
     </section>

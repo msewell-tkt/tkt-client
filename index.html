@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#111827" />
     <link rel="icon" type="image/png" href="https://static.turnkeytracker.com/images/logo.png" />
     <link rel="apple-touch-icon" href="https://static.turnkeytracker.com/images/logo.png" />
+    <script>
+      // Apply the saved appearance before first paint so dark mode doesn't flash light. Keep in step with src/utils/theme.ts.
+      (function () {
+        try {
+          var mode = localStorage.getItem('tkt-theme')
+          var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          if (dark) root.classList.add('app-dark')
+          root.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
     <title>Turnkey Tracker</title>
   </head>
   <body>

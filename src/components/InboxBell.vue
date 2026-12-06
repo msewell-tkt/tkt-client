@@ -105,32 +105,32 @@ const canOpen = (item: InboxItem) => item.type === 'message.reply' || Boolean(it
       <i class="pi pi-bell text-lg" />
       <span
         v-if="unread > 0"
-        class="absolute -top-0.5 -right-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-[#d52d38] px-1 text-[.65rem] leading-[1.15rem] font-bold text-white"
+        class="absolute -top-0.5 -right-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-[#d52d38] dark:bg-[#ad4a51] px-1 text-[.65rem] leading-[1.15rem] font-bold text-white"
         aria-hidden="true"
       >{{ unread > 99 ? '99+' : unread }}</span>
     </Button>
 
     <!-- Not modal: the page behind stays usable, so the scheduler can be worked while the inbox is open. -->
     <Drawer v-model:visible="open" position="right" :modal="false" :dismissable="false" :block-scroll="false" header="Inbox" :style="{ width: '24rem', maxWidth: '100vw' }">
-      <p v-if="error" class="m-0 text-sm text-[#c0352f]" role="alert">{{ error }}</p>
-      <p v-else-if="!items.length && !loading" class="m-0 text-sm text-[#7d8698]">Nothing from the field yet. Replies, declined jobs and extras added by technicians show up here.</p>
+      <p v-if="error" class="m-0 text-sm text-[#c0352f] dark:text-[#d96863]" role="alert">{{ error }}</p>
+      <p v-else-if="!items.length && !loading" class="m-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Nothing from the field yet. Replies, declined jobs and extras added by technicians show up here.</p>
       <ol v-else class="m-0 grid list-none gap-2 p-0">
         <li v-for="item in items" :key="item.id">
           <component
             :is="canOpen(item) ? 'button' : 'div'"
             :type="canOpen(item) ? 'button' : undefined"
             class="grid w-full grid-cols-[auto_1fr] gap-3 rounded-xl border px-3 py-3 text-left text-inherit"
-            :class="[item.unread ? 'border-[#cfe0ff] bg-[#f1f6ff]' : 'border-[#e2e6ef] bg-white', canOpen(item) ? 'cursor-pointer hover:bg-[#fafbff]' : '']"
+            :class="[item.unread ? 'border-[#cfe0ff] dark:border-[#002466] bg-[#f1f6ff] dark:bg-[#070f1d]' : 'border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26]', canOpen(item) ? 'cursor-pointer hover:bg-[#fafbff]' : '']"
             @click="canOpen(item) && go(item)"
           >
-            <i :class="['pi mt-1', ICONS[item.type] ?? 'pi-info-circle', item.type === 'job.declined' ? 'text-[#d52d38]' : 'text-[#5962d8]']" />
+            <i :class="['pi mt-1', ICONS[item.type] ?? 'pi-info-circle', item.type === 'job.declined' ? 'text-[#d52d38] dark:text-[#e26d74]' : 'text-[#5962d8] dark:text-[#979de7]']" />
             <span class="min-w-0">
               <span class="flex items-baseline justify-between gap-2">
-                <span class="text-xs font-bold tracking-[.04em] text-[#8a93a5] uppercase">{{ TITLES[item.type] ?? 'Update' }}</span>
-                <span class="shrink-0 text-xs text-[#8a93a5]">{{ formatAge(item.created) }}</span>
+                <span class="text-xs font-bold tracking-[.04em] text-[#8a93a5] dark:text-[#717c91] uppercase">{{ TITLES[item.type] ?? 'Update' }}</span>
+                <span class="shrink-0 text-xs text-[#8a93a5] dark:text-[#717c91]">{{ formatAge(item.created) }}</span>
               </span>
-              <span class="mt-1 block text-sm break-words text-[#1e2a44]">{{ item.summary }}</span>
-              <span v-if="item.propertyName" class="mt-1 block text-xs text-[#7d8698]">{{ item.propertyName }}<template v-if="item.unit"> · Unit {{ item.unit }}</template></span>
+              <span class="mt-1 block text-sm break-words text-[#1e2a44] dark:text-[#b7c4df]">{{ item.summary }}</span>
+              <span v-if="item.propertyName" class="mt-1 block text-xs text-[#7d8698] dark:text-[#818a9b]">{{ item.propertyName }}<template v-if="item.unit"> · Unit {{ item.unit }}</template></span>
             </span>
           </component>
         </li>

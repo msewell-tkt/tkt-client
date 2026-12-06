@@ -84,31 +84,31 @@ function go(offset: number) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb]">
+  <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016]">
     <AppHeader />
 
     <main class="mx-auto w-[min(1180px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
       <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:flex-col max-[680px]:items-stretch">
         <div>
-          <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Help</p>
+          <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Help</p>
           <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ currentGuide.title }}</h1>
-          <p class="mt-3 mb-0 max-w-[640px] text-[#717b8f]">{{ currentGuide.intro }}</p>
+          <p class="mt-3 mb-0 max-w-[640px] text-[#717b8f] dark:text-[#8c94a5]">{{ currentGuide.intro }}</p>
         </div>
-        <div v-if="guide === 'start'" class="min-w-[220px] rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4">
-          <div class="mb-2 flex items-center justify-between text-sm"><strong>{{ doneCount }} of {{ steps.length }} done</strong><span class="text-[#7d8698]">{{ progress }}%</span></div>
-          <div class="h-2 overflow-hidden rounded-full bg-[#eceeff]" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Setup progress">
-            <div class="h-full rounded-full bg-[#5962d8] transition-[width]" :style="{ width: `${progress}%` }" />
+        <div v-if="guide === 'start'" class="min-w-[220px] rounded-2xl border border-[#e3e7ef] dark:border-[#252e41] bg-white dark:bg-[#161b26] px-5 py-4">
+          <div class="mb-2 flex items-center justify-between text-sm"><strong>{{ doneCount }} of {{ steps.length }} done</strong><span class="text-[#7d8698] dark:text-[#818a9b]">{{ progress }}%</span></div>
+          <div class="h-2 overflow-hidden rounded-full bg-[#eceeff] dark:bg-[#070a1e]" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Setup progress">
+            <div class="h-full rounded-full bg-[#5962d8] dark:bg-[#40468d] transition-[width]" :style="{ width: `${progress}%` }" />
           </div>
         </div>
       </section>
 
-      <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef]" aria-label="Help guides">
+      <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef] dark:border-[#242d42]" aria-label="Help guides">
         <button
           v-for="item in guides"
           :key="item.id"
           type="button"
           :aria-current="guide === item.id ? 'page' : undefined"
-          :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.88rem] font-semibold', guide === item.id ? 'border-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#667085] hover:text-[#313a51]']"
+          :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.88rem] font-semibold', guide === item.id ? 'border-[#5962d8] dark:border-[#979de7] text-[#5962d8] dark:text-[#979de7]' : 'border-transparent text-[#667085] dark:text-[#7f889d] hover:text-[#313a51]']"
           @click="showGuide(item.id)"
         ><i :class="['pi text-[.85rem]', item.icon]" />{{ item.label }}</button>
       </nav>
@@ -128,35 +128,35 @@ function go(offset: number) {
             type="button"
             :aria-current="active === step.id ? 'step' : undefined"
             :class="[
-              'flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left text-inherit',
-              active === step.id ? 'border-[#5962d8] shadow-[0_8px_24px_rgba(89,98,216,.12)]' : 'border-[#e3e7ef] hover:border-[#c9cdf3]',
+              'flex w-full items-center gap-3 rounded-xl border bg-white dark:bg-[#161b26] px-4 py-3 text-left text-inherit',
+              active === step.id ? 'border-[#5962d8] dark:border-[#979de7] shadow-[0_8px_24px_rgba(89,98,216,.12)]' : 'border-[#e3e7ef] dark:border-[#252e41] hover:border-[#c9cdf3]',
             ]"
             @click="active = step.id"
           >
-            <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold', isDone(step.id) ? 'bg-[#e2f7f1] text-[#138c74]' : active === step.id ? 'bg-[#5962d8] text-white' : 'bg-[#f0f2f7] text-[#667085]']">
+            <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold', isDone(step.id) ? 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#138c74] dark:text-[#74ecd4]' : active === step.id ? 'bg-[#5962d8] dark:bg-[#40468d] text-white' : 'bg-[#f0f2f7] dark:bg-[#111318] text-[#667085] dark:text-[#7f889d]']">
               <i v-if="isDone(step.id)" class="pi pi-check text-xs" />
               <template v-else>{{ index + 1 }}</template>
             </span>
             <span class="min-w-0">
-              <strong class="block text-[.9rem] text-[#293246]">{{ step.title }}</strong>
-              <small class="mt-0.5 block text-[#858ea0]">{{ step.summary }}</small>
+              <strong class="block text-[.9rem] text-[#293246] dark:text-[#b6c0d4]">{{ step.title }}</strong>
+              <small class="mt-0.5 block text-[#858ea0] dark:text-[#778195]">{{ step.summary }}</small>
             </span>
           </button>
         </nav>
 
-        <article class="rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
-          <header class="flex items-start justify-between gap-4 border-b border-[#e8ebf1] px-6 py-5 max-[520px]:px-4">
+        <article class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+          <header class="flex items-start justify-between gap-4 border-b border-[#e8ebf1] dark:border-[#272f3f] px-6 py-5 max-[520px]:px-4">
             <div class="flex items-center gap-3">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i :class="['pi', activeStep.icon]" /></span>
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i :class="['pi', activeStep.icon]" /></span>
               <div>
-                <p class="m-0 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] uppercase">Step {{ activeIndex + 1 }} of {{ steps.length }}</p>
+                <p class="m-0 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] dark:text-[#a6abf2] uppercase">Step {{ activeIndex + 1 }} of {{ steps.length }}</p>
                 <h2 class="m-0 text-xl tracking-[-.03em]">{{ activeStep.title }}</h2>
               </div>
             </div>
             <RouterLink :to="activeStep.to" class="shrink-0"><Button :label="activeStep.action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
           </header>
 
-          <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] max-[520px]:px-4">
+          <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] dark:text-[#949eb2] max-[520px]:px-4">
             <!-- 1. Properties -->
             <template v-if="active === 'properties'">
               <p>Everything in Turnkey Tracker hangs off a property: its service items, its jobs and the people linked to it. Add each property you service before anything else.</p>
@@ -196,15 +196,15 @@ function go(offset: number) {
             <!-- 3. Users -->
             <template v-else-if="active === 'users'">
               <p>Every person who signs in has a <strong>role</strong> that decides what they can do and whether they use the web app or the mobile app.</p>
-              <div class="my-4 overflow-x-auto rounded-xl border border-[#e2e6ed]">
+              <div class="my-4 overflow-x-auto rounded-xl border border-[#e2e6ed] dark:border-[#27303f]">
                 <table class="w-full min-w-[480px] border-collapse text-left text-sm">
-                  <thead class="bg-[#fafbfc] text-[.7rem] tracking-[.08em] text-[#7d8698] uppercase"><tr><th class="px-4 py-2.5">Role</th><th class="px-4 py-2.5">Works in</th><th class="px-4 py-2.5">Typically</th></tr></thead>
+                  <thead class="bg-[#fafbfc] dark:bg-[#0f1215] text-[.7rem] tracking-[.08em] text-[#7d8698] dark:text-[#818a9b] uppercase"><tr><th class="px-4 py-2.5">Role</th><th class="px-4 py-2.5">Works in</th><th class="px-4 py-2.5">Typically</th></tr></thead>
                   <tbody>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Admin</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Owners and office managers. Full access, including Settings.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Dispatcher</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Schedules and assigns jobs from the office.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field. Sees only the jobs dispatched to them.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work. Sees every technician’s dispatched jobs.</td></tr>
-                    <tr class="border-t border-[#edf0f4]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs. Doesn’t use a license seat.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Admin</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Owners and office managers. Full access, including Settings.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Dispatcher</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Schedules and assigns jobs from the office.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field. Sees only the jobs dispatched to them.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work. Sees every technician’s dispatched jobs.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs. Doesn’t use a license seat.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -264,8 +264,8 @@ function go(offset: number) {
             </template>
           </div>
 
-          <footer class="flex items-center justify-between gap-3 border-t border-[#e8ebf1] px-6 py-4 max-[520px]:flex-col max-[520px]:items-stretch max-[520px]:px-4">
-            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#5f687c]">
+          <footer class="flex items-center justify-between gap-3 border-t border-[#e8ebf1] dark:border-[#272f3f] px-6 py-4 max-[520px]:flex-col max-[520px]:items-stretch max-[520px]:px-4">
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#5f687c] dark:text-[#878fa3]">
               <Checkbox :model-value="isDone(activeStep.id)" binary @update:model-value="setDone(activeStep.id, $event)" /> Mark this step done
             </label>
             <div class="flex gap-2">
@@ -291,4 +291,7 @@ function go(offset: number) {
 .help-tip { display: flex; gap: .75rem; margin-top: 1.25rem; border: 1px solid #f3e2b8; background: #fffaf0; border-radius: .75rem; padding: .85rem 1rem; color: #6b5a2e; }
 .help-tip i { margin-top: .4rem; color: #c58a12; }
 .help-body .help-tip p { margin: 0; }
+.app-dark .help-body h3, .app-dark .help-body strong { color: #e4e8f0; }
+.app-dark .help-tip { border-color: #4a3d1c; background: #262012; color: #e0cf9c; }
+.app-dark .help-tip i { color: #e0a82e; }
 </style>

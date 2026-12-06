@@ -31,11 +31,11 @@ const sections: GuideSection[] = [
     <template #activity>
       <p><strong>Recent activity</strong> lists the latest changes to your work orders, newest first. Each row shows what happened, who did it, the property and unit, and how long ago.</p>
       <ul>
-        <li><i class="pi pi-plus text-xs text-[#5962d8]" /> work orders created and jobs added</li>
-        <li><i class="pi pi-check text-xs text-[#148b75]" /> job and work order status changes</li>
-        <li><i class="pi pi-user-plus text-xs text-[#5962d8]" /> jobs assigned to someone</li>
-        <li><i class="pi pi-calendar text-xs text-[#bb7914]" /> jobs scheduled or unscheduled</li>
-        <li><i class="pi pi-comment text-xs text-[#bb7914]" /> notes and <i class="pi pi-paperclip text-xs text-[#bb7914]" /> attachments added</li>
+        <li><i class="pi pi-plus text-xs text-[#5962d8] dark:text-[#979de7]" /> work orders created and jobs added</li>
+        <li><i class="pi pi-check text-xs text-[#148b75] dark:text-[#75ebd5]" /> job and work order status changes</li>
+        <li><i class="pi pi-user-plus text-xs text-[#5962d8] dark:text-[#979de7]" /> jobs assigned to someone</li>
+        <li><i class="pi pi-calendar text-xs text-[#bb7914] dark:text-[#e9a132]" /> jobs scheduled or unscheduled</li>
+        <li><i class="pi pi-comment text-xs text-[#bb7914] dark:text-[#e9a132]" /> notes and <i class="pi pi-paperclip text-xs text-[#bb7914] dark:text-[#e9a132]" /> attachments added</li>
       </ul>
       <p>Click a row to open that work order on the <strong>Jobs</strong> page. Hover over the time to see the exact date and time.</p>
     </template>

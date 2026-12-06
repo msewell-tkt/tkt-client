@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-3 border-b border-[#e4e7ee] bg-white/90 px-[clamp(1rem,4vw,3.5rem)] backdrop-blur-2xl">
+  <header class="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-3 border-b border-[#e4e7ee] dark:border-[#272e3f] bg-white dark:bg-[#161b26]/90 px-[clamp(1rem,4vw,3.5rem)] backdrop-blur-2xl">
     <RouterLink class="flex shrink-0 items-center gap-3 font-extrabold tracking-[-.02em]" to="/">
       <TenantLogo v-if="tenantId" :tenant-id="tenantId" :alt="tenantName" img-class="block h-9 max-h-9 w-auto max-w-[9rem] object-contain">
         <img src="https://static.turnkeytracker.com/images/logo.png" alt="" class="block h-8 w-auto object-contain" />
@@ -20,7 +20,7 @@
         :aria-current="isActive(link.to) ? 'page' : undefined"
         :class="[
           'flex items-center gap-2 border-b-2 px-[.8rem] text-[.88rem] font-semibold max-[800px]:px-[.6rem]',
-          isActive(link.to) ? 'border-b-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#667085] hover:text-[#313a51]',
+          isActive(link.to) ? 'border-b-[#5962d8] text-[#5962d8] dark:text-[#979de7]' : 'border-transparent text-[#667085] dark:text-[#7f889d] hover:text-[#313a51]',
         ]"
       >
         <i :class="['pi text-[.85rem] min-[801px]:hidden', link.icon]" />

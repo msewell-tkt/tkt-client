@@ -37,33 +37,33 @@ function go(offset: number) {
         type="button"
         :aria-current="active === section.id ? 'true' : undefined"
         :class="[
-          'flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left text-inherit',
-          active === section.id ? 'border-[#5962d8] shadow-[0_8px_24px_rgba(89,98,216,.12)]' : 'border-[#e3e7ef] hover:border-[#c9cdf3]',
+          'flex w-full items-center gap-3 rounded-xl border bg-white dark:bg-[#161b26] px-4 py-3 text-left text-inherit',
+          active === section.id ? 'border-[#5962d8] dark:border-[#979de7] shadow-[0_8px_24px_rgba(89,98,216,.12)]' : 'border-[#e3e7ef] dark:border-[#252e41] hover:border-[#c9cdf3]',
         ]"
         @click="active = section.id"
       >
-        <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm', active === section.id ? 'bg-[#5962d8] text-white' : 'bg-[#f0f2f7] text-[#667085]']"><i :class="['pi', section.icon]" /></span>
-        <strong class="text-[.9rem] text-[#293246]">{{ section.title }}</strong>
+        <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm', active === section.id ? 'bg-[#5962d8] dark:bg-[#40468d] text-white' : 'bg-[#f0f2f7] dark:bg-[#111318] text-[#667085] dark:text-[#7f889d]']"><i :class="['pi', section.icon]" /></span>
+        <strong class="text-[.9rem] text-[#293246] dark:text-[#b6c0d4]">{{ section.title }}</strong>
       </button>
     </nav>
 
-    <article v-if="activeSection" class="rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
-      <header class="flex items-start justify-between gap-4 border-b border-[#e8ebf1] px-6 py-5 max-[520px]:px-4">
+    <article v-if="activeSection" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+      <header class="flex items-start justify-between gap-4 border-b border-[#e8ebf1] dark:border-[#272f3f] px-6 py-5 max-[520px]:px-4">
         <div class="flex items-center gap-3">
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i :class="['pi', activeSection.icon]" /></span>
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i :class="['pi', activeSection.icon]" /></span>
           <div>
-            <p class="m-0 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] uppercase">{{ eyebrow }}</p>
+            <p class="m-0 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] dark:text-[#a6abf2] uppercase">{{ eyebrow }}</p>
             <h2 class="m-0 text-xl tracking-[-.03em]">{{ activeSection.title }}</h2>
           </div>
         </div>
         <RouterLink :to="to" class="shrink-0"><Button :label="action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
       </header>
 
-      <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] max-[520px]:px-4">
+      <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] dark:text-[#949eb2] max-[520px]:px-4">
         <slot :name="active" />
       </div>
 
-      <footer v-if="sections.length > 1" class="flex items-center justify-between gap-3 border-t border-[#e8ebf1] px-6 py-4 max-[520px]:px-4">
+      <footer v-if="sections.length > 1" class="flex items-center justify-between gap-3 border-t border-[#e8ebf1] dark:border-[#272f3f] px-6 py-4 max-[520px]:px-4">
         <Button label="Back" icon="pi pi-arrow-left" severity="secondary" text :disabled="activeIndex === 0" @click="go(-1)" />
         <Button v-if="nextSection" :label="`Next: ${nextSection.title}`" icon="pi pi-arrow-right" icon-pos="right" text @click="go(1)" />
       </footer>

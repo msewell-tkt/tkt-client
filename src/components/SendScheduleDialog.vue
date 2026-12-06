@@ -107,7 +107,7 @@ async function send() {
 <template>
   <Dialog v-model:visible="visible" modal header="Send schedule" class="w-[min(34rem,calc(100vw-2rem))]" :closable="!sending">
     <div class="flex flex-col gap-4">
-      <label class="flex flex-col gap-1.5 text-[.8rem] font-bold text-[#5f687b]">Day<InputText v-model="day" type="date" :disabled="sending" class="w-48" /></label>
+      <label class="flex flex-col gap-1.5 text-[.8rem] font-bold text-[#5f687b] dark:text-[#8890a3]">Day<InputText v-model="day" type="date" :disabled="sending" class="w-48" /></label>
 
       <Message v-if="schedule && !schedule.emailReady" severity="warn" :closable="false">Schedule emails aren’t set up yet. Ask your administrator to add the SendGrid schedule template.</Message>
       <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
@@ -121,24 +121,24 @@ async function send() {
 
       <div v-if="loading && !schedule" class="grid min-h-32 place-items-center" role="status" aria-label="Loading"><ProgressSpinner stroke-width="4" class="!h-8 !w-8" /></div>
       <template v-else-if="schedule">
-        <p v-if="!technicians.length" class="m-0 rounded-xl bg-[#f6f7fa] px-4 py-6 text-center text-sm text-[#717b8f]">No one has jobs scheduled for {{ dayLabel }}.</p>
-        <div v-else class="overflow-hidden rounded-xl border border-[#e2e6ef]" :class="loading ? 'opacity-60' : ''">
-          <div class="flex items-center gap-3 border-b border-[#e8ebf1] bg-[#fafbfc] px-4 py-2.5">
+        <p v-if="!technicians.length" class="m-0 rounded-xl bg-[#f6f7fa] dark:bg-[#0f1015] px-4 py-6 text-center text-sm text-[#717b8f] dark:text-[#8c94a5]">No one has jobs scheduled for {{ dayLabel }}.</p>
+        <div v-else class="overflow-hidden rounded-xl border border-[#e2e6ef] dark:border-[#242d42]" :class="loading ? 'opacity-60' : ''">
+          <div class="flex items-center gap-3 border-b border-[#e8ebf1] dark:border-[#272f3f] bg-[#fafbfc] dark:bg-[#0f1215] px-4 py-2.5">
             <Checkbox :model-value="allSelected" :indeterminate="someSelected" binary :disabled="!sendable.length || sending" input-id="send-all" @update:model-value="toggleAll" />
-            <label for="send-all" class="flex-1 cursor-pointer text-[.8rem] font-bold text-[#5f687b]">{{ technicians.length }} team member{{ technicians.length === 1 ? '' : 's' }} working {{ dayLabel }}</label>
+            <label for="send-all" class="flex-1 cursor-pointer text-[.8rem] font-bold text-[#5f687b] dark:text-[#8890a3]">{{ technicians.length }} team member{{ technicians.length === 1 ? '' : 's' }} working {{ dayLabel }}</label>
             <Button type="button" label="Not yet sent" size="small" severity="secondary" text :disabled="sending" @click="selectNotSent" />
           </div>
           <ul class="m-0 max-h-[45vh] list-none overflow-y-auto p-0">
-            <li v-for="tech in technicians" :key="tech.id" class="border-b border-[#edf0f4] last:border-b-0">
+            <li v-for="tech in technicians" :key="tech.id" class="border-b border-[#edf0f4] dark:border-[#27313f] last:border-b-0">
               <label :for="`send-${tech.id}`" :class="['flex items-center gap-3 px-4 py-3', tech.email ? 'cursor-pointer hover:bg-[#fafbff]' : 'cursor-not-allowed opacity-70']">
                 <Checkbox :model-value="selected.has(tech.id)" binary :input-id="`send-${tech.id}`" :disabled="!tech.email || sending" @update:model-value="(checked: boolean) => toggle(tech.id, checked)" />
                 <span class="min-w-0 flex-1">
-                  <strong class="block truncate text-[.9rem] text-[#293246]">{{ name(tech) }}</strong>
-                  <small class="block truncate text-[#8a93a4]">{{ tech.email || 'No email address' }}</small>
+                  <strong class="block truncate text-[.9rem] text-[#293246] dark:text-[#b6c0d4]">{{ name(tech) }}</strong>
+                  <small class="block truncate text-[#8a93a4] dark:text-[#727d91]">{{ tech.email || 'No email address' }}</small>
                 </span>
-                <span class="shrink-0 text-right text-[.8rem] text-[#4e586d]">
+                <span class="shrink-0 text-right text-[.8rem] text-[#4e586d] dark:text-[#949eb2]">
                   {{ tech.jobs }} job{{ tech.jobs === 1 ? '' : 's' }}
-                  <small v-if="tech.dispatched" :class="['block', tech.dispatched === tech.jobs ? 'text-[#13836e]' : 'text-[#8a93a4]']"><i class="pi pi-send mr-1 text-[.65rem]" />{{ tech.dispatched === tech.jobs ? 'All sent' : `${tech.dispatched} sent` }}</small>
+                  <small v-if="tech.dispatched" :class="['block', tech.dispatched === tech.jobs ? 'text-[#13836e] dark:text-[#7cecd7]' : 'text-[#8a93a4] dark:text-[#727d91]']"><i class="pi pi-send mr-1 text-[.65rem]" />{{ tech.dispatched === tech.jobs ? 'All sent' : `${tech.dispatched} sent` }}</small>
                 </span>
               </label>
             </li>
@@ -147,7 +147,7 @@ async function send() {
       </template>
 
       <Message v-if="sendError" severity="error" :closable="false">{{ sendError }}</Message>
-      <p class="m-0 text-[.78rem] text-[#8a93a4]">Each person gets an email listing their jobs for the day with the property, address, primary contact, what’s to be done and the job’s notes. Those jobs are then marked <strong>Dispatched</strong>. Finished and canceled jobs aren’t included.</p>
+      <p class="m-0 text-[.78rem] text-[#8a93a4] dark:text-[#727d91]">Each person gets an email listing their jobs for the day with the property, address, primary contact, what’s to be done and the job’s notes. Those jobs are then marked <strong>Dispatched</strong>. Finished and canceled jobs aren’t included.</p>
 
       <div class="flex justify-end gap-2">
         <Button type="button" label="Close" severity="secondary" text :disabled="sending" @click="visible = false" />

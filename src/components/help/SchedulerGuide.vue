@@ -27,10 +27,10 @@ const sections: GuideSection[] = [
       <p>Each card shows the <strong>property</strong> on the first line and the <strong>unit · service item</strong> on the second. Hover over a card to see its status. Cards in a day are listed in the order the team member should work them.</p>
       <ul>
         <li><strong>Card color</strong> shows the job’s status (see below).</li>
-        <li>A <strong class="text-[#ff4d4f]">red border</strong> means the job has an <strong>Alert</strong> and needs attention.</li>
+        <li>A <strong class="text-[#ff4d4f] dark:text-[#ff999a]">red border</strong> means the job has an <strong>Alert</strong> and needs attention.</li>
         <li>A <i class="pi pi-send text-[.8rem] text-red-500" /> <strong>send icon</strong> in the top corner means the job has been <strong>dispatched</strong> to its team member. Technicians only see dispatched jobs in the mobile app.</li>
-        <li>A <i class="pi pi-info-circle text-[.8rem] text-[#335cff]" /> <strong>blue info icon</strong> in the bottom corner means the technician <strong>updated the job</strong> from the mobile app.</li>
-        <li>A dashed card with a <i class="pi pi-comment text-[.8rem] text-[#7a84c8]" /> is a <strong>schedule note</strong>, not a job.</li>
+        <li>A <i class="pi pi-info-circle text-[.8rem] text-[#335cff] dark:text-[#8099ff]" /> <strong>blue info icon</strong> in the bottom corner means the technician <strong>updated the job</strong> from the mobile app.</li>
+        <li>A dashed card with a <i class="pi pi-comment text-[.8rem] text-[#7a84c8] dark:text-[#4653a9]" /> is a <strong>schedule note</strong>, not a job.</li>
       </ul>
       <h3>Status colors</h3>
       <div class="flex flex-wrap gap-2">

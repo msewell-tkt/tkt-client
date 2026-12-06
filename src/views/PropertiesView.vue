@@ -287,78 +287,78 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb]">
+  <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016]">
     <AppHeader />
 
     <main class="mx-auto w-[min(1440px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
-      <section v-if="loading" class="grid min-h-[50vh] content-center justify-items-center gap-4 text-[#697386]">
+      <section v-if="loading" class="grid min-h-[50vh] content-center justify-items-center gap-4 text-[#697386] dark:text-[#7e879a]">
         <ProgressSpinner stroke-width="4" />
         <p>Loading your workspace…</p>
       </section>
-      <section v-else-if="loadError" class="mb-5 rounded-xl border border-[#f0c7c7] bg-[#fff7f7] px-4 py-3 text-sm text-[#9c3f3f]" role="alert">
+      <section v-else-if="loadError" class="mb-5 rounded-xl border border-[#f0c7c7] dark:border-[#501616] bg-[#fff7f7] dark:bg-[#1d0707] px-4 py-3 text-sm text-[#9c3f3f] dark:text-[#c26868]" role="alert">
         {{ loadError }}
       </section>
       <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:items-start">
         <div>
-          <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Portfolio</p>
+          <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Portfolio</p>
           <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Properties</h1>
-          <p class="mt-3 mb-0 text-[#717b8f] max-[580px]:hidden">Manage addresses, contacts, services, and site details.</p>
+          <p class="mt-3 mb-0 text-[#717b8f] dark:text-[#8c94a5] max-[580px]:hidden">Manage addresses, contacts, services, and site details.</p>
         </div>
         <Button icon="pi pi-plus" label="Add property" size="large" @click="addProperty" />
       </section>
 
       <section class="mb-5 grid grid-cols-3 gap-3 max-[680px]:grid-cols-1" v-if="propertyView">
-        <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
-          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] text-[#5962d8]"><i class="pi pi-building" /></span>
-          <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.activeProperties }}</strong><small class="text-[#7d8698]">Active properties</small></div>
+        <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] dark:border-[#252e41] bg-white dark:bg-[#161b26] px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-building" /></span>
+          <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.activeProperties }}</strong><small class="text-[#7d8698] dark:text-[#818a9b]">Active properties</small></div>
         </div>
-        <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
-          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] text-[#138c74]"><i class="pi pi-users" /></span>
-          <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.propertyContacts }}</strong><small class="text-[#7d8698]">Property contacts</small></div>
+        <div class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] dark:border-[#252e41] bg-white dark:bg-[#161b26] px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e2f7f1] dark:bg-[#12241f] text-[#138c74] dark:text-[#74ecd4]"><i class="pi pi-users" /></span>
+          <div><strong class="block text-xl tracking-[-.03em]">{{ propertyView.propertyContacts }}</strong><small class="text-[#7d8698] dark:text-[#818a9b]">Property contacts</small></div>
         </div>
       </section>
 
-      <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
-        <div class="flex items-center justify-between gap-3 border-b border-[#e8ebf1] px-5 py-4 max-[680px]:flex-col max-[680px]:items-stretch">
+      <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+        <div class="flex items-center justify-between gap-3 border-b border-[#e8ebf1] dark:border-[#272f3f] px-5 py-4 max-[680px]:flex-col max-[680px]:items-stretch">
           <div class="relative w-full max-w-[430px] max-[680px]:max-w-none">
-            <i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5]" />
+            <i class="pi pi-search absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-[#8a93a5] dark:text-[#717c91]" />
             <InputText v-model="search" class="w-full !pl-10" placeholder="Search name, address, city, or ZIP…" />
           </div>
           <div class="flex items-center gap-2">
-            <label class="flex cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium text-[#5f687c]"><Checkbox v-model="showArchived" binary /> Archived</label>
+            <label class="flex cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium text-[#5f687c] dark:text-[#878fa3]"><Checkbox v-model="showArchived" binary /> Archived</label>
             <Button :icon="sortDirection === 'asc' ? 'pi pi-sort-alpha-down' : 'pi pi-sort-alpha-up'" severity="secondary" outlined aria-label="Change sort direction" @click="sortDirection = sortDirection === 'asc' ? 'desc' : 'asc'" />
           </div>
         </div>
 
-        <div class="grid grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] border-b border-[#e8ebf1] bg-[#fafbfc] px-5 py-3 text-[.7rem] font-extrabold tracking-[.08em] text-[#80899a] uppercase max-[800px]:hidden">
+        <div class="grid grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] border-b border-[#e8ebf1] dark:border-[#272f3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-3 text-[.7rem] font-extrabold tracking-[.08em] text-[#80899a] dark:text-[#7e8799] uppercase max-[800px]:hidden">
           <span>Property</span><span>Location</span><span>Primary contact</span><span></span>
         </div>
         <div v-if="filteredProperties.length">
-          <button v-for="item in filteredProperties" :key="item.id ?? item.name" type="button" class="group grid w-full grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] items-center border-0 border-b border-[#edf0f4] bg-white px-5 py-4 text-left text-inherit last:border-b-0 hover:bg-[#fafbff] max-[800px]:grid-cols-[1fr_auto] max-[800px]:gap-3" @click="openProperty(item)">
+          <button v-for="item in filteredProperties" :key="item.id ?? item.name" type="button" class="group grid w-full grid-cols-[minmax(260px,1.4fr)_minmax(320px,1fr)_180px_52px] items-center border-0 border-b border-[#edf0f4] dark:border-[#27313f] bg-white dark:bg-[#161b26] px-5 py-4 text-left text-inherit last:border-b-0 hover:bg-[#fafbff] max-[800px]:grid-cols-[1fr_auto] max-[800px]:gap-3" @click="openProperty(item)">
             <span class="flex min-w-0 items-center gap-3.5">
-              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] text-[#667085]"><img v-if="item.image" :src="item.image" alt="" class="h-full w-full object-cover"><i v-else class="pi pi-building text-lg" /></span>
-              <span class="min-w-0"><strong class="block overflow-hidden text-[.94rem] text-ellipsis whitespace-nowrap text-[#293246]">{{ item.name }}</strong><small class="mt-1 flex items-center gap-1.5 text-[#858ea0]"><i :class="['pi text-[.65rem]', item.archived ? 'pi-archive' : 'pi-circle-fill text-[#25a582]']" />{{ item.archived ? 'Archived' : 'Active' }}</small></span>
+              <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/5 bg-[#eef0ff] dark:bg-[#070a1d] text-[#667085] dark:text-[#7f889d]"><img v-if="item.image" :src="item.image" alt="" class="h-full w-full object-cover"><i v-else class="pi pi-building text-lg" /></span>
+              <span class="min-w-0"><strong class="block overflow-hidden text-[.94rem] text-ellipsis whitespace-nowrap text-[#293246] dark:text-[#b6c0d4]">{{ item.name }}</strong><small class="mt-1 flex items-center gap-1.5 text-[#858ea0] dark:text-[#778195]"><i :class="['pi text-[.65rem]', item.archived ? 'pi-archive' : 'pi-circle-fill text-[#25a582] dark:text-[#42d5ac]']" />{{ item.archived ? 'Archived' : 'Active' }}</small></span>
             </span>
-            <span class="min-w-0 max-[800px]:col-start-1 max-[800px]:ml-[3.4rem] max-[800px]:-mt-4"><span class="block overflow-hidden text-[.86rem] text-ellipsis whitespace-nowrap text-[#4e586d]">{{ item.address1 }}</span><small class="mt-1 block text-[#8b93a3]">{{ item.city }}, {{ item.state }} {{ item.postalCode }}</small></span>
-            <span class="min-w-0 overflow-hidden text-[.84rem] font-semibold text-ellipsis whitespace-nowrap text-[#5f687c] max-[800px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#8e96a6]" />{{ contactName(item.primaryContact) || '—' }}</span>
-            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] group-hover:bg-[#eceeff] group-hover:text-[#5962d8]"><i class="pi pi-chevron-right text-xs" /></span>
+            <span class="min-w-0 max-[800px]:col-start-1 max-[800px]:ml-[3.4rem] max-[800px]:-mt-4"><span class="block overflow-hidden text-[.86rem] text-ellipsis whitespace-nowrap text-[#4e586d] dark:text-[#949eb2]">{{ item.address1 }}</span><small class="mt-1 block text-[#8b93a3] dark:text-[#737d90]">{{ item.city }}, {{ item.state }} {{ item.postalCode }}</small></span>
+            <span class="min-w-0 overflow-hidden text-[.84rem] font-semibold text-ellipsis whitespace-nowrap text-[#5f687c] dark:text-[#878fa3] max-[800px]:hidden"><i class="pi pi-user mr-2 text-xs text-[#8e96a6] dark:text-[#6f798e]" />{{ contactName(item.primaryContact) || '—' }}</span>
+            <span class="grid h-8 w-8 place-items-center rounded-full text-[#a1a8b5] dark:text-[#606a7b] group-hover:bg-[#eceeff] group-hover:text-[#5962d8]"><i class="pi pi-chevron-right text-xs" /></span>
           </button>
         </div>
         <div v-else class="grid min-h-64 place-items-center px-6 py-12 text-center">
-          <div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] text-[#7e8799]"><i class="pi pi-search" /></span><strong class="mt-4 block">No properties found</strong><p class="mt-1 text-sm text-[#858ea0]">Try another search or adjust the Archived filter.</p></div>
+          <div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f0f2f7] dark:bg-[#111318] text-[#7e8799] dark:text-[#80899a]"><i class="pi pi-search" /></span><strong class="mt-4 block">No properties found</strong><p class="mt-1 text-sm text-[#858ea0] dark:text-[#778195]">Try another search or adjust the Archived filter.</p></div>
         </div>
       </section>
     </main>
 
     <Drawer v-model:visible="editorOpen" position="right" class="!w-[min(760px,100vw)] [&_.p-drawer-content]:!p-0 [&_.p-drawer-header]:!hidden">
       <template v-if="editing">
-        <div class="sticky top-0 z-5 border-b border-[#e5e8ef] bg-white">
+        <div class="sticky top-0 z-5 border-b border-[#e5e8ef] dark:border-[#272e3f] bg-white dark:bg-[#161b26]">
           <div class="flex items-start justify-between gap-4 px-6 pt-6 pb-5 max-[520px]:px-4">
-            <div class="min-w-0"><p class="mb-1 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] uppercase">{{ editing.id ? 'Property profile' : 'New property' }}</p><h2 class="m-0 overflow-hidden text-2xl tracking-[-.04em] text-ellipsis whitespace-nowrap">{{ editing.name || 'Untitled property' }}</h2></div>
+            <div class="min-w-0"><p class="mb-1 text-[.7rem] font-extrabold tracking-[.1em] text-[#6972ea] dark:text-[#a6abf2] uppercase">{{ editing.id ? 'Property profile' : 'New property' }}</p><h2 class="m-0 overflow-hidden text-2xl tracking-[-.04em] text-ellipsis whitespace-nowrap">{{ editing.name || 'Untitled property' }}</h2></div>
             <Button icon="pi pi-times" severity="secondary" text rounded aria-label="Close property editor" @click="editorOpen = false" />
           </div>
           <nav class="flex gap-1 overflow-x-auto px-6 max-[520px]:px-4" aria-label="Property sections">
-            <button v-for="tab in tabs" :key="tab.value" type="button" :disabled="!editing.id && tab.value !== 'info'" :title="!editing.id && tab.value !== 'info' ? 'Save the property first' : undefined" :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.82rem] font-bold disabled:cursor-not-allowed disabled:opacity-40', activeTab === tab.value ? 'border-[#5962d8] text-[#5962d8]' : 'border-transparent text-[#7a8395] hover:text-[#3d465a]']" @click="activeTab = tab.value"><i :class="tab.icon" />{{ tab.label }}</button>
+            <button v-for="tab in tabs" :key="tab.value" type="button" :disabled="!editing.id && tab.value !== 'info'" :title="!editing.id && tab.value !== 'info' ? 'Save the property first' : undefined" :class="['flex shrink-0 items-center gap-2 border-0 border-b-2 bg-transparent px-3 py-3 text-[.82rem] font-bold disabled:cursor-not-allowed disabled:opacity-40', activeTab === tab.value ? 'border-[#5962d8] dark:border-[#979de7] text-[#5962d8] dark:text-[#979de7]' : 'border-transparent text-[#7a8395] dark:text-[#858d9d] hover:text-[#3d465a]']" @click="activeTab = tab.value"><i :class="tab.icon" />{{ tab.label }}</button>
           </nav>
         </div>
 
@@ -372,44 +372,44 @@ onMounted(async () => {
             <label>ZIP code <InputText v-model="editing.postalCode" inputmode="numeric" /></label>
             <label>Gate code <InputText v-model="editing.securityCode" /></label>
             <label>Phone <InputText v-model="editing.phone" type="tel" /></label>
-            <label v-if="!editing.id" class="col-span-2 max-[620px]:col-span-1">Copy service items from<Select v-model="cloneFromId" :options="cloneSourceOptions" option-label="name" option-value="id" filter /><small class="font-normal text-[#858e9f]">Copies each item’s name, cost, list price and add-on setting. The copies are independent of the original.</small></label>
+            <label v-if="!editing.id" class="col-span-2 max-[620px]:col-span-1">Copy service items from<Select v-model="cloneFromId" :options="cloneSourceOptions" option-label="name" option-value="id" filter /><small class="font-normal text-[#858e9f] dark:text-[#788295]">Copies each item’s name, cost, list price and add-on setting. The copies are independent of the original.</small></label>
             <label class="col-span-2 max-[620px]:col-span-1">Notes <Textarea v-model="editing.description" rows="4" placeholder="Access details, parking notes, or team instructions…" /></label>
             <div class="col-span-2 grid grid-cols-2 gap-3 max-[620px]:col-span-1 max-[620px]:grid-cols-1">
-              <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] px-4 py-3"><div><strong class="block text-[.84rem]">Archived</strong><small class="mt-1 block text-[#858e9f]">Hide from active property lists.</small></div><ToggleSwitch :model-value="editing.archived" @update:model-value="editing.archived = $event ? true : false" /></div>
+              <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] px-4 py-3"><div><strong class="block text-[.84rem]">Archived</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Hide from active property lists.</small></div><ToggleSwitch :model-value="editing.archived" @update:model-value="editing.archived = $event ? true : false" /></div>
             </div>
           </section>
 
           <template v-else>
-            <div v-if="detailsLoading" class="mb-5 flex items-center gap-3 text-sm text-[#697386]"><ProgressSpinner class="!h-5 !w-5" stroke-width="6" /> Loading property details…</div>
+            <div v-if="detailsLoading" class="mb-5 flex items-center gap-3 text-sm text-[#697386] dark:text-[#7e879a]"><ProgressSpinner class="!h-5 !w-5" stroke-width="6" /> Loading property details…</div>
             <Message v-if="detailsError" severity="error" :closable="false" class="mb-5">{{ detailsError }}</Message>
 
             <section v-if="activeTab === 'contacts'">
-              <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Property contacts</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">People your team may need on-site.</p></div><Button type="button" icon="pi pi-plus" label="Add contact" size="small" outlined @click="addContact" /></div>
+              <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Property contacts</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">People your team may need on-site.</p></div><Button type="button" icon="pi pi-plus" label="Add contact" size="small" outlined @click="addContact" /></div>
               <div v-if="contacts.length" class="grid gap-3">
-                <article v-for="(contact, index) in contacts" :key="contact.id ?? `new-contact-${index}`" class="rounded-xl border border-[#e2e6ed] p-4">
+                <article v-for="(contact, index) in contacts" :key="contact.id ?? `new-contact-${index}`" class="rounded-xl border border-[#e2e6ed] dark:border-[#27303f] p-4">
                   <div class="mb-4 flex items-center justify-between gap-3">
-                    <button type="button" :disabled="!contact.id || saving" class="flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-bold text-[#667085] disabled:cursor-default" @click="makePrimaryContact(contact)"><i :class="['pi', isPrimaryContact(contact) ? 'pi-star-fill text-[#e5a527]' : 'pi-star text-[#9da5b2]']" /> {{ isPrimaryContact(contact) ? 'Primary contact' : contact.id ? 'Make primary' : 'New contact' }}</button>
+                    <button type="button" :disabled="!contact.id || saving" class="flex items-center gap-2 border-0 bg-transparent p-0 text-xs font-bold text-[#667085] dark:text-[#7f889d] disabled:cursor-default" @click="makePrimaryContact(contact)"><i :class="['pi', isPrimaryContact(contact) ? 'pi-star-fill text-[#e5a527] dark:text-[#edc16b]' : 'pi-star text-[#9da5b2] dark:text-[#636e7f]']" /> {{ isPrimaryContact(contact) ? 'Primary contact' : contact.id ? 'Make primary' : 'New contact' }}</button>
                     <Button v-if="!contact.id" type="button" icon="pi pi-times" severity="secondary" text rounded size="small" aria-label="Discard new contact" @click="contacts.splice(index, 1)" />
                   </div>
                   <div class="grid grid-cols-2 gap-3 max-[560px]:grid-cols-1 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[.75rem] [&_label]:font-bold [&_label]:text-[#5b6476] [&_.p-inputtext]:w-full"><label>First name<InputText v-model="contact.firstName" /></label><label>Last name<InputText v-model="contact.lastName" /></label><label>Email<InputText v-model="contact.email" type="email" /></label><label>Phone<InputText v-model="contact.phone" type="tel" /></label></div>
                   <div class="mt-4 flex justify-end"><Button type="button" icon="pi pi-check" :label="contact.id ? 'Save contact' : 'Add contact'" size="small" outlined :loading="rowSaving === `contact-${index}`" @click="saveContact(index)" /></div>
                 </article>
               </div>
-              <div v-else-if="!detailsLoading" class="grid min-h-60 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-users text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No contacts yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add a manager or leasing office contact.</p></div></div>
+              <div v-else-if="!detailsLoading" class="grid min-h-60 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-users text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No contacts yet</strong><p class="mt-1 text-sm text-[#838c9d] dark:text-[#7b8496]">Add a manager or leasing office contact.</p></div></div>
             </section>
 
             <section v-else-if="activeTab === 'services'" class="grid gap-8">
               <div>
-                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="pi pi-plus" label="Add item" size="small" outlined @click="addServiceItem()" /></div>
+                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="pi pi-plus" label="Add item" size="small" outlined @click="addServiceItem()" /></div>
                 <div v-if="services.length" class="grid gap-3">
-                  <article v-for="(service, index) in services" :key="service.id ?? `new-${index}`" class="rounded-xl border border-[#e2e6ed] p-4">
+                  <article v-for="(service, index) in services" :key="service.id ?? `new-${index}`" class="rounded-xl border border-[#e2e6ed] dark:border-[#27303f] p-4">
                     <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[.75rem] [&_label]:font-bold [&_label]:text-[#5b6476] [&_.p-inputtext]:w-full [&_.p-inputnumber]:w-full">
                       <label>Name<InputText v-model="service.name" placeholder="e.g. Full paint" /></label>
                       <label>Cost<InputNumber v-model="service.cost" mode="currency" currency="USD" locale="en-US" /></label>
                       <label>List price<InputNumber v-model="service.list" mode="currency" currency="USD" locale="en-US" /></label>
                     </div>
                     <div class="mt-4 flex items-center justify-between gap-3">
-                      <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-[#5b6476]"><ToggleSwitch v-model="service.extra" /> Extra (add-on item)</label>
+                      <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-[#5b6476] dark:text-[#8c95a6]"><ToggleSwitch v-model="service.extra" /> Extra (add-on item)</label>
                       <div class="flex items-center gap-2">
                         <Button v-if="!service.id" type="button" label="Discard" severity="secondary" text size="small" @click="services.splice(index, 1)" />
                         <Button type="button" icon="pi pi-check" :label="service.id ? 'Save item' : 'Add item'" size="small" outlined :loading="rowSaving === `service-${index}`" @click="saveServiceItem(index)" />
@@ -417,33 +417,33 @@ onMounted(async () => {
                     </div>
                   </article>
                 </div>
-                <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-wrench text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No service items yet</strong><p class="mt-1 text-sm text-[#838c9d]">Add the work types this property orders.</p></div></div>
+                <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-wrench text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No service items yet</strong><p class="mt-1 text-sm text-[#838c9d] dark:text-[#7b8496]">Add the work types this property orders.</p></div></div>
               </div>
             </section>
 
             <section v-else>
-              <div class="mb-5"><h3 class="m-0 text-lg tracking-[-.02em]">Property images</h3><p class="mt-1 mb-0 text-sm text-[#7c8597]">Reference photos for dispatchers and field teams. Add an image by URL.</p></div>
-              <div class="mb-5 flex gap-3 rounded-xl border border-[#e2e6ed] bg-[#fafbfc] p-4 max-[560px]:flex-col"><InputText v-model="newImageUrl" type="url" placeholder="https://…/photo.jpg" class="min-w-0 flex-1" @keydown.enter.prevent="addImage" /><Button type="button" icon="pi pi-plus" label="Add image" :disabled="!newImageUrl.trim()" :loading="rowSaving === 'image'" @click="addImage" /></div>
+              <div class="mb-5"><h3 class="m-0 text-lg tracking-[-.02em]">Property images</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Reference photos for dispatchers and field teams. Add an image by URL.</p></div>
+              <div class="mb-5 flex gap-3 rounded-xl border border-[#e2e6ed] dark:border-[#27303f] bg-[#fafbfc] dark:bg-[#0f1215] p-4 max-[560px]:flex-col"><InputText v-model="newImageUrl" type="url" placeholder="https://…/photo.jpg" class="min-w-0 flex-1" @keydown.enter.prevent="addImage" /><Button type="button" icon="pi pi-plus" label="Add image" :disabled="!newImageUrl.trim()" :loading="rowSaving === 'image'" @click="addImage" /></div>
               <div v-if="images.length" class="grid grid-cols-2 gap-3 max-[500px]:grid-cols-1">
-                <article v-for="item in images" :key="item.id ?? item.resource" class="overflow-hidden rounded-xl border border-[#e1e5ec] bg-white"><img :src="item.resource" alt="" class="h-40 w-full bg-[#f0f2f7] object-cover"><div class="flex items-center gap-2 p-3"><button type="button" :disabled="saving" class="min-w-0 flex-1 overflow-hidden border-0 bg-transparent p-0 text-left text-xs font-semibold text-ellipsis whitespace-nowrap" @click="setPrimaryImage(item)"><i :class="['pi mr-1.5', editing.image === item.resource ? 'pi-star-fill text-[#e5a527]' : 'pi-star text-[#9da5b2]']" />{{ editing.image === item.resource ? 'Primary image' : 'Make primary' }}</button></div></article>
+                <article v-for="item in images" :key="item.id ?? item.resource" class="overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26]"><img :src="item.resource" alt="" class="h-40 w-full bg-[#f0f2f7] dark:bg-[#111318] object-cover"><div class="flex items-center gap-2 p-3"><button type="button" :disabled="saving" class="min-w-0 flex-1 overflow-hidden border-0 bg-transparent p-0 text-left text-xs font-semibold text-ellipsis whitespace-nowrap" @click="setPrimaryImage(item)"><i :class="['pi mr-1.5', editing.image === item.resource ? 'pi-star-fill text-[#e5a527] dark:text-[#edc16b]' : 'pi-star text-[#9da5b2] dark:text-[#636e7f]']" />{{ editing.image === item.resource ? 'Primary image' : 'Make primary' }}</button></div></article>
               </div>
-              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] text-center"><div><i class="pi pi-images text-2xl text-[#9ba3b1]" /><strong class="mt-3 block">No images yet</strong></div></div>
+              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-images text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No images yet</strong></div></div>
             </section>
           </template>
 
-          <p v-if="saveError" class="mt-6 rounded-xl border border-[#f0c7c7] bg-[#fff7f7] px-4 py-3 text-sm text-[#9c3f3f]" role="alert">{{ saveError }}</p>
+          <p v-if="saveError" class="mt-6 rounded-xl border border-[#f0c7c7] dark:border-[#501616] bg-[#fff7f7] dark:bg-[#1d0707] px-4 py-3 text-sm text-[#9c3f3f] dark:text-[#c26868]" role="alert">{{ saveError }}</p>
 
-          <div class="mt-8 flex items-center justify-between gap-4 border-t border-[#e8ebf1] pt-5">
+          <div class="mt-8 flex items-center justify-between gap-4 border-t border-[#e8ebf1] dark:border-[#272f3f] pt-5">
             <Button v-if="editing?.id && !editing?.archived" type="button" icon="pi pi-archive" label="Archive" severity="danger" text :disabled="saving" @click="archiveOpen = true" />
             <span v-else></span>
-            <div class="flex items-center gap-3"><span v-if="savedNotice" class="text-xs font-bold text-[#138c74]"><i class="pi pi-check-circle mr-1" /> Saved</span><Button type="button" label="Cancel" severity="secondary" text @click="editorOpen = false" /><Button type="submit" icon="pi pi-check" label="Save property" :loading="saving" :disabled="!editing?.name?.trim()" /></div>
+            <div class="flex items-center gap-3"><span v-if="savedNotice" class="text-xs font-bold text-[#138c74] dark:text-[#74ecd4]"><i class="pi pi-check-circle mr-1" /> Saved</span><Button type="button" label="Cancel" severity="secondary" text @click="editorOpen = false" /><Button type="submit" icon="pi pi-check" label="Save property" :loading="saving" :disabled="!editing?.name?.trim()" /></div>
           </div>
         </form>
       </template>
     </Drawer>
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive property?" :style="{ width: '28rem' }">
-      <p class="mt-0 leading-6 text-[#667085]"><strong>{{ editing?.name }}</strong> will be hidden from active property lists. You can restore it from the Archived filter.</p>
+      <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ editing?.name }}</strong> will be hidden from active property lists. You can restore it from the Archived filter.</p>
       <template #footer><Button label="Cancel" severity="secondary" text @click="archiveOpen = false" /><Button label="Archive property" severity="danger" @click="confirmArchive" /></template>
     </Dialog>
   </div>

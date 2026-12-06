@@ -7,11 +7,11 @@
     header="Before you continue"
     :style="{ width: '34rem', maxWidth: 'calc(100vw - 2rem)' }"
   >
-    <p class="mt-0 mb-4 text-sm leading-6 text-[#667085]">Please review the terms and tell us whether you’d like text messages from Turnkey Tracker.</p>
+    <p class="mt-0 mb-4 text-sm leading-6 text-[#667085] dark:text-[#7f889d]">Please review the terms and tell us whether you’d like text messages from Turnkey Tracker.</p>
     <Message v-if="error" severity="error" :closable="false" class="mb-4">{{ error }}</Message>
     <form id="consent-form" class="grid gap-4" @submit.prevent="save">
       <div class="grid gap-2">
-        <label class="text-sm font-bold text-[#323b50]" for="consent-phone">Mobile phone number <span class="font-normal text-[#8a93a5]">{{ smsTransactional ? '(required for text messages)' : '(optional)' }}</span></label>
+        <label class="text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]" for="consent-phone">Mobile phone number <span class="font-normal text-[#8a93a5] dark:text-[#717c91]">{{ smsTransactional ? '(required for text messages)' : '(optional)' }}</span></label>
         <InputText id="consent-phone" v-model.trim="phone" type="tel" maxlength="15" autocomplete="tel" placeholder="(555) 000-0000" :required="smsTransactional" fluid />
       </div>
       <SmsConsent v-model:sms-transactional="smsTransactional" v-model:terms-accepted="termsAccepted" />

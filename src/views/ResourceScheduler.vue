@@ -116,7 +116,7 @@ let loadSequence = 0
 function jobClasses(item: ScheduleItem) {
   return [
     'relative mb-[.38rem] block min-h-12 w-full cursor-grab overflow-hidden rounded-[.65rem] border border-[rgba(36,48,71,.7)] px-[.58rem] pt-2 pb-[.45rem] pr-[1.65rem] text-left font-[inherit] shadow-sm hover:z-[1] hover:-translate-y-px hover:shadow-md active:cursor-grabbing',
-    item.alert ? '!border-2 !border-[#ff4d4f] pt-[calc(.5rem-1px)]' : '',
+    item.alert ? '!border-2 !border-[#ff4d4f] dark:border-[#ff999a] pt-[calc(.5rem-1px)]' : '',
     draggedJobId.value === item.id ? 'opacity-35' : '',
     item.saving ? 'animate-pulse cursor-wait' : '',
   ]
@@ -551,24 +551,24 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb] tall:flex tall:h-dvh tall:min-h-0 tall:flex-col" @dragover.prevent @drop.prevent="unscheduleDrop">
+  <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016] tall:flex tall:h-dvh tall:min-h-0 tall:flex-col" @dragover.prevent @drop.prevent="unscheduleDrop">
     <AppHeader />
 
     <main class="px-[clamp(1rem,3vw,2.5rem)] pt-7 pb-12 max-[600px]:px-[.65rem] max-[600px]:pt-4 max-[600px]:pb-8 tall:flex tall:min-h-0 tall:flex-1 tall:flex-col tall:pb-6 max-[600px]:tall:pb-3">
       <section class="mx-auto mb-[1.35rem] flex w-full max-w-[1800px] shrink-0 items-end justify-between gap-4 max-[600px]:hidden">
         <div>
-          <p class="mb-[.35rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Resource planning</p>
-          <div class="flex items-baseline gap-4 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.35rem]"><h1 class="m-0 text-[2rem] leading-none tracking-[-.04em] text-[#172033] max-[600px]:text-[1.6rem]">{{ monthLabel }}</h1><span class="text-[.9rem] text-[#7a8498]">{{ weekRange }}</span></div>
+          <p class="mb-[.35rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Resource planning</p>
+          <div class="flex items-baseline gap-4 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[.35rem]"><h1 class="m-0 text-[2rem] leading-none tracking-[-.04em] text-[#172033] dark:text-[#c7d1e6] max-[600px]:text-[1.6rem]">{{ monthLabel }}</h1><span class="text-[.9rem] text-[#7a8498] dark:text-[#818b9e]">{{ weekRange }}</span></div>
         </div>
         <Tag v-if="!loading && !loadError" class="max-[600px]:hidden" :value="`${jobCount} ${jobCount === 1 ? 'job' : 'jobs'} this week`" severity="secondary" icon="pi pi-briefcase" />
       </section>
 
-      <section class="mx-auto flex min-h-[58px] w-full max-w-[1800px] shrink-0 items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-[#e2e6ef] bg-white px-[.7rem] py-[.55rem] max-[900px]:flex-col max-[900px]:items-stretch" aria-label="Schedule controls">
+      <section class="mx-auto flex min-h-[58px] w-full max-w-[1800px] shrink-0 items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] px-[.7rem] py-[.55rem] max-[900px]:flex-col max-[900px]:items-stretch" aria-label="Schedule controls">
         <div class="flex items-center gap-1">
           <Button label="Today" severity="secondary" outlined @click="goToToday" />
           <Button icon="pi pi-chevron-left" severity="secondary" text rounded aria-label="Previous week" @click="shiftWeek(-1)" />
           <Button icon="pi pi-chevron-right" severity="secondary" text rounded aria-label="Next week" @click="shiftWeek(1)" />
-          <span class="ml-1 text-[.9rem] font-semibold text-[#30394c] min-[601px]:hidden">{{ weekRange }}</span>
+          <span class="ml-1 text-[.9rem] font-semibold text-[#30394c] dark:text-[#b1bace] min-[601px]:hidden">{{ weekRange }}</span>
         </div>
         <div class="flex items-center gap-1 max-[900px]:flex-wrap max-[900px]:[&_.p-button:last-child]:flex-1">
           <MultiSelect v-model="selectedUserTypes" :options="userTypes" :max-selected-labels="1" selected-items-label="{0} types" placeholder="All types" :filter="userTypes.length > 8" show-clear class="w-48" aria-label="Filter by user type" />
@@ -581,36 +581,36 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         </div>
       </section>
 
-      <div v-if="notice" :class="['mx-auto w-full max-w-[1800px] shrink-0 border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] bg-[#e8faf5] text-[#08745f]' : 'border-[#f0c7c7] bg-[#fff7f7] text-[#9c3f3f]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
+      <div v-if="notice" :class="['mx-auto w-full max-w-[1800px] shrink-0 border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] dark:border-[#1d5045] bg-[#e8faf5] dark:bg-[#0e201b] text-[#08745f] dark:text-[#88f7e1]' : 'border-[#f0c7c7] dark:border-[#501616] bg-[#fff7f7] dark:bg-[#1d0707] text-[#9c3f3f] dark:text-[#c26868]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
       <Message v-if="loadError" severity="error" :closable="false" class="mx-auto w-full max-w-[1800px] shrink-0">{{ loadError }}</Message>
 
-      <section class="relative mx-auto w-full max-w-[1800px] overflow-hidden rounded-b-2xl tall:flex tall:min-h-0 tall:flex-1 tall:flex-col border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.05)]">
-        <div v-if="loading" class="absolute inset-0 z-10 grid place-items-center bg-white/70" role="status" aria-label="Loading schedule"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
-        <div v-if="!loading && !loadError && !visibleResources.length" class="px-6 py-16 text-center text-[#7f899b]"><i class="pi pi-users text-2xl" /><p class="mb-0">{{ selectedUserTypes.length ? 'No team members in the selected user types.' : 'No technicians to schedule.' }}</p></div>
+      <section class="relative mx-auto w-full max-w-[1800px] overflow-hidden rounded-b-2xl tall:flex tall:min-h-0 tall:flex-1 tall:flex-col border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.05)]">
+        <div v-if="loading" class="absolute inset-0 z-10 grid place-items-center bg-white dark:bg-[#161b26]/70" role="status" aria-label="Loading schedule"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
+        <div v-if="!loading && !loadError && !visibleResources.length" class="px-6 py-16 text-center text-[#7f899b] dark:text-[#7d879a]"><i class="pi pi-users text-2xl" /><p class="mb-0">{{ selectedUserTypes.length ? 'No team members in the selected user types.' : 'No technicians to schedule.' }}</p></div>
         <div v-else class="overflow-x-auto tall:min-h-0 tall:flex-1 tall:overflow-y-auto">
           <div class="grid min-w-[calc(210px+var(--day-count)*180px)] [grid-template-columns:210px_repeat(var(--day-count),minmax(180px,1fr))] max-[600px]:min-w-[calc(160px+var(--day-count)*170px)] max-[600px]:[grid-template-columns:160px_repeat(var(--day-count),minmax(170px,1fr))]" :style="{ '--day-count': visibleDays.length }">
-            <div class="sticky top-0 left-0 z-4 flex min-h-[68px] flex-col justify-center border-r border-b border-[#dfe4ec] bg-[#f8f9fc] px-4"><span class="text-[.76rem] font-extrabold tracking-[.04em] text-[#414b60] uppercase">Team member</span><small class="mt-[.22rem] text-[#9098a8]">{{ visibleResources.length }} resources</small></div>
-            <div v-for="day in visibleDays" :key="`header-${day}`" class="sticky top-0 z-3 flex min-h-[68px] items-center justify-center gap-2 border-r border-b border-[#e5e8ef] bg-[#f8f9fc] text-[#7c8598]">
-              <span class="text-[.72rem] font-extrabold tracking-[.08em]">{{ dayName(day) }}</span><strong :class="['grid h-8 w-8 place-items-center text-[.95rem]', isToday(day) ? 'rounded-full bg-[#5d66da] text-white' : 'text-[#30394c]']">{{ dateForDay(day).getDate() }}</strong>
+            <div class="sticky top-0 left-0 z-4 flex min-h-[68px] flex-col justify-center border-r border-b border-[#dfe4ec] dark:border-[#263040] bg-[#f8f9fc] dark:bg-[#0e1016] px-4"><span class="text-[.76rem] font-extrabold tracking-[.04em] text-[#414b60] dark:text-[#9fa9be] uppercase">Team member</span><small class="mt-[.22rem] text-[#9098a8] dark:text-[#6d778c]">{{ visibleResources.length }} resources</small></div>
+            <div v-for="day in visibleDays" :key="`header-${day}`" class="sticky top-0 z-3 flex min-h-[68px] items-center justify-center gap-2 border-r border-b border-[#e5e8ef] dark:border-[#272e3f] bg-[#f8f9fc] dark:bg-[#0e1016] text-[#7c8598] dark:text-[#818a9c]">
+              <span class="text-[.72rem] font-extrabold tracking-[.08em]">{{ dayName(day) }}</span><strong :class="['grid h-8 w-8 place-items-center text-[.95rem]', isToday(day) ? 'rounded-full bg-[#5d66da] dark:bg-[#3e4489] text-white' : 'text-[#30394c] dark:text-[#b1bace]']">{{ dateForDay(day).getDate() }}</strong>
             </div>
 
             <template v-for="resource in visibleResources" :key="resource.id">
               <component
                 :is="canViewUsers ? 'button' : 'div'"
                 v-bind="canViewUsers ? { type: 'button', title: `View ${resource.name}` } : {}"
-                :class="['sticky left-0 z-2 flex min-h-28 items-start gap-[.7rem] border-0 border-r border-b border-solid border-[#dfe4ec] px-[.85rem] py-4 text-left font-[inherit]', resource.color ? '' : 'bg-[#fbfcfe]', canViewUsers ? 'cursor-pointer hover:brightness-95' : '']"
+                :class="['sticky left-0 z-2 flex min-h-28 items-start gap-[.7rem] border-0 border-r border-b border-solid border-[#dfe4ec] dark:border-[#263040] px-[.85rem] py-4 text-left font-[inherit]', resource.color ? '' : 'bg-[#fbfcfe] dark:bg-[#0b1018]', canViewUsers ? 'cursor-pointer hover:brightness-95' : '']"
                 :style="resource.color ? { backgroundColor: resource.color } : undefined"
                 @click="canViewUsers && (openUserId = resource.id)"
               >
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[.6rem] bg-[#e9ebff] text-[.68rem] font-extrabold text-[#4e58c4]">{{ resource.name.split(' ').map((part) => part[0]).slice(0, 2).join('') }}</span>
-                <div class="min-w-0"><strong class="block overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#2d374b]">{{ resource.name }}</strong><small class="mt-1 block text-[.7rem] text-[#8a93a5]">{{ resource.roles.join(' · ') || 'Team member' }}</small></div>
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[.6rem] bg-[#e9ebff] dark:bg-[#080a20] text-[.68rem] font-extrabold text-[#4e58c4] dark:text-[#878ed7]">{{ resource.name.split(' ').map((part) => part[0]).slice(0, 2).join('') }}</span>
+                <div class="min-w-0"><strong class="block overflow-hidden text-[.84rem] text-ellipsis whitespace-nowrap text-[#2d374b] dark:text-[#b2bcd1]">{{ resource.name }}</strong><small class="mt-1 block text-[.7rem] text-[#8a93a5] dark:text-[#717c91]">{{ resource.roles.join(' · ') || 'Team member' }}</small></div>
               </component>
-              <div v-for="day in visibleDays" :key="`${resource.id}-${day}`" :class="['min-h-28 border-r border-b border-[#e2e6ed] p-[.38rem] transition-colors has-[.dragging]:bg-[#f0f2ff]', resource.color ? '' : isToday(day) ? 'bg-[#fafaff]' : 'bg-white']" :style="resource.color ? { backgroundColor: resource.color } : undefined" @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day)">
+              <div v-for="day in visibleDays" :key="`${resource.id}-${day}`" :class="['min-h-28 border-r border-b border-[#e2e6ed] dark:border-[#27303f] p-[.38rem] transition-colors has-[.dragging]:bg-[#f0f2ff]', resource.color ? '' : isToday(day) ? 'bg-[#fafaff] dark:bg-[#07071d]' : 'bg-white dark:bg-[#161b26]']" :style="resource.color ? { backgroundColor: resource.color } : undefined" @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day)">
                 <button
                   v-for="note in eventsFor(resource.id, day)" :key="`note-${note.id}`" type="button"
-                  class="mb-[.38rem] flex w-full items-start gap-[.4rem] rounded-[.65rem] border border-dashed border-[#c5cbe0] bg-[#f7f8fd] px-[.55rem] py-[.45rem] text-left font-[inherit] text-[.72rem] font-semibold text-[#4a5470] hover:border-[#8f99d8] hover:bg-white"
+                  class="mb-[.38rem] flex w-full items-start gap-[.4rem] rounded-[.65rem] border border-dashed border-[#c5cbe0] dark:border-[#242a42] bg-[#f7f8fd] dark:bg-[#0b0e18] px-[.55rem] py-[.45rem] text-left font-[inherit] text-[.72rem] font-semibold text-[#4a5470] dark:text-[#919bb6] hover:border-[#8f99d8] hover:bg-white"
                   :title="noteTitle(note)" @click="editEvent(note)"
-                ><i class="pi pi-comment mt-[.12rem] text-[.7rem] text-[#7a84c8]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
+                ><i class="pi pi-comment mt-[.12rem] text-[.7rem] text-[#7a84c8] dark:text-[#4653a9]" /><span class="min-w-0 break-words">{{ note.name }}</span></button>
                 <button
                   v-for="item in jobsFor(resource.id, day)" :key="item.id"
                   :class="jobClasses(item)" :style="jobStyle(item)"
@@ -620,8 +620,8 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 >
                   <span class="block overflow-hidden text-[.74rem] font-extrabold text-ellipsis whitespace-nowrap">{{ item.property }}</span>
                   <span v-if="item.detail.trim()" class="mt-[.18rem] block overflow-hidden text-[.68rem] font-semibold text-ellipsis whitespace-nowrap">{{ item.detail }}</span>
-                  <span v-if="item.dispatched" class="absolute top-[.25rem] right-[.3rem] flex h-[1.1rem] w-[1.1rem] items-center justify-center rounded-full bg-white text-red-500" role="img" aria-label="Dispatched"><i class="pi pi-send text-[.62rem]" /></span>
-                  <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white p-[.15rem] text-[.68rem] text-[#335cff]" aria-label="Updated by technician" />
+                  <span v-if="item.dispatched" class="absolute top-[.25rem] right-[.3rem] flex h-[1.1rem] w-[1.1rem] items-center justify-center rounded-full bg-white dark:bg-[#161b26] text-red-500" role="img" aria-label="Dispatched"><i class="pi pi-send text-[.62rem]" /></span>
+                  <i v-if="item.updatedByTech" class="pi pi-info-circle absolute right-[.3rem] bottom-[.25rem] rounded-full bg-white dark:bg-[#161b26] p-[.15rem] text-[.68rem] text-[#335cff] dark:text-[#8099ff]" aria-label="Updated by technician" />
                 </button>
               </div>
             </template>
@@ -635,18 +635,18 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
     </Drawer>
 
     <Drawer v-model:visible="queueOpen" header="Unscheduled jobs" position="right" :modal="false">
-      <p class="mt-0 mb-4 leading-6 text-[#778195]">New jobs waiting for a date or a team member. Drag one onto a team member’s day.</p>
+      <p class="mt-0 mb-4 leading-6 text-[#778195] dark:text-[#858ea0]">New jobs waiting for a date or a team member. Drag one onto a team member’s day.</p>
       <div v-if="unscheduledJobs.length" class="grid gap-[.65rem]">
-        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] p-[.85rem]" :class="item.alert ? '!border-2' : ''" :style="jobStyle(item)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
+        <article v-for="item in unscheduledJobs" :key="item.id" class="grid cursor-grab gap-[.2rem] rounded-xl border border-[#dfe4ed] dark:border-[#252f41] p-[.85rem]" :class="item.alert ? '!border-2' : ''" :style="jobStyle(item)" draggable="true" @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)">
           <span class="text-[.72rem] font-extrabold uppercase">{{ item.property }}</span><strong class="text-[.88rem]">{{ item.detail }}</strong><small>{{ item.status }}</small>
         </article>
       </div>
-      <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="pi pi-check-circle" /><p>No unscheduled jobs.</p></div>
+      <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] dark:text-[#7d879a] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="pi pi-check-circle" /><p>No unscheduled jobs.</p></div>
     </Drawer>
 
     <Dialog v-model:visible="settingsOpen" modal header="Scheduler preferences" :style="{ width: '28rem' }">
-      <div class="flex items-center justify-between gap-8 border-b border-[#edf0f5] py-4 [&_strong]:block [&_small]:mt-1 [&_small]:block [&_small]:text-[#7d8799]"><div><strong>Hide Sunday</strong><small>Start the visible week on Monday.</small></div><ToggleSwitch v-model="hideSunday" /></div>
-      <div class="flex items-center justify-between gap-8 border-b border-[#edf0f5] py-4 [&_strong]:block [&_small]:mt-1 [&_small]:block [&_small]:text-[#7d8799]"><div><strong>Hide Saturday</strong><small>Show weekdays only.</small></div><ToggleSwitch v-model="hideSaturday" /></div>
+      <div class="flex items-center justify-between gap-8 border-b border-[#edf0f5] dark:border-[#242f42] py-4 [&_strong]:block [&_small]:mt-1 [&_small]:block [&_small]:text-[#7d8799]"><div><strong>Hide Sunday</strong><small>Start the visible week on Monday.</small></div><ToggleSwitch v-model="hideSunday" /></div>
+      <div class="flex items-center justify-between gap-8 border-b border-[#edf0f5] dark:border-[#242f42] py-4 [&_strong]:block [&_small]:mt-1 [&_small]:block [&_small]:text-[#7d8799]"><div><strong>Hide Saturday</strong><small>Show weekdays only.</small></div><ToggleSwitch v-model="hideSaturday" /></div>
       <template #footer><Button label="Cancel" severity="secondary" text @click="settingsOpen = false" /><Button label="Save preferences" @click="savePreferences" /></template>
     </Dialog>
 
@@ -655,11 +655,11 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         <label>Team member<Select v-model="eventResource" :options="visibleResources" option-label="name" option-value="id" filter /></label>
         <div class="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
           <label>From<InputText v-model="eventStart" type="date" /></label>
-          <label>Through <span class="font-normal text-[#858e9f]">(optional, last day)</span><InputText v-model="eventEnd" type="date" :min="eventStart" /></label>
+          <label>Through <span class="font-normal text-[#858e9f] dark:text-[#788295]">(optional, last day)</span><InputText v-model="eventEnd" type="date" :min="eventStart" /></label>
         </div>
         <label>Note<Textarea v-model="eventNote" rows="3" maxlength="128" placeholder="Vacation, training, no more work…" /></label>
         <Message v-if="eventError" severity="error" :closable="false">{{ eventError }}</Message>
-        <p v-if="eventConfirmDelete" class="m-0 leading-6 text-[#667085]">Delete this note? It disappears from every day it covers. This can’t be undone.</p>
+        <p v-if="eventConfirmDelete" class="m-0 leading-6 text-[#667085] dark:text-[#7f889d]">Delete this note? It disappears from every day it covers. This can’t be undone.</p>
       </div>
       <template #footer>
         <template v-if="eventConfirmDelete"><Button label="Keep note" severity="secondary" text :disabled="eventSaving" @click="eventConfirmDelete = false" /><Button label="Delete note" severity="danger" :loading="eventSaving" @click="deleteEvent" /></template>

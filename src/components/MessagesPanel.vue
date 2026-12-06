@@ -135,28 +135,28 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="rounded-2xl border border-[#e2e6ef] bg-white p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+  <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
     <div class="mb-4">
       <h2 class="m-0 text-lg tracking-[-.02em]">Messages</h2>
-      <p class="mt-1 mb-0 text-sm text-[#7d8698]">Write to {{ userName(user) }} in the app. A message about a job is also added to that job’s notes and photos.</p>
+      <p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Write to {{ userName(user) }} in the app. A message about a job is also added to that job’s notes and photos.</p>
     </div>
 
     <div v-if="loading" class="grid place-items-center py-8"><ProgressSpinner stroke-width="4" class="!h-8 !w-8" aria-label="Loading messages" /></div>
     <div v-else class="grid gap-3">
-      <p v-if="!messages.length" class="m-0 text-sm text-[#7d8698]">No messages yet.</p>
+      <p v-if="!messages.length" class="m-0 text-sm text-[#7d8698] dark:text-[#818a9b]">No messages yet.</p>
       <ol v-else ref="list" class="m-0 grid max-h-96 list-none gap-2 overflow-y-auto p-0 [overflow-anchor:none]">
         <li v-if="hasOlder" class="flex justify-center">
           <Button type="button" label="Load older messages" severity="secondary" text size="small" :loading="loadingOlder" :disabled="loadingOlder" @click="loadOlder" />
         </li>
         <li v-for="message in messages" :key="message.id" class="flex" :class="fromUser(message) ? 'justify-start' : 'justify-end'">
-          <div class="max-w-[85%] rounded-2xl border px-3 py-2 text-sm" :class="fromUser(message) ? 'border-[#e2e6ef] bg-white' : 'border-[#cfe0ff] bg-[#e8f0ff]'">
-            <p v-if="fromUser(message)" class="m-0 mb-1 text-xs font-bold text-[#0759d9]">{{ authorName(message) }}</p>
-            <p v-if="message.jobId" class="m-0 mb-1 text-xs font-bold text-[#0759d9]">Job {{ message.jobNum }}</p>
+          <div class="max-w-[85%] rounded-2xl border px-3 py-2 text-sm" :class="fromUser(message) ? 'border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26]' : 'border-[#cfe0ff] dark:border-[#002466] bg-[#e8f0ff] dark:bg-[#081121]'">
+            <p v-if="fromUser(message)" class="m-0 mb-1 text-xs font-bold text-[#0759d9] dark:text-[#3481f8]">{{ authorName(message) }}</p>
+            <p v-if="message.jobId" class="m-0 mb-1 text-xs font-bold text-[#0759d9] dark:text-[#3481f8]">Job {{ message.jobNum }}</p>
             <p class="m-0 break-words whitespace-pre-wrap">{{ message.data }}</p>
             <a v-for="photo in message.attachments" :key="photo.id" :href="photo.data" target="_blank" rel="noopener">
-              <img :src="photo.data" alt="Message photo" loading="lazy" decoding="async" class="mt-2 h-48 w-64 max-w-full rounded-lg bg-[#eef1f6] object-contain" />
+              <img :src="photo.data" alt="Message photo" loading="lazy" decoding="async" class="mt-2 h-48 w-64 max-w-full rounded-lg bg-[#eef1f6] dark:bg-[#12151a] object-contain" />
             </a>
-            <p class="m-0 mt-1 text-[11px] text-[#8a93a5]">{{ formatTime(message.created) }}</p>
+            <p class="m-0 mt-1 text-[11px] text-[#8a93a5] dark:text-[#717c91]">{{ formatTime(message.created) }}</p>
           </div>
         </li>
       </ol>
@@ -167,7 +167,7 @@ onMounted(load)
         <Textarea v-model="draft" rows="3" auto-resize maxlength="4000" placeholder="Write a message..." :disabled="sending" aria-label="Message" />
         <Select v-model="jobId" :options="jobOptions" option-label="label" option-value="id" show-clear placeholder="About a job (optional)" class="w-full" :disabled="sending" />
         <div v-if="images.length" class="flex flex-wrap gap-2">
-          <span v-for="(file, index) in images" :key="index" class="inline-flex items-center gap-2 rounded-full bg-[#eef1f6] px-3 py-1 text-xs">
+          <span v-for="(file, index) in images" :key="index" class="inline-flex items-center gap-2 rounded-full bg-[#eef1f6] dark:bg-[#12151a] px-3 py-1 text-xs">
             {{ file.name }}
             <button type="button" class="cursor-pointer border-0 bg-transparent p-0" :aria-label="`Remove ${file.name}`" @click="images.splice(index, 1)"><i class="pi pi-times" /></button>
           </span>

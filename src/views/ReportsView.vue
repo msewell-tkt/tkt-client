@@ -36,20 +36,20 @@ function show(key: string) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7fb]">
+  <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016]">
     <AppHeader />
 
     <main class="mx-auto w-[min(1500px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
       <section class="mb-6">
-        <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] uppercase">Operations</p>
+        <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Operations</p>
         <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Reports</h1>
       </section>
 
       <div v-if="roles === null" class="grid min-h-64 place-items-center" role="status" aria-label="Loading reports"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
 
       <template v-else-if="current">
-        <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef]" aria-label="Reports">
-          <button v-for="report in reports" :key="report.key" type="button" :class="['-mb-px flex cursor-pointer items-center gap-2 border-0 border-b-2 bg-transparent px-3.5 py-2.5 font-[inherit] text-[.88rem] font-bold whitespace-nowrap', current.key === report.key ? 'border-[#5962d8] text-[#293246]' : 'border-transparent text-[#80899a] hover:text-[#3b4252]']" :aria-current="current.key === report.key ? 'page' : undefined" @click="show(report.key)">
+        <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef] dark:border-[#242d42]" aria-label="Reports">
+          <button v-for="report in reports" :key="report.key" type="button" :class="['-mb-px flex cursor-pointer items-center gap-2 border-0 border-b-2 bg-transparent px-3.5 py-2.5 font-[inherit] text-[.88rem] font-bold whitespace-nowrap', current.key === report.key ? 'border-[#5962d8] dark:border-[#979de7] text-[#293246] dark:text-[#b6c0d4]' : 'border-transparent text-[#80899a] dark:text-[#7e8799] hover:text-[#3b4252]']" :aria-current="current.key === report.key ? 'page' : undefined" @click="show(report.key)">
             <i :class="['pi text-xs', report.icon]" aria-hidden="true" />{{ report.label }}
           </button>
         </nav>
@@ -57,7 +57,7 @@ function show(key: string) {
         <component :is="current.component" :key="current.key" />
       </template>
 
-      <p v-else class="text-[#717b8f]">There are no reports for your role.</p>
+      <p v-else class="text-[#717b8f] dark:text-[#8c94a5]">There are no reports for your role.</p>
     </main>
   </div>
 </template>

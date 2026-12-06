@@ -37,20 +37,20 @@ export function money(value: number) {
 
 export function statusClass(status: string) {
   return ({
-    New: 'bg-[#eef0ff] text-[#5962d8]',
-    Open: 'bg-[#e8f4ff] text-[#2876ae]',
-    Assigned: 'bg-[#e8f4ff] text-[#2876ae]',
-    Confirmed: 'bg-[#e8f4ff] text-[#2876ae]',
-    Hold: 'bg-[#fff2d8] text-[#a76708]',
-    'Go Back': 'bg-[#fff2d8] text-[#a76708]',
-    Serviced: 'bg-[#e2f7f1] text-[#13836e]',
-    Reviewed: 'bg-[#e2f7f1] text-[#13836e]',
-    'Ready to Bill': 'bg-[#e2f7f1] text-[#13836e]',
-    Invoiced: 'bg-[#e2f7f1] text-[#13836e]',
-    Scheduled: 'bg-[#e8f4ff] text-[#2876ae]',
-    'In progress': 'bg-[#fff2d8] text-[#a76708]',
-    Completed: 'bg-[#e2f7f1] text-[#13836e]',
-    Complete: 'bg-[#e2f7f1] text-[#13836e]',
-    Canceled: 'bg-[#fdecec] text-[#b33a3a]',
-  } as Record<string, string>)[status] ?? 'bg-[#f1f2f5] text-[#727b8d]'
+    New: 'bg-[#eef0ff] dark:bg-[#070a1d] text-[#5962d8] dark:text-[#979de7]',
+    Open: 'bg-[#e8f4ff] dark:bg-[#081521] text-[#2876ae] dark:text-[#4d9dd6]',
+    Assigned: 'bg-[#e8f4ff] dark:bg-[#081521] text-[#2876ae] dark:text-[#4d9dd6]',
+    Confirmed: 'bg-[#e8f4ff] dark:bg-[#081521] text-[#2876ae] dark:text-[#4d9dd6]',
+    Hold: 'bg-[#fff2d8] dark:bg-[#2c210b] text-[#a76708] dark:text-[#f7b85a]',
+    'Go Back': 'bg-[#fff2d8] dark:bg-[#2c210b] text-[#a76708] dark:text-[#f7b85a]',
+    Serviced: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    Reviewed: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    'Ready to Bill': 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    Invoiced: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    Scheduled: 'bg-[#e8f4ff] dark:bg-[#081521] text-[#2876ae] dark:text-[#4d9dd6]',
+    'In progress': 'bg-[#fff2d8] dark:bg-[#2c210b] text-[#a76708] dark:text-[#f7b85a]',
+    Completed: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    Complete: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]',
+    Canceled: 'bg-[#fdecec] dark:bg-[#1d0a0a] text-[#b33a3a] dark:text-[#cf6b6b]',
+  } as Record<string, string>)[status] ?? 'bg-[#f1f2f5] dark:bg-[#131417] text-[#727b8d] dark:text-[#8e95a4]'
 }

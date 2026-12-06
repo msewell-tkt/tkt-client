@@ -191,7 +191,7 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
 <template>
   <div class="flex flex-col gap-5">
     <div class="flex items-center gap-3 max-[680px]:flex-col max-[680px]:items-stretch">
-      <p class="m-0 flex-1 text-[.84rem] text-[#717b8f]">Jobs waiting to be invoiced, by property. Tick jobs to export them or mark them Invoiced.</p>
+      <p class="m-0 flex-1 text-[.84rem] text-[#717b8f] dark:text-[#8c94a5]">Jobs waiting to be invoiced, by property. Tick jobs to export them or mark them Invoiced.</p>
       <Select v-model="propertyFilter" :options="propertyOptions" class="w-60 max-[680px]:w-full" aria-label="Filter by property" />
       <Button type="button" icon="pi pi-refresh" severity="secondary" outlined :loading="loading" aria-label="Refresh report" title="Refresh" @click="load" />
     </div>
@@ -203,51 +203,51 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
 
     <template v-else-if="report">
       <div class="grid grid-cols-5 gap-3 max-[980px]:grid-cols-3 max-[560px]:grid-cols-2">
-        <div v-for="tile in tiles" :key="tile.label" class="rounded-2xl border border-[#e2e6ef] bg-white px-5 py-4 shadow-[0_12px_35px_rgba(30,41,75,.045)]">
-          <p class="m-0 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] uppercase">{{ tile.label }}</p>
-          <p :class="['mt-2 mb-0 text-[1.7rem] leading-none font-extrabold tracking-[-.03em] tabular-nums', tile.warn ? 'text-[#c2410c]' : 'text-[#293246]']">{{ tile.value }}</p>
-          <p v-if="tile.hint" class="mt-1.5 mb-0 text-[.75rem] text-[#8a93a4]">{{ tile.hint }}</p>
+        <div v-for="tile in tiles" :key="tile.label" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] px-5 py-4 shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+          <p class="m-0 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] dark:text-[#7e8799] uppercase">{{ tile.label }}</p>
+          <p :class="['mt-2 mb-0 text-[1.7rem] leading-none font-extrabold tracking-[-.03em] tabular-nums', tile.warn ? 'text-[#c2410c] dark:text-[#f26329]' : 'text-[#293246] dark:text-[#b6c0d4]']">{{ tile.value }}</p>
+          <p v-if="tile.hint" class="mt-1.5 mb-0 text-[.75rem] text-[#8a93a4] dark:text-[#727d91]">{{ tile.hint }}</p>
         </div>
       </div>
 
       <!-- actions on the ticked jobs -->
-      <div class="sticky top-2 z-10 flex items-center gap-3 rounded-2xl border border-[#e2e6ef] bg-white/95 px-5 py-3 shadow-[0_12px_35px_rgba(30,41,75,.06)] backdrop-blur max-[560px]:flex-wrap" role="region" aria-label="Selected jobs">
-        <span class="flex-1 text-[.85rem] text-[#5f687b]" aria-live="polite"><template v-if="selectedJobs.length"><strong class="text-[#293246]">{{ selectedJobs.length }} selected</strong> · {{ money(selectedTotal) }}</template><template v-else>No jobs selected</template></span>
+      <div class="sticky top-2 z-10 flex items-center gap-3 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26]/95 px-5 py-3 shadow-[0_12px_35px_rgba(30,41,75,.06)] backdrop-blur max-[560px]:flex-wrap" role="region" aria-label="Selected jobs">
+        <span class="flex-1 text-[.85rem] text-[#5f687b] dark:text-[#8890a3]" aria-live="polite"><template v-if="selectedJobs.length"><strong class="text-[#293246] dark:text-[#b6c0d4]">{{ selectedJobs.length }} selected</strong> · {{ money(selectedTotal) }}</template><template v-else>No jobs selected</template></span>
         <Button type="button" icon="pi pi-download" :label="selectedJobs.length ? 'Export selected' : 'Export all'" size="small" severity="secondary" outlined :disabled="!allJobs.length" @click="exportCsv" />
         <Button type="button" icon="pi pi-check" label="Mark Invoiced" size="small" :disabled="!selectedJobs.length" @click="openInvoiceDialog" />
         <Button v-if="selectedJobs.length" type="button" label="Clear" size="small" severity="secondary" text @click="selected = new Set()" />
       </div>
 
-      <section v-for="group in groups" :key="group.property.id" class="overflow-hidden rounded-2xl border border-[#e2e6ef] bg-white shadow-[0_12px_35px_rgba(30,41,75,.045)]">
-        <header class="flex items-center gap-3 border-b border-[#e8ebf1] px-5 py-3.5">
+      <section v-for="group in groups" :key="group.property.id" class="overflow-hidden rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
+        <header class="flex items-center gap-3 border-b border-[#e8ebf1] dark:border-[#272f3f] px-5 py-3.5">
           <Checkbox :model-value="groupState(group.jobs).all" :indeterminate="groupState(group.jobs).some" binary :aria-label="`Select every job at ${group.property.name || 'this property'}`" @update:model-value="toggleGroup(group.jobs)" />
-          <strong class="min-w-0 flex-1 truncate text-[.95rem] text-[#293246]">{{ group.property.name || 'Unknown property' }}</strong>
-          <span class="text-[.8rem] text-[#7d8698]">{{ group.jobCount }} job{{ group.jobCount === 1 ? '' : 's' }}</span>
-          <strong class="text-[.95rem] text-[#293246] tabular-nums">{{ money(group.list) }}</strong>
+          <strong class="min-w-0 flex-1 truncate text-[.95rem] text-[#293246] dark:text-[#b6c0d4]">{{ group.property.name || 'Unknown property' }}</strong>
+          <span class="text-[.8rem] text-[#7d8698] dark:text-[#818a9b]">{{ group.jobCount }} job{{ group.jobCount === 1 ? '' : 's' }}</span>
+          <strong class="text-[.95rem] text-[#293246] dark:text-[#b6c0d4] tabular-nums">{{ money(group.list) }}</strong>
         </header>
-        <div :class="['grid gap-4 border-b border-[#e8ebf1] bg-[#fafbfc] px-5 py-2.5 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] uppercase max-[1000px]:hidden', gridColumns]">
+        <div :class="['grid gap-4 border-b border-[#e8ebf1] dark:border-[#272f3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-2.5 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] dark:text-[#7e8799] uppercase max-[1000px]:hidden', gridColumns]">
           <span></span><span>Job</span><span>Unit</span><span>PO</span><span class="text-right">Extras</span><span class="text-right">Bill</span><span class="text-right">Cost</span><span class="text-right">Waiting</span>
         </div>
-        <div v-for="job in group.jobs" :key="job.id" :class="['grid cursor-pointer items-center gap-4 border-b border-[#edf0f4] px-5 py-3 last:border-b-0 hover:bg-[#fafbff]', gridColumns, selected.has(job.id) ? 'bg-[#f7f8ff]' : 'bg-white']" @click="openJob(job)">
+        <div v-for="job in group.jobs" :key="job.id" :class="['grid cursor-pointer items-center gap-4 border-b border-[#edf0f4] dark:border-[#27313f] px-5 py-3 last:border-b-0 hover:bg-[#fafbff]', gridColumns, selected.has(job.id) ? 'bg-[#f7f8ff] dark:bg-[#070a1d]' : 'bg-white dark:bg-[#161b26]']" @click="openJob(job)">
           <span class="flex items-center max-[1000px]:row-span-2" @click.stop><Checkbox :model-value="selected.has(job.id)" binary :aria-label="`Select job ${job.num || ''}, work order ${job.workOrder?.num || ''}`" @update:model-value="(checked: boolean) => toggleJob(job.id, checked)" /></span>
-          <span class="min-w-0"><span class="block truncate text-[.88rem] font-bold text-[#293246]">{{ job.serviceItem?.name || 'Job' }}</span><small class="mt-0.5 block text-[#8a93a4]">WO #{{ job.workOrder?.num || '—' }} · Job #{{ job.num || '—' }}<span class="min-[1001px]:hidden"> · Unit {{ job.workOrder?.unit || '—' }}<template v-if="job.purchaseOrder"> · PO {{ job.purchaseOrder }}</template><template v-if="job.extraCount"> · {{ job.extraCount }} extra{{ job.extraCount === 1 ? '' : 's' }}</template></span></small></span>
-          <span class="text-[.84rem] font-semibold text-[#4e586d] max-[1000px]:hidden">{{ job.workOrder?.unit || '—' }}</span>
-          <span class="truncate text-[.84rem] text-[#4e586d] max-[1000px]:hidden">{{ job.purchaseOrder || '—' }}</span>
-          <span class="text-right text-[.84rem] text-[#4e586d] tabular-nums max-[1000px]:hidden"><template v-if="job.extraCount">{{ money(job.extrasList) }}<small class="block text-[#9aa2b0]">{{ job.extraCount }} item{{ job.extraCount === 1 ? '' : 's' }}</small></template><template v-else>—</template></span>
-          <span class="text-right text-[.9rem] font-bold text-[#293246] tabular-nums max-[1000px]:col-start-3 max-[1000px]:row-start-1">{{ money(job.totalList) }}</span>
-          <span class="text-right text-[.84rem] text-[#717b8f] tabular-nums max-[1000px]:hidden">{{ money(job.totalCost) }}</span>
-          <span :class="['text-right text-[.84rem] font-bold tabular-nums max-[1000px]:col-start-3 max-[1000px]:row-start-2', job.daysReady > LATE_DAYS ? 'text-[#c2410c]' : 'text-[#4e586d]']" :title="`Ready to Bill since ${formatTimestamp(job.readySince)}`">{{ dayLabel(job.daysReady) }}</span>
+          <span class="min-w-0"><span class="block truncate text-[.88rem] font-bold text-[#293246] dark:text-[#b6c0d4]">{{ job.serviceItem?.name || 'Job' }}</span><small class="mt-0.5 block text-[#8a93a4] dark:text-[#727d91]">WO #{{ job.workOrder?.num || '—' }} · Job #{{ job.num || '—' }}<span class="min-[1001px]:hidden"> · Unit {{ job.workOrder?.unit || '—' }}<template v-if="job.purchaseOrder"> · PO {{ job.purchaseOrder }}</template><template v-if="job.extraCount"> · {{ job.extraCount }} extra{{ job.extraCount === 1 ? '' : 's' }}</template></span></small></span>
+          <span class="text-[.84rem] font-semibold text-[#4e586d] dark:text-[#949eb2] max-[1000px]:hidden">{{ job.workOrder?.unit || '—' }}</span>
+          <span class="truncate text-[.84rem] text-[#4e586d] dark:text-[#949eb2] max-[1000px]:hidden">{{ job.purchaseOrder || '—' }}</span>
+          <span class="text-right text-[.84rem] text-[#4e586d] dark:text-[#949eb2] tabular-nums max-[1000px]:hidden"><template v-if="job.extraCount">{{ money(job.extrasList) }}<small class="block text-[#9aa2b0] dark:text-[#657082]">{{ job.extraCount }} item{{ job.extraCount === 1 ? '' : 's' }}</small></template><template v-else>—</template></span>
+          <span class="text-right text-[.9rem] font-bold text-[#293246] dark:text-[#b6c0d4] tabular-nums max-[1000px]:col-start-3 max-[1000px]:row-start-1">{{ money(job.totalList) }}</span>
+          <span class="text-right text-[.84rem] text-[#717b8f] dark:text-[#8c94a5] tabular-nums max-[1000px]:hidden">{{ money(job.totalCost) }}</span>
+          <span :class="['text-right text-[.84rem] font-bold tabular-nums max-[1000px]:col-start-3 max-[1000px]:row-start-2', job.daysReady > LATE_DAYS ? 'text-[#c2410c] dark:text-[#f26329]' : 'text-[#4e586d] dark:text-[#949eb2]']" :title="`Ready to Bill since ${formatTimestamp(job.readySince)}`">{{ dayLabel(job.daysReady) }}</span>
         </div>
       </section>
 
-      <div v-if="!groups.length" class="grid min-h-48 place-items-center rounded-2xl border border-[#e2e6ef] bg-white px-6 py-12 text-center"><div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e2f7f1] text-[#13836e]"><i class="pi pi-check" /></span><strong class="mt-4 block">Nothing waiting to be billed</strong><p class="mt-1 text-sm text-[#858ea0]">Jobs show up here when they’re marked Ready to Bill.</p></div></div>
+      <div v-if="!groups.length" class="grid min-h-48 place-items-center rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] px-6 py-12 text-center"><div><span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e2f7f1] dark:bg-[#12241f] text-[#13836e] dark:text-[#7cecd7]"><i class="pi pi-check" /></span><strong class="mt-4 block">Nothing waiting to be billed</strong><p class="mt-1 text-sm text-[#858ea0] dark:text-[#778195]">Jobs show up here when they’re marked Ready to Bill.</p></div></div>
 
-      <p class="m-0 text-[.75rem] text-[#8a93a4]"><i class="pi pi-info-circle mr-1.5 text-[.7rem]" />As of {{ formatTimestamp(report.asOf) }}. Bill is the job’s price plus its extras.</p>
+      <p class="m-0 text-[.75rem] text-[#8a93a4] dark:text-[#727d91]"><i class="pi pi-info-circle mr-1.5 text-[.7rem]" />As of {{ formatTimestamp(report.asOf) }}. Bill is the job’s price plus its extras.</p>
     </template>
 
     <Dialog v-model:visible="invoiceDialogOpen" modal header="Mark Invoiced" class="w-[min(28rem,calc(100vw-2rem))]" :closable="!invoicing">
       <form class="flex flex-col gap-4" @submit.prevent="markInvoiced">
-        <p class="m-0 text-sm text-[#5f687b]">Mark {{ selectedJobs.length }} job{{ selectedJobs.length === 1 ? '' : 's' }} totalling <strong class="text-[#293246]">{{ money(selectedTotal) }}</strong> as Invoiced? They’ll leave this report.</p>
+        <p class="m-0 text-sm text-[#5f687b] dark:text-[#8890a3]">Mark {{ selectedJobs.length }} job{{ selectedJobs.length === 1 ? '' : 's' }} totalling <strong class="text-[#293246] dark:text-[#b6c0d4]">{{ money(selectedTotal) }}</strong> as Invoiced? They’ll leave this report.</p>
         <Message v-if="invoiceError" severity="error" :closable="false">{{ invoiceError }}</Message>
         <div class="flex justify-end gap-2">
           <Button type="button" label="Cancel" severity="secondary" text :disabled="invoicing" @click="invoiceDialogOpen = false" />
