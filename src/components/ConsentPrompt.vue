@@ -34,8 +34,28 @@ import { profileService } from '../services/ProfileService'
 
 /**
  * Blocks the app after sign-in until the user has accepted the terms and answered the text message question. It is for
- * accounts that never saw the registration form (added by an admin, or from before consent was asked).
+ * accounts that never saw the registration form (added by an admin, or from before consent was asked). Once accepted,
+ * localStorage remembers it per user, so this browser does not ask that person again.
  */
+const ACCEPTED_KEY_PREFIX = 'tkt-consent-accepted-'
+let userId = ''
+
+function acceptedHere(): boolean {
+  try {
+    return localStorage.getItem(ACCEPTED_KEY_PREFIX + userId) !== null
+  } catch {
+    return false
+  }
+}
+
+function rememberAccepted() {
+  try {
+    localStorage.setItem(ACCEPTED_KEY_PREFIX + userId, 'true')
+  } catch {
+    // Storage can be unavailable (private mode); the server's record still applies.
+  }
+}
+
 const open = ref(false)
 const phone = ref('')
 const smsTransactional = ref(false)
@@ -48,7 +68,9 @@ async function check() {
   if (!auth.isAuthenticated.value) return
   try {
     const profile = await profileService.load()
-    if (profile.termsAcceptedAt) return
+    userId = profile.id
+    if (profile.termsAcceptedAt) return rememberAccepted()
+    if (acceptedHere()) return
     phone.value = profile.phone ?? ''
     smsTransactional.value = false
     termsAccepted.value = false
@@ -64,6 +86,7 @@ async function save() {
   error.value = ''
   try {
     await profileService.saveConsent({ termsAccepted: true, smsTransactional: smsTransactional.value, phone: phone.value || undefined })
+    rememberAccepted()
     open.value = false
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Unable to save your choices.'

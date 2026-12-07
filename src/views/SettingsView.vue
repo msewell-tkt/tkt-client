@@ -4,6 +4,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import AppHeader from '../components/AppHeader.vue'
+import SettingsMenu from '../components/SettingsMenu.vue'
 import TimeZoneSelect from '../components/TimeZoneSelect.vue'
 import { hasAdminRole } from '../constants/roles'
 import { loadSession } from '../session'
@@ -77,6 +78,8 @@ async function save() {
     <main class="mx-auto w-full max-w-[760px] px-4 py-8">
       <h1 class="m-0 text-[1.9rem] tracking-[-.04em]">Settings</h1>
       <p class="mt-3 mb-6 text-[#717b8f] dark:text-[#8c94a5]">{{ tenantName ? `Settings for ${tenantName}.` : 'Settings for your workspace.' }}</p>
+
+      <SettingsMenu />
 
       <div v-if="loading" class="grid place-items-center p-12"><ProgressSpinner style="width: 2rem; height: 2rem" /></div>
       <Message v-else-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>

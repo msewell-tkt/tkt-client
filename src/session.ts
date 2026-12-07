@@ -1,6 +1,6 @@
 import { watch } from 'vue'
 import { auth } from './auth'
-import { RoleEnum } from './constants/roles'
+import { hasAdminRole, RoleEnum } from './constants/roles'
 import { dashboardService, type Session } from './services/DashboardService'
 import { setTenantTimeZone } from './utils/timeZone'
 
@@ -28,6 +28,15 @@ export function loadSession(): Promise<Session> {
 /** Forget the cached session, after a sign-in as someone else (a sign-out does this by itself). */
 export function resetSession() {
   cached = null
+}
+
+/** Admin or Super Admin. */
+export async function isAdmin(): Promise<boolean> {
+  try {
+    return hasAdminRole((await loadSession()).roles)
+  } catch {
+    return false
+  }
 }
 
 export async function isSuperAdmin(): Promise<boolean> {

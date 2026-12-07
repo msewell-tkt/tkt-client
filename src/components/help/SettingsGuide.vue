@@ -4,6 +4,7 @@ import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'time-zone', title: 'Workspace time zone', icon: 'pi-clock' },
+  { id: 'user-types', title: 'User types', icon: 'pi-users' },
   { id: 'texts', title: 'Your text message settings', icon: 'pi-comments' },
 ]
 </script>
@@ -20,6 +21,15 @@ const sections: GuideSection[] = [
       </ol>
       <p>Every time in Turnkey Tracker is shown in this zone, on the web and in the mobile apps, whatever zone each person is in. A scheduler day runs from midnight to midnight in it.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Changing the zone never moves a job: times are stored independently of the zone. A job at 9:00 AM Eastern will show as 8:00 AM after switching to Central, because it’s the same moment.</p></div>
+    </template>
+
+    <template #user-types>
+      <p>Admins manage the workspace’s user types under <strong>Settings</strong>, then <strong>User Types</strong>.</p>
+      <ul>
+        <li>To add one, enter a <strong>Name</strong>, then click <strong>Add</strong>. It goes at the bottom of the list.</li>
+        <li>To delete one, click its <i class="pi pi-trash text-xs" /> button. The people in it are not deleted.</li>
+        <li>To reorder, drag a row or use its arrow buttons. When the scheduler shows all types, they appear in this order, and people are listed alphabetically within each type.</li>
+      </ul>
     </template>
 
     <template #texts>

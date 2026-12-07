@@ -8,6 +8,8 @@ import type { TenantSummary } from './TenantService'
 export interface UserType {
   id: string
   name: string
+  /** Where the type's group comes on the scheduler when all types are shown; lowest first. */
+  order: number
 }
 
 /** A property a user is linked to (only the fields the client reads). */
@@ -69,6 +71,20 @@ class UserService extends BaseApiService {
   async userTypes(): Promise<UserType[]> {
     const payload = await this.data<UserType[] | null>(await this.get('/user-types'), 'Couldn’t load user types.')
     return Array.isArray(payload) ? payload : []
+  }
+
+  /** Adds a user type to the tenant (`POST /api/user-types`). */
+  async createUserType(name: string, order: number): Promise<UserType> {
+    return this.data<UserType>(await this.post('/user-types', { name, order }), 'Unable to add the user type.')
+  }
+
+  /** Sets the scheduler order: every user type of the tenant, first to last. */
+  async reorderUserTypes(ids: string[]): Promise<void> {
+    return this.send(this.put('/user-types/order', { ids }), 'Unable to save the order.')
+  }
+
+  async deleteUserType(userTypeId: string): Promise<void> {
+    return this.send(this.delete(`/user-types/${userTypeId}`), 'Unable to delete the user type.')
   }
 
   /** The user types the user belongs to (`GET /api/users/{id}/user-types`). */
