@@ -20,7 +20,7 @@ import SendScheduleDialog from '../components/SendScheduleDialog.vue'
 import { INITIAL_STATUS, isClosedStatus, jobStatusStyle, jobStatusTextStyle, StatusEnum } from '../constants/jobStatus'
 import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
-import { orderRequest } from '../services/inboxNavigation'
+import { orderRequest, type OrderFocus } from '../services/inboxNavigation'
 import { schedulerService, type DispatchResult, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
 import { addDays, dayOf, daysBetween, formatInZone, startOfDay, startOfWeekDay, today, zonedParts, zonedTime } from '../utils/timeZone'
 
@@ -87,6 +87,11 @@ const jobOpen = ref(false)
 const orderOpen = ref(false)
 /** Work order shown in the drawer; null creates a new one. */
 const orderId = ref<string | null>(null)
+/** The job and note the drawer should show, when the inbox asked for one. */
+const focus = ref<OrderFocus | null>(null)
+watch(orderOpen, (open) => {
+  if (!open) focus.value = null
+})
 const draggedJobId = ref<string | null>(null)
 const selectedJob = ref<ScheduleItem | null>(null)
 /** The note being edited; null while adding a new one. */
@@ -412,6 +417,7 @@ function editWorkOrder() {
 watch(orderRequest, (request) => {
   if (!request || orderOpen.value) return
   orderId.value = request.id
+  focus.value = { jobId: request.jobId, noteId: request.noteId }
   jobOpen.value = false
   orderOpen.value = true
 })
@@ -683,6 +689,6 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
     </Dialog>
 
     <SendScheduleDialog v-model:visible="sendOpen" @sent="onScheduleSent" />
-    <WorkOrderDrawer v-model:visible="orderOpen" :order-id="orderId" @saved="onOrderSaved" @deleted="onOrderSaved" />
+    <WorkOrderDrawer v-model:visible="orderOpen" :order-id="orderId" :focus="focus" @saved="onOrderSaved" @deleted="onOrderSaved" />
   </div>
 </template>

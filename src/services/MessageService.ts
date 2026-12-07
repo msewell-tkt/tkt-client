@@ -1,5 +1,6 @@
 import { BaseApiService, type ApiAuthentication } from './BaseApiService'
 import { auth } from '../auth'
+import type { User } from './User'
 
 /** A person on a message (only the fields the client reads). */
 export interface MessageAuthor {
@@ -21,9 +22,13 @@ export interface Message {
   /** The user the conversation is with. */
   userId: string
   author: MessageAuthor | null
-  /** Set when the message is about a job; tkt-core then also copies it into that job's notes and attachments. */
+  /** Set when the message is about a job; its photos are then also added to the job's attachments. The words are not added to the notes. */
   jobId?: string | null
   jobNum?: string | null
+  /** The work order of that job. */
+  workOrderId?: string | null
+  /** Set when the message is a job note its author copied to the dispatcher: the note it came from. */
+  noteId?: string | null
   data: string
   /** Epoch milliseconds. */
   created: number | string
@@ -32,6 +37,22 @@ export interface Message {
 
 /** How many messages of a conversation are loaded at a time. */
 export const PAGE_SIZE = 30
+
+/** A conversation and its latest message (`Conversation` in tkt-core). */
+export interface Conversation {
+  /** The user the conversation is with. */
+  userId: string
+  firstName?: string | null
+  lastName?: string | null
+  authorId: string
+  data: string
+  /** ISO instant. */
+  created: string
+  /** The latest message has a photo. */
+  photo: boolean
+  /** That user has written since the inbox was last read. */
+  unread: boolean
+}
 
 /** An open job a message can be about. */
 export interface JobChoice {
@@ -58,13 +79,31 @@ class MessageService extends BaseApiService {
     return Array.isArray(payload) ? payload : []
   }
 
+  /** Every conversation, newest message first (`GET /message-conversations`). */
+  async conversations(): Promise<Conversation[]> {
+    const payload = await this.data<Conversation[] | null>(await this.get('/message-conversations'), 'Couldn’t load the conversations.')
+    return Array.isArray(payload) ? payload : []
+  }
+
+  /** Marks the conversation as read by the signed-in user, up to this message. */
+  async seen(userId: string, messageId: string): Promise<void> {
+    const response = await this.post(`/users/${userId}/messages/${messageId}/seen`)
+    if (!response.ok) throw new Error(await this.errorMessage(response, 'Couldn’t mark the conversation as read.'))
+  }
+
+  /** The people a new message can be written to (`GET /message-recipients`). */
+  async recipients(): Promise<User[]> {
+    const payload = await this.data<User[] | null>(await this.get('/message-recipients'), 'Couldn’t load the people to write to.')
+    return Array.isArray(payload) ? payload : []
+  }
+
   /** The user's open jobs, for choosing what a message is about. */
   async jobs(userId: string): Promise<JobChoice[]> {
     const payload = await this.data<JobChoice[] | null>(await this.get(`/users/${userId}/messages/jobs`), 'Couldn’t load the user’s jobs.')
     return Array.isArray(payload) ? payload : []
   }
 
-  /** Writes to a user, then sends the images one by one. A message about a job also lands in the job's notes and attachments. */
+  /** Writes to a user, then sends the images one by one. A message about a job adds its photos to the job's attachments, not its words to the notes. */
   async send(userId: string, text: string, jobId: string | null, images: File[]): Promise<Message> {
     let message = await this.data<Message>(
       await this.post(`/users/${userId}/messages`, { data: text.trim(), jobId: jobId || undefined }),

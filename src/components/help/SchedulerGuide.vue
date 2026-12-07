@@ -128,11 +128,13 @@ const sections: GuideSection[] = [
     <template #inbox>
       <p>The <i class="pi pi-bell text-xs" /> <strong>bell</strong> in the top bar collects what happens in the field, for Admins and Dispatchers:</p>
       <ul>
-        <li>a technician <strong>replies</strong> to a text message,</li>
+        <li>a technician <strong>replies</strong> to a message,</li>
         <li>a technician <strong>declines</strong> a job, which then needs reassigning,</li>
         <li>a technician <strong>adds an extra</strong> to a job.</li>
       </ul>
-      <p>The badge counts events you haven’t seen yet. Click an event to open its work order. On the scheduler or Jobs page it opens right there; from anywhere else it takes you to Jobs.</p>
+      <p>Replies are under <strong>Messages</strong>, one row per conversation. Click one to answer, or <strong>New message</strong> to write to someone.</p>
+      <p>Declined jobs and extras are under <strong>Field updates</strong>. Click one to open its work order. On the scheduler or Jobs page it opens right there; from anywhere else it takes you to Jobs.</p>
+      <p>The badge counts what you haven’t read. A conversation stays unread until you open it; job events are read once you’ve viewed <strong>Field updates</strong>.</p>
     </template>
 
     <template #send>

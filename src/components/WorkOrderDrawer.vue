@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import DatePicker from 'primevue/datepicker'
@@ -25,7 +25,8 @@ import { fromWallDate, toWallDate } from '../utils/timeZone'
  * Slide-out editor for a work order and its jobs. With no `orderId` it creates a new work order
  * (new jobs land in the scheduler's unscheduled queue); with one it loads, edits and adds jobs to it.
  */
-const props = defineProps<{ orderId?: string | null }>()
+/** `focus` takes the drawer to a job's notes and highlights a note (the inbox does this for a message copied from a note). */
+const props = defineProps<{ orderId?: string | null; focus?: { jobId?: string | null; noteId?: string | null } | null }>()
 const visible = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ saved: [order: WorkOrder]; deleted: [id: string] }>()
 
@@ -241,6 +242,20 @@ function loadServiceItems(propertyId: string) {
     .catch((reason) => { saveError.value = reason instanceof Error ? reason.message : 'Couldn’t load service items.' })
 }
 
+/** The note the inbox pointed at, shown with a ring until the drawer is next opened. */
+const focusedNoteId = ref<string | null>(null)
+
+/** Opens the focused job's notes and brings the focused note into view, when the order has it. */
+async function showFocusedNote() {
+  const noteId = props.focus?.noteId
+  if (!noteId) return
+  if (!activeJob.value?.notes.some((note) => note.id === noteId)) return
+  activeJobSection.value = 'notes'
+  focusedNoteId.value = noteId
+  await nextTick()
+  document.getElementById(`note-${noteId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+
 function showOrder(order: OrderDraft, jobId?: string) {
   editing.value = order
   activeJobId.value = jobId && order.jobs.some((job) => job.id === jobId) ? jobId : order.jobs[0]?.id ?? 'overview'
@@ -254,6 +269,7 @@ async function begin() {
   saved.value = false
   saveError.value = ''
   noteText.value = ''
+  focusedNoteId.value = null
   selectedServiceItem.value = ''
   const id = props.orderId
   if (!id) {
@@ -266,7 +282,10 @@ async function begin() {
   detailLoading.value = true
   try {
     const detail = await workOrderService.detail(id)
-    if (visible.value && props.orderId === id) showOrder(fromOrder(detail))
+    if (visible.value && props.orderId === id) {
+      showOrder(fromOrder(detail), props.focus?.jobId ?? undefined)
+      void showFocusedNote()
+    }
   } catch (reason) {
     if (props.orderId === id) saveError.value = reason instanceof Error ? reason.message : 'Couldn’t load the work order.'
   } finally {
@@ -747,7 +766,7 @@ async function removeAttachment(id: string) {
   
               <div v-else-if="activeJobSection === 'notes'">
                 <div class="mb-5 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4"><Textarea v-model="noteText" rows="3" class="w-full" :disabled="!activeJob.saved" placeholder="Add an update for the team…" /><div class="mt-3 flex items-center justify-between gap-3"><small class="text-[#858e9f] dark:text-[#788295]">Notes are saved straight away.</small><Button type="button" icon="pi pi-send" label="Add note" size="small" :disabled="!activeJob.saved || !noteText.trim()" :loading="entryBusy" @click="addNote" /></div></div>
-                <div class="relative ml-4 border-l border-[#dfe3ea] dark:border-[#28303e] pl-6"><article v-for="note in activeJob.notes" :key="note.id" class="relative mb-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] bg-white dark:bg-[#161b26] p-4 last:mb-0"><span class="absolute top-5 -left-[2.05rem] grid h-4 w-4 place-items-center rounded-full border-4 border-white dark:border-[#2a3140] bg-[#6972ea] dark:bg-[#30357f]" /><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><strong class="text-sm">{{ authorName(note.user) }}</strong><time class="text-xs text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(note.created) }}</time></div><div v-if="editingNoteId === note.id"><Textarea v-model="noteDraft" rows="3" class="w-full" /><Select v-model="entryUserId" :options="entryUserOptions(note.user)" :option-label="authorName" option-value="id" filter placeholder="Created by" aria-label="Created by" class="mt-3 w-full" /><div class="mt-3 flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingNoteId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!noteDraft.trim()" :loading="entryBusy" @click="saveNoteEdit(note)" /></div></div><template v-else><p class="m-0 text-sm leading-6 text-[#505a6e] dark:text-[#939db1]">{{ note.data }}</p><div class="mt-2 flex justify-end"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit note" :disabled="entryBusy" @click="startNoteEdit(note)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete note" :disabled="entryBusy" @click="removeNote(note.id)" /></div></template></article></div>
+                <div class="relative ml-4 border-l border-[#dfe3ea] dark:border-[#28303e] pl-6"><article v-for="note in activeJob.notes" :id="`note-${note.id}`" :key="note.id" :class="['relative mb-4 rounded-xl border bg-white dark:bg-[#161b26] p-4 last:mb-0', focusedNoteId === note.id ? 'border-[#6972ea] ring-2 ring-[#6972ea]/40' : 'border-[#e3e7ee] dark:border-[#27303f]']"><span class="absolute top-5 -left-[2.05rem] grid h-4 w-4 place-items-center rounded-full border-4 border-white dark:border-[#2a3140] bg-[#6972ea] dark:bg-[#30357f]" /><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><strong class="text-sm">{{ authorName(note.user) }}</strong><time class="text-xs text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(note.created) }}</time></div><div v-if="editingNoteId === note.id"><Textarea v-model="noteDraft" rows="3" class="w-full" /><Select v-model="entryUserId" :options="entryUserOptions(note.user)" :option-label="authorName" option-value="id" filter placeholder="Created by" aria-label="Created by" class="mt-3 w-full" /><div class="mt-3 flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingNoteId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!noteDraft.trim()" :loading="entryBusy" @click="saveNoteEdit(note)" /></div></div><template v-else><p class="m-0 text-sm leading-6 text-[#505a6e] dark:text-[#939db1]">{{ note.data }}</p><div class="mt-2 flex justify-end"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit note" :disabled="entryBusy" @click="startNoteEdit(note)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete note" :disabled="entryBusy" @click="removeNote(note.id)" /></div></template></article></div>
               </div>
   
               <div v-else-if="activeJobSection === 'items'">

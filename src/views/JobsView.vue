@@ -17,7 +17,7 @@ import { userName } from '../services/User'
 import { formatAge, formatDate, formatTimestamp } from '../utils/workOrderFormat'
 import { JOB_STATUSES, jobStatusTextStyle } from '../constants/jobStatus'
 import JobStatusSelect from '../components/JobStatusSelect.vue'
-import { orderRequest } from '../services/inboxNavigation'
+import { orderRequest, type OrderFocus } from '../services/inboxNavigation'
 import { RoleEnum } from '../constants/roles'
 import { loadSession } from '../session'
 
@@ -75,6 +75,12 @@ const router = useRouter()
 /** A work order named in the address (`?order=`, as recent activity links to it) opens straight away. */
 const linkedId = typeof route.query.order === 'string' && route.query.order ? route.query.order : null
 const drawerOpen = ref(Boolean(linkedId))
+/** The job and note the drawer should show (`?job=` and `?note=`, or an inbox request). */
+const focus = ref<OrderFocus | null>(
+  linkedId
+    ? { jobId: typeof route.query.job === 'string' ? route.query.job : null, noteId: typeof route.query.note === 'string' ? route.query.note : null }
+    : null,
+)
 /** Work order shown in the drawer; null creates a new one. */
 const editingId = ref<string | null>(linkedId)
 const jobs = ref<JobListItem[]>([])
@@ -132,12 +138,15 @@ onMounted(() => {
 })
 // Once closed, a reload shouldn't reopen the linked work order.
 watch(drawerOpen, (open) => {
-  if (!open && route.query.order) void router.replace({ query: { ...route.query, order: undefined } })
+  if (open) return
+  focus.value = null
+  if (route.query.order) void router.replace({ query: { ...route.query, order: undefined, job: undefined, note: undefined } })
 })
 /** The inbox asks to see a work order. One that is already open stays, so unsaved edits aren't lost. */
 watch(orderRequest, (request) => {
   if (!request || drawerOpen.value) return
   editingId.value = request.id
+  focus.value = { jobId: request.jobId, noteId: request.noteId }
   drawerOpen.value = true
 })
 watch([statusFilter, propertyFilter, sortKey, sortDir], () => void loadJobs())
@@ -274,6 +283,6 @@ function onDeleted() {
       </form>
     </Dialog>
 
-    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" @saved="onSaved" @deleted="onDeleted" />
+    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" :focus="focus" @saved="onSaved" @deleted="onDeleted" />
   </div>
 </template>

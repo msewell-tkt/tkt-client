@@ -1,16 +1,31 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { messageService, PAGE_SIZE, type JobChoice, type Message as ChatMessage } from '../services/MessageService'
-import { userName, type User } from '../services/User'
 import { formatInZone } from '../utils/timeZone'
 
 /** The conversation with one technician or QA user: what office staff wrote, their answers, photos both ways. */
-const props = defineProps<{ user: User }>()
+const props = defineProps<{ userId: string; name: string }>()
+/** `read`: the conversation has been marked as read. `openNote`: the dispatcher asked to see the job note a message was copied from. */
+const emit = defineEmits<{ read: []; openNote: [target: { workOrderId: string; jobId: string | null; noteId: string }] }>()
+let seenId = ''
+
+/** What is on screen has been read, unless the page is in the background. */
+async function markSeen() {
+  const newest = messages.value[messages.value.length - 1]?.id
+  if (!newest || newest === seenId || document.visibilityState !== 'visible') return
+  try {
+    await messageService.seen(props.userId, newest)
+    seenId = newest
+    emit('read')
+  } catch {
+    // Stays unread; the next refresh tries again.
+  }
+}
 
 const messages = ref<ChatMessage[]>([])
 const jobs = ref<JobChoice[]>([])
@@ -42,7 +57,7 @@ function authorName(message: ChatMessage) {
 }
 
 /** True for what the user themselves wrote, shown on the other side. */
-const fromUser = (message: ChatMessage) => message.author?.id === props.user.id
+const fromUser = (message: ChatMessage) => message.author?.id === props.userId
 
 /**
  * Takes in the latest page. Older messages already loaded stay when the page joins on to them; when so much has
@@ -65,9 +80,10 @@ async function scrollToNewest() {
 
 async function load() {
   try {
-    const [page, choices] = await Promise.all([messageService.thread(props.user.id), messageService.jobs(props.user.id)])
+    const [page, choices] = await Promise.all([messageService.thread(props.userId), messageService.jobs(props.userId)])
     showLatest(page)
     jobs.value = choices
+    void markSeen()
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Couldn’t load the messages.'
   } finally {
@@ -82,7 +98,7 @@ async function loadOlder() {
   loadingOlder.value = true
   error.value = ''
   try {
-    const page = await messageService.thread(props.user.id, oldest)
+    const page = await messageService.thread(props.userId, oldest)
     // The list was replaced meanwhile, so this page no longer joins on to it.
     if (messages.value[0]?.id !== oldest) return
     // Keep what was being read where it is: the distance from the end doesn't change.
@@ -114,7 +130,7 @@ async function send() {
   sending.value = true
   error.value = ''
   try {
-    await messageService.send(props.user.id, draft.value, jobId.value, images.value)
+    await messageService.send(props.userId, draft.value, jobId.value, images.value)
     draft.value = ''
     images.value = []
     jobId.value = null
@@ -123,7 +139,7 @@ async function send() {
   } finally {
     sending.value = false
     try {
-      showLatest(await messageService.thread(props.user.id))
+      showLatest(await messageService.thread(props.userId))
       await scrollToNewest()
     } catch {
       // keep what is on screen; the error above, if any, is already shown
@@ -131,14 +147,33 @@ async function send() {
   }
 }
 
-onMounted(load)
+/** Picks up answers while the conversation is open, without moving someone who has scrolled back. */
+async function refresh() {
+  if (document.visibilityState !== 'visible' || loading.value || sending.value) return
+  const el = list.value
+  const atEnd = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 40
+  try {
+    showLatest(await messageService.thread(props.userId))
+    if (atEnd) await scrollToNewest()
+    await markSeen()
+  } catch {
+    // Keep what is on screen; the next poll tries again.
+  }
+}
+
+let timer: number | undefined
+onMounted(() => {
+  void load()
+  timer = window.setInterval(refresh, 30_000)
+})
+onBeforeUnmount(() => window.clearInterval(timer))
 </script>
 
 <template>
-  <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+  <section>
     <div class="mb-4">
-      <h2 class="m-0 text-lg tracking-[-.02em]">Messages</h2>
-      <p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Write to {{ userName(user) }} in the app. A message about a job is also added to that job’s notes and photos.</p>
+      <h2 class="m-0 text-lg tracking-[-.02em]">{{ name }}</h2>
+      <p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">A message about a job adds its photos to that job, not its words to the notes.</p>
     </div>
 
     <div v-if="loading" class="grid place-items-center py-8"><ProgressSpinner stroke-width="4" class="!h-8 !w-8" aria-label="Loading messages" /></div>
@@ -152,6 +187,8 @@ onMounted(load)
           <div class="max-w-[85%] rounded-2xl border px-3 py-2 text-sm" :class="fromUser(message) ? 'border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26]' : 'border-[#cfe0ff] dark:border-[#002466] bg-[#e8f0ff] dark:bg-[#081121]'">
             <p v-if="fromUser(message)" class="m-0 mb-1 text-xs font-bold text-[#0759d9] dark:text-[#3481f8]">{{ authorName(message) }}</p>
             <p v-if="message.jobId" class="m-0 mb-1 text-xs font-bold text-[#0759d9] dark:text-[#3481f8]">Job {{ message.jobNum }}</p>
+            <button v-if="message.noteId && message.workOrderId" type="button" class="m-0 mb-1 flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold text-[#0759d9] dark:text-[#3481f8] hover:underline" @click="emit('openNote', { workOrderId: message.workOrderId, jobId: message.jobId ?? null, noteId: message.noteId })"><i class="pi pi-comment text-xs" />View job note</button>
+            <p v-else-if="message.noteId" class="m-0 mb-1 text-xs text-[#8a93a5] dark:text-[#717c91]">Copied from a job note</p>
             <p class="m-0 break-words whitespace-pre-wrap">{{ message.data }}</p>
             <a v-for="photo in message.attachments" :key="photo.id" :href="photo.data" target="_blank" rel="noopener">
               <img :src="photo.data" alt="Message photo" loading="lazy" decoding="async" class="mt-2 h-48 w-64 max-w-full rounded-lg bg-[#eef1f6] dark:bg-[#12151a] object-contain" />

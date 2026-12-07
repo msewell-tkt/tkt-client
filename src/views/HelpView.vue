@@ -53,7 +53,7 @@ const guides = [
   { id: 'jobs', label: 'Jobs', icon: 'pi-briefcase', title: 'Using the jobs page', intro: 'Find any job, sort and filter the list, open work orders and change statuses in bulk.' },
   { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill, including with QuickBooks.' },
   { id: 'quickbooks', label: 'QuickBooks', icon: 'pi-dollar', title: 'QuickBooks Online', intro: 'How invoicing through QuickBooks works, how to set it up and how to send jobs.' },
-  { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access, message people and manage who can sign in.' },
+  { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access and manage who can sign in.' },
   { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, user types and your own text message settings.' },
 ] as const
 type GuideId = (typeof guides)[number]['id']

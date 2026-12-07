@@ -8,7 +8,7 @@ const sections: GuideSection[] = [
   { id: 'invite', title: 'Inviting users', icon: 'pi-user-plus' },
   { id: 'profile', title: 'A user’s page', icon: 'pi-id-card' },
   { id: 'access', title: 'Roles, properties and user types', icon: 'pi-shield' },
-  { id: 'messages', title: 'Text messages', icon: 'pi-comments' },
+  { id: 'messages', title: 'Messages', icon: 'pi-comments' },
   { id: 'primary', title: 'Primary user', icon: 'pi-star' },
   { id: 'remove', title: 'Archiving and removing', icon: 'pi-user-minus' },
 ]
@@ -57,13 +57,15 @@ const sections: GuideSection[] = [
     </template>
 
     <template #messages>
-      <p>The <strong>Messages</strong> panel on a user’s page is your conversation with them. Admins and Dispatchers can use it.</p>
+      <p>Messages live in the inbox: the <i class="pi pi-bell text-xs" /> bell in the top bar. Admins and Dispatchers can use it.</p>
       <ol>
+        <li>Click <strong>New message</strong> and choose who it’s <strong>to</strong>.</li>
         <li>Type your message and add photos if needed.</li>
-        <li>Optionally choose the open job it’s <strong>about</strong>. The message and photos are then also copied into that job’s notes and attachments.</li>
+        <li>Optionally choose the open job it’s <strong>about</strong>. The photos are then also added to that job’s attachments. The message itself is not added to the job’s notes.</li>
         <li>Click <strong>Send</strong>.</li>
       </ol>
-      <p>Their replies appear here, and in the inbox for Admins and Dispatchers. Click <strong>Load older messages</strong> to see further back.</p>
+      <p>A technician can also copy a job note to you when they save it. That message shows <strong>View job note</strong>, which opens the work order on that job’s Notes tab with the note highlighted.</p>
+      <p>The inbox’s <strong>Messages</strong> tab lists every conversation with its latest message, newest first. Click one to read it and reply. Click <strong>Load older messages</strong> to see further back.</p>
       <h3>Text message opt-in</h3>
       <p>People only get text messages if they opted in. Their choice shows under <strong>Account → Text messages</strong>. If someone asks to stop, click <strong>Opt out</strong> there. Only the person can opt themselves back in, from the <i class="pi pi-comments text-xs" /> button in the top bar.</p>
     </template>
