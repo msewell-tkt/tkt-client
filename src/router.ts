@@ -69,6 +69,12 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
+      path: '/settings/quickbooks',
+      name: 'quickbooks',
+      component: () => import('./views/QuickBooksView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
       path: '/tenants',
       name: 'tenants',
       component: () => import('./views/TenantsView.vue'),

@@ -13,7 +13,7 @@ onMounted(async () => {
 <template>
   <nav v-if="admin" class="mb-6 flex gap-1 border-b border-[#e4e7ee] dark:border-[#272e3f]" aria-label="Settings">
     <RouterLink
-      v-for="item in [{ to: '/settings', label: 'General' }, { to: '/settings/user-types', label: 'User Types' }]"
+      v-for="item in [{ to: '/settings', label: 'General' }, { to: '/settings/user-types', label: 'User Types' }, { to: '/settings/quickbooks', label: 'QuickBooks' }]"
       :key="item.to"
       :to="item.to"
       class="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-[#667085] dark:text-[#7f889d]"

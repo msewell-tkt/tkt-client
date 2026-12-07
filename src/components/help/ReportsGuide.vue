@@ -38,7 +38,8 @@ const sections: GuideSection[] = [
         <li><strong>Bill</strong> for each job is its list price plus the list prices of its extras; <strong>Cost</strong> is worked out the same way. Each property shows its own subtotal.</li>
         <li><strong>Waiting</strong> is how many days since the job became Ready to Bill. Jobs waiting more than 7 days are shown in orange.</li>
       </ul>
-      <p>To invoice:</p>
+      <p>If an Admin has connected QuickBooks Online, tick the jobs, click <strong>Send to QuickBooks</strong> and confirm. One invoice is made per property and the jobs change to Invoiced. Any that couldn’t be sent are listed with the reason.</p>
+      <p>To invoice another way:</p>
       <ol>
         <li>Tick the jobs you’re billing, or tick a property’s box to select all of its jobs.</li>
         <li>Click <strong>Export selected</strong> to download them as a spreadsheet (CSV) for your invoicing system. With nothing ticked, <strong>Export all</strong> downloads every job in the report.</li>

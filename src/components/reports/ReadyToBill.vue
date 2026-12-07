@@ -6,9 +6,13 @@ import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
+import { RouterLink } from 'vue-router'
 import WorkOrderDrawer from '../WorkOrderDrawer.vue'
 import { propertyService, type Property } from '../../services/PropertyService'
 import { reportService, type ReadyJob, type ReadyToBillReport } from '../../services/ReportService'
+import { quickBooksService, QUICKBOOKS_MAX_JOBS, type QuickBooksStatus } from '../../services/QuickBooksService'
+import { hasAdminRole } from '../../constants/roles'
+import { loadSession } from '../../session'
 import { workOrderService } from '../../services/WorkOrderService'
 import { formatDate, formatTimestamp, money } from '../../utils/workOrderFormat'
 import { persistedRef } from '../../utils/persistedRef'
@@ -16,7 +20,8 @@ import { StatusEnum } from '../../constants/jobStatus'
 
 /**
  * Ready to Bill jobs by property with what to bill for each (its price plus its extras'), from
- * `GET /api/reports/ready-to-bill`. The office ticks jobs to export them for invoicing and to mark them Invoiced.
+ * `GET /api/reports/ready-to-bill`. The office ticks jobs to send them to QuickBooks,
+ * export them for invoicing, or mark them Invoiced.
  */
 
 /** Jobs waiting longer than this many days are shown in orange. */
@@ -39,6 +44,15 @@ const selected = ref<Set<string>>(new Set())
 const invoiceDialogOpen = ref(false)
 const invoicing = ref(false)
 const invoiceError = ref('')
+
+/** Null until loaded, and when it can't be: the button is then left out. */
+const quickBooks = ref<QuickBooksStatus | null>(null)
+const admin = ref(false)
+const sendDialogOpen = ref(false)
+const sending = ref(false)
+const sendError = ref('')
+/** One line for each group of jobs the last send could not invoice. */
+const sendFailures = ref<string[]>([])
 
 const drawerOpen = ref(false)
 const editingId = ref<string | null>(null)
@@ -64,6 +78,8 @@ async function load() {
 }
 
 onMounted(() => {
+  void quickBooksService.status().then((status) => { quickBooks.value = status }).catch(() => {})
+  void loadSession().then((session) => { admin.value = hasAdminRole(session.roles) }).catch(() => {})
   void propertyService.list().then((view) => { properties.value = view.properties }).catch(() => {}).then(() => {
     if (propertyFilter.value !== ALL_PROPERTIES && !properties.value.some((item) => item.name === propertyFilter.value)) propertyFilter.value = ALL_PROPERTIES
     return load()
@@ -151,6 +167,39 @@ async function markInvoiced() {
   }
 }
 
+const canSend = computed(() => !!quickBooks.value?.available && quickBooks.value.connected)
+
+function openSendDialog() {
+  sendError.value = ''
+  sendDialogOpen.value = true
+}
+
+async function sendToQuickBooks() {
+  const jobs = selectedJobs.value
+  if (!jobs.length || jobs.length > QUICKBOOKS_MAX_JOBS) return
+  sending.value = true
+  sendError.value = ''
+  notice.value = ''
+  sendFailures.value = []
+  // named before the reload, which drops jobs that have left the report
+  const names = new Map(allJobs.value.map((job) => [job.id, `WO #${job.workOrder?.num || '—'} job #${job.num || '—'}`]))
+  try {
+    const { invoices, failures } = await quickBooksService.send(jobs.map((job) => job.id))
+    if (invoices.length) {
+      const numbers = invoices.map((invoice) => invoice.docNumber || invoice.quickBooksId).join(', ')
+      notice.value = `Created QuickBooks invoice${invoices.length === 1 ? '' : 's'} ${numbers}.`
+    }
+    sendFailures.value = failures.map((failure) => `${failure.jobIds.map((id) => names.get(id) ?? 'A job no longer listed').join(', ')}: ${failure.message}`)
+    sendDialogOpen.value = false
+  } catch (reason) {
+    sendError.value = reason instanceof Error ? reason.message : 'Unable to send the jobs to QuickBooks.'
+  } finally {
+    // some jobs may be invoiced even when the request failed; those left stay ticked
+    await load()
+    sending.value = false
+  }
+}
+
 /** A CSV cell: quoted, and a leading = + - @ neutralised so a spreadsheet won't run it as a formula. */
 function csvCell(value: string | number | null | undefined) {
   let text = value === null || value === undefined ? '' : String(value)
@@ -191,13 +240,17 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
 <template>
   <div class="flex flex-col gap-5">
     <div class="flex items-center gap-3 max-[680px]:flex-col max-[680px]:items-stretch">
-      <p class="m-0 flex-1 text-[.84rem] text-[#717b8f] dark:text-[#8c94a5]">Jobs waiting to be invoiced, by property. Tick jobs to export them or mark them Invoiced.</p>
+      <p class="m-0 flex-1 text-[.84rem] text-[#717b8f] dark:text-[#8c94a5]">Jobs waiting to be invoiced, by property. Tick jobs to invoice, export or mark them Invoiced.</p>
       <Select v-model="propertyFilter" :options="propertyOptions" class="w-60 max-[680px]:w-full" aria-label="Filter by property" />
       <Button type="button" icon="pi pi-refresh" severity="secondary" outlined :loading="loading" aria-label="Refresh report" title="Refresh" @click="load" />
     </div>
 
     <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
     <Message v-if="notice" severity="success" closable @close="notice = ''">{{ notice }}</Message>
+    <Message v-if="sendFailures.length" severity="warn" closable @close="sendFailures = []">
+      <strong>Not sent to QuickBooks</strong>
+      <span v-for="failure in sendFailures" :key="failure" class="block">{{ failure }}</span>
+    </Message>
 
     <div v-if="loading && !report" class="grid min-h-64 place-items-center" role="status" aria-label="Loading report"><ProgressSpinner stroke-width="4" class="!h-10 !w-10" /></div>
 
@@ -214,9 +267,13 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
       <div class="sticky top-2 z-10 flex items-center gap-3 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26]/95 px-5 py-3 shadow-[0_12px_35px_rgba(30,41,75,.06)] backdrop-blur max-[560px]:flex-wrap" role="region" aria-label="Selected jobs">
         <span class="flex-1 text-[.85rem] text-[#5f687b] dark:text-[#8890a3]" aria-live="polite"><template v-if="selectedJobs.length"><strong class="text-[#293246] dark:text-[#b6c0d4]">{{ selectedJobs.length }} selected</strong> · {{ money(selectedTotal) }}</template><template v-else>No jobs selected</template></span>
         <Button type="button" icon="pi pi-download" :label="selectedJobs.length ? 'Export selected' : 'Export all'" size="small" severity="secondary" outlined :disabled="!allJobs.length" @click="exportCsv" />
+        <Button v-if="canSend" type="button" icon="pi pi-send" label="Send to QuickBooks" size="small" :disabled="!selectedJobs.length || !quickBooks?.itemId || selectedJobs.length > QUICKBOOKS_MAX_JOBS" @click="openSendDialog" />
         <Button type="button" icon="pi pi-check" label="Mark Invoiced" size="small" :disabled="!selectedJobs.length" @click="openInvoiceDialog" />
         <Button v-if="selectedJobs.length" type="button" label="Clear" size="small" severity="secondary" text @click="selected = new Set()" />
       </div>
+
+      <p v-if="canSend && !quickBooks?.itemId" class="m-0 text-[.8rem] text-[#c2410c] dark:text-[#f26329]">Before sending to QuickBooks, <RouterLink v-if="admin" to="/settings/quickbooks" class="underline">choose a product or service</RouterLink><template v-else>an Admin must choose a product or service</template>.</p>
+      <p v-else-if="canSend && selectedJobs.length > QUICKBOOKS_MAX_JOBS" class="m-0 text-[.8rem] text-[#c2410c] dark:text-[#f26329]">QuickBooks takes up to {{ QUICKBOOKS_MAX_JOBS }} jobs at a time.</p>
 
       <section v-for="group in groups" :key="group.property.id" class="overflow-hidden rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">
         <header class="flex items-center gap-3 border-b border-[#e8ebf1] dark:border-[#272f3f] px-5 py-3.5">
@@ -252,6 +309,17 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
         <div class="flex justify-end gap-2">
           <Button type="button" label="Cancel" severity="secondary" text :disabled="invoicing" @click="invoiceDialogOpen = false" />
           <Button type="submit" label="Mark Invoiced" :loading="invoicing" />
+        </div>
+      </form>
+    </Dialog>
+
+    <Dialog v-model:visible="sendDialogOpen" modal header="Send to QuickBooks" class="w-[min(28rem,calc(100vw-2rem))]" :closable="!sending" :close-on-escape="!sending">
+      <form class="flex flex-col gap-4" @submit.prevent="sendToQuickBooks">
+        <p class="m-0 text-sm text-[#5f687b] dark:text-[#8890a3]">Invoice {{ selectedJobs.length }} job{{ selectedJobs.length === 1 ? '' : 's' }} totalling <strong class="text-[#293246] dark:text-[#b6c0d4]">{{ money(selectedTotal) }}</strong> in {{ quickBooks?.companyName || 'QuickBooks' }}? One invoice is made per property, and the jobs are marked Invoiced.</p>
+        <Message v-if="sendError" severity="error" :closable="false">{{ sendError }}</Message>
+        <div class="flex justify-end gap-2">
+          <Button type="button" label="Cancel" severity="secondary" text :disabled="sending" @click="sendDialogOpen = false" />
+          <Button type="submit" label="Send" :loading="sending" />
         </div>
       </form>
     </Dialog>
