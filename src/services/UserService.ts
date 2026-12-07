@@ -12,6 +12,31 @@ export interface UserType {
   order: number
 }
 
+/** Every editable column of a user, as a Super Admin sees it (`GET /users/{id}/record`). The PIN is never sent. */
+export interface UserRecord {
+  email: string
+  firstName: string
+  lastName: string
+  phone?: string | null
+  address?: string | null
+  address2?: string | null
+  city?: string | null
+  state?: string | null
+  postal?: string | null
+  color?: string | null
+  image?: string | null
+  valid: boolean
+  archived: boolean
+  lastLogin?: string | null
+  termsAcceptedAt?: string | null
+  smsTransactional: boolean
+  smsConsentAt?: string | null
+  pinExpiresAt?: string | null
+}
+
+/** Changes to a `UserRecord`; an empty string clears an optional field. `pin` sets a new PIN. */
+export type UserRecordChanges = Partial<Record<keyof UserRecord | 'pin', string | boolean>>
+
 /** A property a user is linked to (only the fields the client reads). */
 export interface UserProperty {
   id: string
@@ -49,6 +74,16 @@ class UserService extends BaseApiService {
     // The consent fields are the user's own; an admin can only opt them out, with `optOutOfTextMessages`.
     const { roles: _roles, termsAcceptedAt: _terms, smsTransactional: _sms, smsConsentAt: _consent, ...profile } = user
     return this.data<User>(await this.post(`/users/${user.id}`, profile), 'Unable to save the user.')
+  }
+
+  /** Super Admin only. */
+  async record(userId: string): Promise<UserRecord> {
+    return this.data<UserRecord>(await this.get(`/users/${userId}/record`), 'Couldn’t load the user.')
+  }
+
+  /** Super Admin only. */
+  async updateRecord(userId: string, changes: UserRecordChanges): Promise<UserRecord> {
+    return this.data<UserRecord>(await this.post(`/users/${userId}/record`, changes), 'Unable to save the user.')
   }
 
   /** Opts the user out of transactional text messages, as an admin does when they ask (`POST /users/{id}`). */

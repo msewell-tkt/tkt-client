@@ -11,7 +11,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import ColorPicker from 'primevue/colorpicker'
 import AppHeader from '../components/AppHeader.vue'
-import { hasAdminRole, INVITE_ROLES, MOBILE_ROLES, ROLES, type RoleEnum } from '../constants/roles'
+import { hasAdminRole, INVITE_ROLES, MOBILE_ROLES, type RoleEnum } from '../constants/roles'
 import { userColor, userInitials, userName, userRoleNames, userStatus, ROW_COLORS, suggestRowColor, type User, type UserStatus } from '../services/User'
 import { invitationService, type InvitationResult, type InvitationStatus } from '../services/InvitationService'
 import { userService } from '../services/UserService'
@@ -33,7 +33,9 @@ const statuses: Array<'All statuses' | UserStatus> = ['All statuses', 'Active', 
 const showingArchived = computed(() => statusFilter.value === 'Archived')
 /** The users the list works from: the archived ones only when that filter is chosen. */
 const shown = computed(() => (showingArchived.value ? archivedUsers.value ?? [] : users.value))
-const roles = ['All roles', ...ROLES]
+/** Super Admin is a platform account, not one of the workspace's roles, so the filter leaves it out. */
+const roles = ['All roles', ...INVITE_ROLES]
+if (!roles.includes(roleFilter.value)) roleFilter.value = 'All roles'
 
 async function load() {
   loading.value = true

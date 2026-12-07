@@ -8,8 +8,8 @@ import type { User } from './User'
 export interface TenantSummary {
   id: string
   name: string
-  /** When the logo was set; null when the tenant has none. */
-  logoUpdated?: string | null
+  /** The logo's storage URL, new with every upload; null when the tenant has none. */
+  logo?: string | null
 }
 
 /** The biggest logo the API accepts, and the types it accepts. */
@@ -25,6 +25,23 @@ export interface TenantDetail extends TenantSummary {
   primaryUserId?: string | null
   /** IANA time zone such as `America/New_York`; all of the tenant's times are shown in it. */
   timeZone?: string
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  /** When the trial-ending reminder check was settled; null until then. */
+  trialReminderAt?: string | null
+}
+
+/** What `update` can change. An empty string clears an optional field. */
+export interface TenantChanges {
+  name?: string
+  archived?: boolean
+  timeZone?: string
+  primaryUserId?: string
+  stripeCustomerId?: string
+  stripeSubscriptionId?: string
+  /** The logo's storage URL. */
+  image?: string
+  trialReminderAt?: string
 }
 
 class TenantService extends BaseApiService {
@@ -45,7 +62,7 @@ class TenantService extends BaseApiService {
 
   /**
    * Where the tenant's logo image is served (anonymous, so it also works on the login page). `version` (the logo's
-   * `logoUpdated`) makes the browser fetch a new image right after an upload instead of reusing the old one.
+   * `logo`) makes the browser fetch a new image right after an upload instead of reusing the old one.
    */
   logoUrl(tenantId: string, version?: string | null): string {
     return this.url(`/public/tenants/${tenantId}/logo${version ? `?v=${encodeURIComponent(version)}` : ''}`)
@@ -62,8 +79,8 @@ class TenantService extends BaseApiService {
     return this.data<TenantDetail>(await this.delete(`/tenants/${tenantId}/logo`), 'Unable to remove the logo.')
   }
 
-  /** Changes the tenant's name, archived flag and/or time zone (`POST /tenants/{id}`). Super Admin only. */
-  async update(tenantId: string, changes: { name?: string; archived?: boolean; timeZone?: string }): Promise<TenantDetail> {
+  /** Changes any of the tenant's fields but its ID and timestamps (`POST /tenants/{id}`). Super Admin only. */
+  async update(tenantId: string, changes: TenantChanges): Promise<TenantDetail> {
     return this.data<TenantDetail>(await this.post(`/tenants/${tenantId}`, changes), 'Unable to save the workspace.')
   }
 

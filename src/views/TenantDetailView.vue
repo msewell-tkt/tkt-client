@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
+import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
@@ -13,9 +15,9 @@ import AppHeader from '../components/AppHeader.vue'
 import TenantLogo from '../components/TenantLogo.vue'
 import TimeZoneSelect from '../components/TimeZoneSelect.vue'
 import { INVITE_ROLES, MOBILE_ROLES, type RoleEnum } from '../constants/roles'
-import { setTenantTimeZone } from '../utils/timeZone'
+import { fromWallDate, setTenantTimeZone, toWallDate } from '../utils/timeZone'
 import { loadSession } from '../session'
-import { LOGO_TYPES, MAX_LOGO_BYTES, tenantService, type TenantDetail } from '../services/TenantService'
+import { LOGO_TYPES, MAX_LOGO_BYTES, tenantService, type TenantChanges, type TenantDetail } from '../services/TenantService'
 import { userService } from '../services/UserService'
 import type { PrimaryUser } from '../services/BillingService'
 import type { InvitationResult, InvitationStatus } from '../services/InvitationService'
@@ -138,27 +140,54 @@ async function removeLogo() {
 // Edit and archive
 const editOpen = ref(false)
 const archiveOpen = ref(false)
-const nameDraft = ref('')
-const zoneDraft = ref('')
-const edited = computed(() => nameDraft.value.trim() !== tenant.value?.name || zoneDraft.value !== tenant.value?.timeZone)
+
+/** The edit form. Empty strings stand for fields with no value. */
+function draftOf(source: TenantDetail | null) {
+  return {
+    name: source?.name ?? '',
+    timeZone: source?.timeZone ?? '',
+    archived: source?.archived ?? false,
+    primaryUserId: source?.primaryUserId ?? '',
+    stripeCustomerId: source?.stripeCustomerId ?? '',
+    stripeSubscriptionId: source?.stripeSubscriptionId ?? '',
+    image: source?.logo ?? '',
+  }
+}
+const draft = ref(draftOf(null))
+const reminderDraft = ref<Date | null>(null)
+let reminderOpened: number | undefined
+
+/** Only the fields that differ from the tenant, so saving never overwrites what wasn't touched. */
+const changes = computed<TenantChanges>(() => {
+  const before = draftOf(tenant.value)
+  const result: Record<string, string | boolean> = {}
+  for (const key of Object.keys(before) as (keyof typeof before)[]) {
+    const value = draft.value[key]
+    const next = typeof value === 'string' ? value.trim() : value
+    if (next !== before[key]) result[key] = next
+  }
+  // The picker drops seconds, so compare with what it was given rather than with the stored instant.
+  if (reminderDraft.value?.getTime() !== reminderOpened) result.trialReminderAt = fromWallDate(reminderDraft.value)?.toISOString() ?? ''
+  return result
+})
+const canSave = computed(() => !!draft.value.name.trim() && Object.keys(changes.value).length > 0)
+const primaryOptions = computed(() => users.value.filter(canBePrimaryUser).map((user) => ({ id: user.id, label: `${userName(user) || user.email} (${user.email})` })))
 
 function saveEdit() {
-  if (!nameDraft.value.trim() || !edited.value) return
-  const changes: { name?: string; timeZone?: string } = {}
-  if (nameDraft.value.trim() !== tenant.value?.name) changes.name = nameDraft.value
-  if (zoneDraft.value && zoneDraft.value !== tenant.value?.timeZone) changes.timeZone = zoneDraft.value
-  return saveTenant(changes)
+  if (!canSave.value) return
+  return saveTenant(changes.value)
 }
 
 function openEdit() {
-  nameDraft.value = tenant.value?.name ?? ''
-  zoneDraft.value = tenant.value?.timeZone ?? ''
+  draft.value = draftOf(tenant.value)
+  reminderDraft.value = toWallDate(tenant.value?.trialReminderAt ? new Date(tenant.value.trialReminderAt) : null)
+  reminderOpened = reminderDraft.value?.getTime()
   actionError.value = ''
   editOpen.value = true
 }
 
 /** Saves a change to the tenant and keeps the page's user count (it is not part of the response's users). */
-async function saveTenant(changes: { name?: string; archived?: boolean; timeZone?: string }) {
+async function saveTenant(changes: TenantChanges) {
   if (busy.value) return
   busy.value = true
   actionError.value = ''
@@ -245,7 +274,7 @@ async function removeUser() {
 
         <section class="mb-5 flex items-center gap-5 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)] max-[560px]:flex-col max-[560px]:items-start">
           <div class="relative grid h-20 w-40 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-[#d5dae6] dark:border-[#262e40] bg-[#f6f7fb] dark:bg-[#0e0f16] text-[#8a93a5] dark:text-[#717c91]">
-            <TenantLogo v-if="tenant.logoUpdated" :tenant-id="tenant.id" :version="tenant.logoUpdated" :alt="`${tenant.name} logo`" img-class="absolute inset-0 h-full w-full object-contain p-2">
+            <TenantLogo v-if="tenant.logo" :tenant-id="tenant.id" :version="tenant.logo" :alt="`${tenant.name} logo`" img-class="absolute inset-0 h-full w-full object-contain p-2">
               <i class="pi pi-image text-2xl" />
             </TenantLogo>
             <i v-else class="pi pi-image text-2xl" />
@@ -254,8 +283,8 @@ async function removeUser() {
             <div><h2 class="m-0 text-base">Logo</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Shown in the app header and on the sign-in page. PNG, JPEG, GIF or WebP, up to {{ MAX_LOGO_BYTES / 1024 }} KB.</p></div>
             <div class="flex flex-wrap gap-2">
               <input ref="logoInput" type="file" :accept="LOGO_TYPES.join(',')" class="hidden" @change="chooseLogo">
-              <Button :label="tenant.logoUpdated ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" :loading="busy" @click="logoInput?.click()" />
-              <Button v-if="tenant.logoUpdated" label="Remove" icon="pi pi-trash" severity="danger" text size="small" :disabled="busy" @click="removeLogo" />
+              <Button :label="tenant.logo ? 'Replace logo' : 'Upload logo'" icon="pi pi-upload" severity="secondary" outlined size="small" :loading="busy" @click="logoInput?.click()" />
+              <Button v-if="tenant.logo" label="Remove" icon="pi pi-trash" severity="danger" text size="small" :disabled="busy" @click="removeLogo" />
             </div>
           </div>
         </section>
@@ -292,14 +321,33 @@ async function removeUser() {
 
       <Dialog v-model:visible="editOpen" modal header="Edit tenant" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
         <form class="grid gap-4" @submit.prevent="saveEdit">
-          <label class="grid gap-1 text-sm font-semibold">Name<InputText v-model="nameDraft" maxlength="45" autocomplete="off" required /></label>
-          <label class="grid gap-1 text-sm font-semibold">Time zone<TimeZoneSelect v-model="zoneDraft" /></label>
+          <label class="grid gap-1 text-sm font-semibold">ID<InputText :model-value="tenantId" readonly class="font-mono" /></label>
+          <label class="grid gap-1 text-sm font-semibold">Name<InputText v-model="draft.name" maxlength="45" autocomplete="off" required /></label>
+          <label class="grid gap-1 text-sm font-semibold">Time zone<TimeZoneSelect v-model="draft.timeZone" /></label>
+          <label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="draft.archived" binary :disabled="isCurrentTenant" />Archived</label>
+          <label class="grid gap-1 text-sm font-semibold">Primary user
+            <Select v-model="draft.primaryUserId" :options="primaryOptions" option-label="label" option-value="id" placeholder="None" class="w-full" />
+            <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">The billing contact; only active Admins can be chosen.</span>
+          </label>
+          <label class="grid gap-1 text-sm font-semibold">Stripe customer ID<InputText v-model="draft.stripeCustomerId" maxlength="64" autocomplete="off" class="font-mono" /></label>
+          <label class="grid gap-1 text-sm font-semibold">Stripe subscription ID
+            <InputText v-model="draft.stripeSubscriptionId" maxlength="64" autocomplete="off" class="font-mono" />
+            <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">If cleared on an active tenant, the nightly billing sync starts a new trial.</span>
+          </label>
+          <label class="grid gap-1 text-sm font-semibold">Trial reminder settled at
+            <DatePicker v-model="reminderDraft" show-time hour-format="12" show-button-bar class="w-full" />
+            <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">Clear it to have the trial reminder checked again.</span>
+          </label>
+          <label class="grid gap-1 text-sm font-semibold">Logo URL
+            <InputText v-model="draft.image" maxlength="256" autocomplete="off" />
+            <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">Must be one of this tenant’s logo files. To use a new image, upload it from the tenant page.</span>
+          </label>
           <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
         </form>
         <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
         <template #footer>
           <Button label="Cancel" severity="secondary" text :disabled="busy" @click="editOpen = false" />
-          <Button label="Save" icon="pi pi-check" :loading="busy" :disabled="!nameDraft.trim() || !edited" @click="saveEdit" />
+          <Button label="Save" icon="pi pi-check" :loading="busy" :disabled="!canSave" @click="saveEdit" />
         </template>
       </Dialog>
 

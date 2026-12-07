@@ -15,9 +15,10 @@ import { propertyService } from '../services/PropertyService'
 import { billingService } from '../services/BillingService'
 import { dashboardService } from '../services/DashboardService'
 import { tenantService, type TenantSummary } from '../services/TenantService'
-import { userService, type UserProperty, type UserType } from '../services/UserService'
+import { userService, type UserProperty, type UserRecord, type UserType } from '../services/UserService'
 import { formatTimestamp } from '../utils/workOrderFormat'
 import MessagesPanel from './MessagesPanel.vue'
+import UserRecordDialog from './UserRecordDialog.vue'
 
 /** One user of the workspace and everything an admin can change about them. Give it a `key` to switch users. */
 const props = defineProps<{ userId: string }>()
@@ -32,6 +33,7 @@ const userTypes = ref<UserType[]>([])
 const allTenants = ref<TenantSummary[]>([])
 const userTenants = ref<TenantSummary[]>([])
 const currentTenantId = ref('')
+const currentUserId = ref('')
 /** The tenant's primary user, its billing contact. */
 const primaryUserId = ref<string | null>(null)
 const isSuperAdmin = ref(false)
@@ -47,6 +49,7 @@ onMounted(async () => {
     const session = await dashboardService.load()
     isSuperAdmin.value = session.roles.includes(RoleEnum.SUPER_ADMIN)
     currentTenantId.value = session.tid
+    currentUserId.value = session.id
     const found = (await userService.list()).find(matches) ?? (await userService.list(true)).find(matches) ?? null
     user.value = found
     if (!found) return
@@ -203,17 +206,33 @@ async function removeUser() {
   removeOpen.value = false
 }
 
-const PROFILE_FIELDS = ['firstName', 'lastName', 'phone', 'mobile', 'address', 'address2', 'city', 'state', 'postal'] as const
+const PROFILE_FIELDS = ['firstName', 'lastName', 'phone', 'address', 'address2', 'city', 'state', 'postal'] as const
 type ProfileForm = Record<(typeof PROFILE_FIELDS)[number], string>
 
 const editOpen = ref(false)
 const active = ref(false)
 const archiveOpen = ref(false)
-const form = ref<ProfileForm>({ firstName: '', lastName: '', phone: '', mobile: '', address: '', address2: '', city: '', state: '', postal: '' })
+const form = ref<ProfileForm>({ firstName: '', lastName: '', phone: '', address: '', address2: '', city: '', state: '', postal: '' })
+
+const recordOpen = ref(false)
+
+/** The record has `null`s left out, so start from empty values to drop what was cleared. */
+async function recordSaved(record: UserRecord) {
+  const current = user.value
+  if (!current) return
+  const empty = { phone: null, address: null, address2: null, city: null, state: null, postal: null, color: null, image: null, lastLogin: null, termsAcceptedAt: null, smsConsentAt: null }
+  Object.assign(current, empty, record)
+  recordOpen.value = false
+  await refreshPrimary()
+}
 
 function openEdit() {
   const current = user.value
   if (!current) return
+  if (isSuperAdmin.value) {
+    recordOpen.value = true
+    return
+  }
   form.value = Object.fromEntries(PROFILE_FIELDS.map((field) => [field, current[field] ?? ''])) as ProfileForm
   active.value = Boolean(current.valid)
   actionError.value = ''
@@ -277,13 +296,12 @@ function statusSeverity(value: UserStatus) {
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last name</dt><dd class="m-0 font-semibold">{{ user.lastName || '—' }}</dd></div>
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Email address</dt><dd class="m-0 font-semibold break-all">{{ user.email || '—' }}</dd></div>
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Phone</dt><dd class="m-0 font-semibold">{{ user.phone || '—' }}</dd></div>
-              <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Mobile</dt><dd class="m-0 font-semibold">{{ user.mobile || '—' }}</dd></div>
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Address</dt><dd class="m-0 font-semibold"><template v-if="addressLines.length"><span v-for="line in addressLines" :key="line" class="block">{{ line }}</span></template><template v-else>—</template></dd></div>
             </dl>
           </section>
 
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">What this user can do in your workspace.</p></div>
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">What this user can do in your workspace. Super Admin gives access to every workspace.</p></div>
             <MultiSelect v-model="userRoles" :options="roleOptions" option-label="name" option-value="name" option-disabled="locked" display="chip" placeholder="No roles assigned" class="w-full" :disabled="busy" />
           </section>
 
@@ -297,7 +315,7 @@ function statusSeverity(value: UserStatus) {
           </section>
 
           <section v-if="isSuperAdmin" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Workspaces</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Every workspace this user can sign in to. Use “Remove from workspace” to leave this one. Roles in another workspace are set from within it.</p></div>
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Workspaces</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The workspaces this user belongs to. A Super Admin can sign in to any workspace without belonging to it. Use “Remove from workspace” to leave this one. Roles in another workspace are set from within it.</p></div>
             <MultiSelect v-model="tenantIds" :options="tenantOptions" option-label="name" option-value="id" option-disabled="locked" display="chip" filter placeholder="No workspaces" class="w-full" :disabled="busy" />
           </section>
 
@@ -339,7 +357,6 @@ function statusSeverity(value: UserStatus) {
         <label class="grid gap-1 text-sm font-semibold">First name<InputText v-model="form.firstName" autocomplete="off" /></label>
         <label class="grid gap-1 text-sm font-semibold">Last name<InputText v-model="form.lastName" autocomplete="off" /></label>
         <label class="grid gap-1 text-sm font-semibold">Phone<InputText v-model="form.phone" type="tel" autocomplete="off" /></label>
-        <label class="grid gap-1 text-sm font-semibold">Mobile<InputText v-model="form.mobile" type="tel" autocomplete="off" /></label>
         <label class="col-span-full grid gap-1 text-sm font-semibold">Address<InputText v-model="form.address" autocomplete="off" /></label>
         <label class="col-span-full grid gap-1 text-sm font-semibold">Address line 2<InputText v-model="form.address2" autocomplete="off" /></label>
         <label class="grid gap-1 text-sm font-semibold">City<InputText v-model="form.city" autocomplete="off" /></label>
@@ -353,6 +370,8 @@ function statusSeverity(value: UserStatus) {
       <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
       <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="editOpen = false" /><Button label="Save" :loading="busy" @click="saveProfile" /></template>
     </Dialog>
+
+    <UserRecordDialog v-if="recordOpen && user" :user-id="user.id" :is-self="user.id === currentUserId" @saved="recordSaved" @close="recordOpen = false" />
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive user?" :style="{ width: '28rem' }">
       <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ user ? userName(user) : '' }}</strong> will no longer be able to sign in. Their roles and property links are kept, and you can restore them from the Archived filter on the users list.</p>

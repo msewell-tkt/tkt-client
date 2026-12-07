@@ -9,7 +9,7 @@ import { tenantService } from '../services/TenantService'
 
 const props = defineProps<{
   tenantId: string
-  /** The logo's `logoUpdated`, when known, so a fresh upload is not served from the browser cache. */
+  /** The logo's `logo`, when known, so a fresh upload is not served from the browser cache. */
   version?: string | null
   alt: string
   imgClass?: string

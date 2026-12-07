@@ -48,10 +48,10 @@ const sections: GuideSection[] = [
 
     <template #access>
       <ul>
-        <li><strong>Roles</strong>: what the user can do. A user can have several. Only a Super Admin can give the Super Admin role.</li>
+        <li><strong>Roles</strong>: what the user can do. A user can have several. Only a Super Admin can give the Super Admin role, which gives access to every workspace.</li>
         <li><strong>Properties</strong>: the properties the user is linked to. Link Property Managers to the properties they manage, and Technicians to the sites they work at.</li>
         <li><strong>User types</strong>: the scheduling groups the user belongs to, such as “Painters”. The scheduler’s type filter uses them.</li>
-        <li><strong>Workspaces</strong> (Super Admins only): every workspace the user can sign in to. Roles in another workspace are set from within that workspace.</li>
+        <li><strong>Workspaces</strong> (Super Admins only): the workspaces the user belongs to (a Super Admin can sign in to any without belonging). Roles in another workspace are set from within that workspace.</li>
       </ul>
       <p>See <strong>Getting started → Set up your users</strong> for what each role is for.</p>
     </template>
