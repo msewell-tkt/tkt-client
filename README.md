@@ -43,6 +43,12 @@ A user with more than one workspace gets a switcher in the header. It calls `/au
 
 `src/constants/jobStatus.ts` mirrors tkt-core's job statuses. **Archived** is set by tkt-core's nightly job on jobs untouched for 90 days, except work not yet invoiced (see "Archiving untouched jobs" in its README), and can be chosen by hand like any other status. A status history entry with no user is shown as **System**.
 
+## QuickBooks Online
+
+Admins set it up under **Settings → QuickBooks** (`/settings/quickbooks`, `src/views/QuickBooksView.vue`): app keys (client ID, client secret, environment), the connection, the product or service invoice lines are booked to, and the sent invoices. Intuit returns to this same page, so the Intuit app must list its address as a redirect URI (`http://localhost:5173/settings/quickbooks` in local sandbox development, which is the API's default).
+
+The office sends jobs with **Send to QuickBooks** on the Ready to Bill report (up to 200 at a time). The API must have `QUICKBOOKS_TOKEN_KEY` set; see "QuickBooks Online" in tkt-core's README.
+
 ## Project layout
 
 - `src/services/` — `BaseApiService` (fetch, auth, refresh) and one service per API area (`DashboardService`, `ActivityService`, `PropertyService`, …).

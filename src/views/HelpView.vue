@@ -50,9 +50,9 @@ const guides = [
   { id: 'dashboard', label: 'Dashboard', icon: 'pi-home', title: 'The dashboard', intro: 'Your workspace at a glance: summary numbers, recent activity, your access and the top bar.' },
   { id: 'scheduler', label: 'Scheduler', icon: 'pi-calendar', title: 'Using the scheduler', intro: 'Everything the scheduler does: reading the grid, creating work orders, scheduling and moving jobs, notes and more.' },
   { id: 'jobs', label: 'Jobs', icon: 'pi-briefcase', title: 'Using the jobs page', intro: 'Find any job, sort and filter the list, open work orders and change statuses in bulk.' },
-  { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill.' },
+  { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill, including with QuickBooks.' },
   { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access, message people and manage who can sign in.' },
-  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone and your own text message settings.' },
+  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, user types, QuickBooks and your own text message settings.' },
 ] as const
 type GuideId = (typeof guides)[number]['id']
 const route = useRoute()
