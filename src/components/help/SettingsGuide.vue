@@ -34,14 +34,7 @@ const sections: GuideSection[] = [
     </template>
 
     <template #quickbooks>
-      <p>Admins connect the workspace to QuickBooks Online so Ready to Bill jobs can be sent there as invoices.</p>
-      <ol>
-        <li>Open <strong>Settings</strong>, then <strong>QuickBooks</strong>.</li>
-        <li>To use your own Intuit app, enter its <strong>Client ID</strong>, <strong>Client secret</strong> and environment under <strong>App keys</strong>, add the redirect URI shown there to that app, and click <strong>Save keys</strong>.</li>
-        <li>Click <strong>Connect to QuickBooks</strong> and approve access at Intuit.</li>
-        <li>Choose the <strong>Product or service</strong> that invoice lines are booked to.</li>
-      </ol>
-      <p><strong>Sent invoices</strong> on the same page lists what has gone to QuickBooks. If you void or delete one there, click <strong>Forget</strong>, then change its jobs back to Ready to Bill to send them again.</p>
+      <p>Admins connect the workspace to QuickBooks Online under <strong>Settings</strong>, then <strong>QuickBooks</strong>. The <strong>QuickBooks</strong> guide on this Help page covers setup and invoicing.</p>
     </template>
 
     <template #texts>

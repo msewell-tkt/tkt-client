@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DashboardGuide from '../components/help/DashboardGuide.vue'
 import JobsGuide from '../components/help/JobsGuide.vue'
+import QuickBooksGuide from '../components/help/QuickBooksGuide.vue'
 import ReportsGuide from '../components/help/ReportsGuide.vue'
 import SchedulerGuide from '../components/help/SchedulerGuide.vue'
 import SettingsGuide from '../components/help/SettingsGuide.vue'
@@ -51,8 +52,9 @@ const guides = [
   { id: 'scheduler', label: 'Scheduler', icon: 'pi-calendar', title: 'Using the scheduler', intro: 'Everything the scheduler does: reading the grid, creating work orders, scheduling and moving jobs, notes and more.' },
   { id: 'jobs', label: 'Jobs', icon: 'pi-briefcase', title: 'Using the jobs page', intro: 'Find any job, sort and filter the list, open work orders and change statuses in bulk.' },
   { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill, including with QuickBooks.' },
+  { id: 'quickbooks', label: 'QuickBooks', icon: 'pi-dollar', title: 'QuickBooks Online', intro: 'How invoicing through QuickBooks works, how to set it up and how to send jobs.' },
   { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access, message people and manage who can sign in.' },
-  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, user types, QuickBooks and your own text message settings.' },
+  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, user types and your own text message settings.' },
 ] as const
 type GuideId = (typeof guides)[number]['id']
 const route = useRoute()
@@ -117,6 +119,7 @@ function go(offset: number) {
       <SchedulerGuide v-else-if="guide === 'scheduler'" />
       <JobsGuide v-else-if="guide === 'jobs'" />
       <ReportsGuide v-else-if="guide === 'reports'" />
+      <QuickBooksGuide v-else-if="guide === 'quickbooks'" />
       <UsersGuide v-else-if="guide === 'users'" />
       <SettingsGuide v-else-if="guide === 'settings'" />
 
