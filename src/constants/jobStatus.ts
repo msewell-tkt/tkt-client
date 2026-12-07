@@ -12,6 +12,8 @@ export enum StatusEnum {
   INVOICED = 'Invoiced',
   COMPLETE = 'Complete',
   CANCELED = 'Canceled',
+  /** Set by the nightly job on jobs untouched for 90 days, except work not yet invoiced. */
+  ARCHIVED = 'Archived',
 }
 
 /** Status given to newly created jobs. */
@@ -21,7 +23,7 @@ export const INITIAL_STATUS = StatusEnum.NEW
  * Statuses where the job is no longer waiting on scheduling or its technician; such jobs don't count as open.
  * Declined is not closed: the dispatcher reassigns a declined job. Keep in sync with tkt-core.
  */
-export const CLOSED_STATUSES: string[] = [StatusEnum.SERVICED,StatusEnum.REVIEWED, StatusEnum.READY_TO_BILL, StatusEnum.INVOICED, StatusEnum.COMPLETE, StatusEnum.CANCELED]
+export const CLOSED_STATUSES: string[] = [StatusEnum.SERVICED,StatusEnum.REVIEWED, StatusEnum.READY_TO_BILL, StatusEnum.INVOICED, StatusEnum.COMPLETE, StatusEnum.CANCELED, StatusEnum.ARCHIVED]
 
 /** True for a closed status; a missing or unknown status counts as open. */
 export const isClosedStatus = (status: string | null | undefined) => CLOSED_STATUSES.includes(status ?? '')
@@ -43,10 +45,11 @@ const STATUS_BACKGROUNDS: Partial<Record<string, string>> = {
   [StatusEnum.INVOICED]: '#d0d2d2',
   [StatusEnum.CANCELED]: '#2f1414',
   [StatusEnum.COMPLETE]: '#c9b6f2',
+  [StatusEnum.ARCHIVED]: '#5f6673',
 }
 
 /** Backgrounds dark enough to need white text. */
-const DARK_STATUSES: string[] = [StatusEnum.HOLD, StatusEnum.REVIEWED, StatusEnum.CANCELED]
+const DARK_STATUSES: string[] = [StatusEnum.HOLD, StatusEnum.REVIEWED, StatusEnum.CANCELED, StatusEnum.ARCHIVED]
 
 /**
  * Darker shades of the background colours too light to read as text on white, each at least 4.5:1 contrast. They keep

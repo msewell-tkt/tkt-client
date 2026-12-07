@@ -36,6 +36,7 @@ const sections: GuideSection[] = [
       <div class="flex flex-wrap gap-2">
         <span v-for="status in JOB_STATUSES" :key="status" class="rounded-lg border border-[rgba(36,48,71,.35)] px-2.5 py-1 text-xs font-bold" :style="jobStatusStyle(status)">{{ status }}</span>
       </div>
+      <p>A job with no changes, notes or attachments for 90 days, and no later date, is set to <strong>Archived</strong> overnight. Serviced, Reviewed and Ready to Bill jobs are kept until they’re invoiced. A work order whose jobs are all archived is marked <strong>Archived</strong> too. Archived jobs don’t appear in the mobile apps.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>The schedule refreshes itself every 10 seconds, so changes made by other dispatchers and by technicians in the field show up without reloading. It pauses while you’re dragging a job or have a work order or note open.</p></div>
     </template>
 
@@ -97,7 +98,7 @@ const sections: GuideSection[] = [
         <li><strong>Notes</strong>: updates for the team. Notes save as soon as you add them.</li>
         <li><strong>Additional items</strong>: extras (add-on service items) done on the job, such as an extra room. You can create a new service item for the property here too.</li>
         <li><strong>Attachments</strong>: photos and files, including photos technicians upload from the app.</li>
-        <li><strong>Status history</strong>: every status change, with who made it and when.</li>
+        <li><strong>Status history</strong>: every status change, with who made it and when. <strong>System</strong> means it happened automatically.</li>
       </ul>
       <p>Click <strong>Save work order</strong> to save changes to the details.</p>
       <h3>Canceling or deleting</h3>

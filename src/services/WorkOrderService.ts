@@ -18,7 +18,7 @@ export interface WorkOrder {
   id: string
   num: string | null
   unit: string | null
-  /** Open, Complete, Canceled or Archive. */
+  /** Open, Complete, Canceled or Archived. */
   status: string | null
   occupied: boolean | null
   /** `YYYY-MM-DD`. */
@@ -255,7 +255,7 @@ class WorkOrderService extends BaseApiService {
     return payload?.changed ?? 0
   }
 
-  /** Values for the `status` filter: Open, Complete, Canceled, Archive (`GET /api/work-orders/statuses`). */
+  /** Values for the `status` filter: Open, Complete, Canceled, Archived (`GET /api/work-orders/statuses`). */
   async statuses(): Promise<string[]> {
     const payload = await this.data<string[] | null>(
       await this.get('/work-orders/statuses'),

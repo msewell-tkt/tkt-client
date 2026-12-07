@@ -39,6 +39,10 @@ The access token exists only in JavaScript memory. The refresh token is held in 
 
 A user with more than one workspace gets a switcher in the header. It calls `/auth/switch`, which replaces the refresh cookie without a new PIN, then reloads the app on the home page. Other open tabs reload too.
 
+## Job statuses
+
+`src/constants/jobStatus.ts` mirrors tkt-core's job statuses. **Archived** is set by tkt-core's nightly job on jobs untouched for 90 days, except work not yet invoiced (see "Archiving untouched jobs" in its README), and can be chosen by hand like any other status. A status history entry with no user is shown as **System**.
+
 ## Project layout
 
 - `src/services/` — `BaseApiService` (fetch, auth, refresh) and one service per API area (`DashboardService`, `ActivityService`, `PropertyService`, …).

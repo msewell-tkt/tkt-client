@@ -17,8 +17,8 @@ const sections: GuideSection[] = [
       <h3>Summary cards</h3>
       <ul>
         <li><strong>Active properties</strong>: how many properties aren’t archived, and how many were added this month.</li>
-        <li><strong>Open jobs</strong>: jobs across your properties that are still waiting on scheduling or a technician. Jobs that are Serviced, Reviewed, Ready to Bill, Invoiced, Complete or Canceled don’t count. Declined jobs do, because they need reassigning.</li>
-        <li><strong>Completed this week</strong>: jobs finished so far this week.</li>
+        <li><strong>Open jobs</strong>: jobs across your properties that are still waiting on scheduling or a technician. Jobs that are Serviced, Reviewed, Ready to Bill, Invoiced, Complete, Canceled or Archived don’t count. Declined jobs do, because they need reassigning.</li>
+        <li><strong>Completed this week</strong>: jobs finished so far this week (archived jobs aren’t included).</li>
       </ul>
       <h3>Shortcuts</h3>
       <ul>

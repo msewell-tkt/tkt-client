@@ -32,7 +32,7 @@ const sections: GuideSection[] = [
       <ul>
         <li><strong>Search</strong>: type a job or work order number, unit, property, service or technician name. The list updates as you type.</li>
         <li><strong>Property</strong>: show only one property’s jobs.</li>
-        <li><strong>Status</strong>: show only jobs in one status, such as Declined or Ready to Bill.</li>
+        <li><strong>Status</strong>: show only jobs in one status, such as Declined or Ready to Bill. Jobs left untouched for 90 days are under <strong>Archived</strong>, except work still waiting to be invoiced.</li>
       </ul>
       <p>Search and filters work together, and the page remembers them the next time you open it.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>To find everything waiting to be billed, choose <strong>Ready to Bill</strong> under Status, then tick all the jobs and change them to <strong>Invoiced</strong> once the invoices go out. <strong>Reports → Ready to Bill</strong> does the same with totals per property and a spreadsheet export.</p></div>

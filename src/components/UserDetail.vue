@@ -165,6 +165,8 @@ const propertyIds = computed({
       for (const id of added) await userService.addToProperty(current.id, id)
       for (const id of removed) await userService.removeFromProperty(current.id, id)
       linked.value = allProperties.value.filter((item) => ids.includes(item.id))
+      // Linking a property also gives the Property Manager role.
+      if (added.length) current.roles = ROLES.filter((role) => role === RoleEnum.PROPERTY_MANAGER || current.roles?.includes(role))
     }, 'Unable to change the properties.')
   },
 })
@@ -325,7 +327,7 @@ function statusSeverity(value: UserStatus) {
           </section>
 
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this user is linked to.</p></div>
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this user is linked to. Adding one gives them the Property Manager role.</p></div>
             <MultiSelect v-model="propertyIds" :options="allProperties" option-label="name" option-value="id" display="chip" filter placeholder="No properties" class="w-full" :disabled="busy" />
           </section>
 

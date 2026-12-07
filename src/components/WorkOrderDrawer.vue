@@ -72,7 +72,7 @@ interface OrderDraft {
   /** `YYYY-MM-DD`, or empty. */
   moveIn: string
   moveOut: string
-  /** Work order status from the API (Open, Complete, Canceled, Archive), or a job status for a local draft. */
+  /** Work order status from the API (Open, Complete, Canceled, Archived), or a job status for a local draft. */
   status: string
   reportedBy: User | null
   /** ISO instant. */
@@ -127,8 +127,8 @@ const jobSections: Array<{ value: JobSection; label: string; icon: string }> = [
 const isNew = (id: string) => id.startsWith('new-')
 
 const assignee = (job: JobDraft) => userName(job.assignedTo) || 'Unassigned'
-/** The user's name; history rows, notes and items come back with just the user's id, so fall back to the users list. */
-const authorName = (user: User | null) => userName(user) || userName(assignees.value.find((item) => item.id === user?.id)) || 'Unknown user'
+/** The user's name, or System when there is no user (such as the nightly archiving); history rows, notes and items come back with just the user's id, so fall back to the users list. */
+const authorName = (user: User | null) => userName(user) || userName(assignees.value.find((item) => item.id === user?.id)) || (user ? 'Unknown user' : 'System')
 const jobName = (job: JobDraft) => job.serviceItem?.name ?? (job.saved ? 'Job' : 'New job')
 
 /** The status's label, whether the API sent the enum's name (`GO_BACK`) or its label (`Go Back`). */
