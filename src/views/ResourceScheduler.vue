@@ -409,6 +409,7 @@ function editWorkOrder() {
   const id = selectedJob.value?.source?.workOrder?.id
   if (!id) return
   orderId.value = id
+  focus.value = { jobId: selectedJob.value!.id }
   jobOpen.value = false
   orderOpen.value = true
 }

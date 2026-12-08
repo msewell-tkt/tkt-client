@@ -179,7 +179,7 @@ function openNote(target: { workOrderId: string; jobId: string | null; noteId: s
     </Button>
 
     <!-- Not modal: the page behind stays usable, so the scheduler can be worked while the inbox is open. -->
-    <Drawer v-model:visible="open" position="right" :modal="false" :dismissable="false" :block-scroll="false" header="Inbox" :style="{ width: '24rem', maxWidth: '100vw' }">
+    <Drawer v-model:visible="open" position="right" :modal="false" :dismissable="false" :block-scroll="false" header="Inbox" :style="{ width: '32rem', maxWidth: '100vw' }">
       <div class="mb-3">
         <div v-if="view === 'list'" class="flex items-center justify-between gap-2">
           <div class="flex gap-1">

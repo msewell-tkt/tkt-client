@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
-import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
-import { messageService, PAGE_SIZE, type JobChoice, type Message as ChatMessage } from '../services/MessageService'
+import { messageService, PAGE_SIZE, type Message as ChatMessage } from '../services/MessageService'
 import { formatInZone } from '../utils/timeZone'
 
 /** The conversation with one technician or QA user: what office staff wrote, their answers, photos both ways. */
@@ -28,12 +28,12 @@ async function markSeen() {
 }
 
 const messages = ref<ChatMessage[]>([])
-const jobs = ref<JobChoice[]>([])
 const loading = ref(true)
 const sending = ref(false)
 const error = ref('')
 const draft = ref('')
-const jobId = ref<string | null>(null)
+/** Ticked to start with, and again after each send. */
+const addToJobNotes = ref(true)
 const images = ref<File[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
 const list = ref<HTMLOListElement | null>(null)
@@ -41,12 +41,11 @@ const list = ref<HTMLOListElement | null>(null)
 const hasOlder = ref(false)
 const loadingOlder = ref(false)
 
-const jobOptions = computed(() =>
-  jobs.value.map((job) => ({
-    id: job.id,
-    label: ['Job ' + (job.num ?? ''), job.propertyName, job.unit ? 'Unit ' + job.unit : null].filter(Boolean).join(' · '),
-  })),
-)
+/** The job a reply will also be noted on: that of the most recent job note among the latest messages (as tkt-core decides it). */
+const replyJob = computed(() => {
+  const latest = messages.value.slice(-PAGE_SIZE).reverse().find((message) => message.noteId && message.jobId)
+  return latest ? latest.jobNum ?? '' : null
+})
 
 function formatTime(value: number | string) {
   return formatInZone(value, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -80,9 +79,7 @@ async function scrollToNewest() {
 
 async function load() {
   try {
-    const [page, choices] = await Promise.all([messageService.thread(props.userId), messageService.jobs(props.userId)])
-    showLatest(page)
-    jobs.value = choices
+    showLatest(await messageService.thread(props.userId))
     void markSeen()
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Couldn’t load the messages.'
@@ -130,10 +127,10 @@ async function send() {
   sending.value = true
   error.value = ''
   try {
-    await messageService.send(props.userId, draft.value, jobId.value, images.value)
+    await messageService.send(props.userId, draft.value, images.value, addToJobNotes.value)
     draft.value = ''
     images.value = []
-    jobId.value = null
+    addToJobNotes.value = true
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Couldn’t send the message.'
   } finally {
@@ -173,7 +170,6 @@ onBeforeUnmount(() => window.clearInterval(timer))
   <section>
     <div class="mb-4">
       <h2 class="m-0 text-lg tracking-[-.02em]">{{ name }}</h2>
-      <p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">A message about a job adds its photos to that job, not its words to the notes.</p>
     </div>
 
     <div v-if="loading" class="grid place-items-center py-8"><ProgressSpinner stroke-width="4" class="!h-8 !w-8" aria-label="Loading messages" /></div>
@@ -202,7 +198,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
       <form class="grid gap-3" @submit.prevent="send">
         <Textarea v-model="draft" rows="3" auto-resize maxlength="4000" placeholder="Write a message..." :disabled="sending" aria-label="Message" />
-        <Select v-model="jobId" :options="jobOptions" option-label="label" option-value="id" show-clear placeholder="About a job (optional)" class="w-full" :disabled="sending" />
+        <label v-if="replyJob !== null" class="flex items-center gap-2 text-sm"><Checkbox v-model="addToJobNotes" binary :disabled="sending" />Add to the notes of job {{ replyJob }}</label>
         <div v-if="images.length" class="flex flex-wrap gap-2">
           <span v-for="(file, index) in images" :key="index" class="inline-flex items-center gap-2 rounded-full bg-[#eef1f6] dark:bg-[#12151a] px-3 py-1 text-xs">
             {{ file.name }}

@@ -37,6 +37,8 @@ const bucketPick = ref<string | null>(null)
 
 const drawerOpen = ref(false)
 const editingId = ref<string | null>(null)
+/** The clicked job, which the drawer opens on. */
+const focus = ref<{ jobId: string } | null>(null)
 
 let loadSeq = 0
 /** Fetches the report for the current property and picks; `append` adds the next page of the list instead. */
@@ -127,6 +129,7 @@ function avgLabel(days: number | null) {
 function openJob(job: AgingJob) {
   if (!job.workOrder) return
   editingId.value = job.workOrder.id
+  focus.value = { jobId: job.id }
   drawerOpen.value = true
 }
 
@@ -218,6 +221,6 @@ const pickedRing = 'shadow-[inset_0_0_0_2px_#5962d8]'
       <p class="m-0 text-[.75rem] text-[#8a93a4] dark:text-[#727d91]"><i class="pi pi-info-circle mr-1.5 text-[.7rem]" />As of {{ formatTimestamp(report.asOf) }}.</p>
     </template>
 
-    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" @saved="load()" @deleted="load()" />
+    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" :focus="focus" @saved="load()" @deleted="load()" />
   </div>
 </template>

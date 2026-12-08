@@ -285,7 +285,7 @@ class WorkOrderService extends BaseApiService {
   }
 
   /** Adds a note to a job, or updates it when `note.id` is set. Requires the Admin, Super Admin or Dispatcher role. */
-  async saveNote(workOrderId: string, jobId: string, note: Partial<JobNote>): Promise<JobNote> {
+  async saveNote(workOrderId: string, jobId: string, note: Partial<JobNote> & { messageUserId?: string }): Promise<JobNote> {
     return this.data<JobNote>(await this.post(`${jobPath(workOrderId, jobId)}/notes`, note), 'Unable to save the note.')
   }
 

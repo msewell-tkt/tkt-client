@@ -205,6 +205,7 @@ async function changeStatus() {
 function openJob(job: JobListItem) {
   if (!job.workOrder) return
   editingId.value = job.workOrder.id
+  focus.value = { jobId: job.id }
   drawerOpen.value = true
 }
 

@@ -56,6 +56,8 @@ const sendFailures = ref<string[]>([])
 
 const drawerOpen = ref(false)
 const editingId = ref<string | null>(null)
+/** The clicked job, which the drawer opens on. */
+const focus = ref<{ jobId: string } | null>(null)
 
 let loadSeq = 0
 async function load() {
@@ -135,6 +137,7 @@ function toggleGroup(jobs: ReadyJob[]) {
 function openJob(job: ReadyJob) {
   if (!job.workOrder) return
   editingId.value = job.workOrder.id
+  focus.value = { jobId: job.id }
   drawerOpen.value = true
 }
 
@@ -324,6 +327,6 @@ const gridColumns = 'grid-cols-[28px_minmax(160px,1.4fr)_70px_minmax(90px,.7fr)_
       </form>
     </Dialog>
 
-    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" @saved="load" @deleted="load" />
+    <WorkOrderDrawer v-model:visible="drawerOpen" :order-id="editingId" :focus="focus" @saved="load" @deleted="load" />
   </div>
 </template>

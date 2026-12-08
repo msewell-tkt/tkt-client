@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
+import { messageService } from '../services/MessageService'
 import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import Drawer from 'primevue/drawer'
@@ -98,6 +99,12 @@ const detailLoading = ref(false)
 const saveError = ref('')
 const serviceItemsByProperty = ref<Record<string, ServiceItem[]>>({})
 const noteText = ref('')
+/** "Copy to Messages": also send the new note to a Technician, QA or Property Manager. */
+const copyToMessages = ref(false)
+const messageUserId = ref<string | null>(null)
+/** Empty for someone who may not send messages, which hides the checkbox. */
+const messageUsers = ref<User[]>([])
+const MESSAGE_ROLES = ['Technician', 'QA', 'Property Manager']
 const entryBusy = ref(false)
 const editingNoteId = ref<string | null>(null)
 const noteDraft = ref('')
@@ -270,6 +277,8 @@ async function begin() {
   saveError.value = ''
   noteText.value = ''
   focusedNoteId.value = null
+  copyToMessages.value = false
+  void loadMessageUsers()
   selectedServiceItem.value = ''
   const id = props.orderId
   if (!id) {
@@ -555,12 +564,35 @@ async function changeEntries(change: (orderId: string, job: JobDraft) => Promise
   }
 }
 
+async function loadMessageUsers() {
+  try {
+    messageUsers.value = (await messageService.recipients()).filter((user) => user.roles?.some((role) => MESSAGE_ROLES.includes(role)))
+  } catch {
+    messageUsers.value = []
+  }
+}
+
+/** Starts on the job's assigned technician, when they are one of the choices. */
+function selectAssignee() {
+  const assigned = activeJob.value?.assignedTo?.id
+  messageUserId.value = messageUsers.value.some((user) => user.id === assigned) ? assigned! : null
+}
+
+watch([activeJobId, () => activeJob.value?.assignedTo?.id, messageUsers], () => {
+  copyToMessages.value = false
+  selectAssignee()
+})
+
 async function addNote() {
   const text = noteText.value.trim()
   if (!text) return
+  const recipient = copyToMessages.value ? messageUserId.value : null
+  if (copyToMessages.value && !recipient) return
   await changeEntries(async (orderId, job) => {
-    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, type: 'text' }))
+    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, type: 'text', messageUserId: recipient ?? undefined }))
     noteText.value = ''
+    copyToMessages.value = false
+    selectAssignee()
   }, 'Unable to save the note.')
 }
 
@@ -765,7 +797,7 @@ async function removeAttachment(id: string) {
               </div>
   
               <div v-else-if="activeJobSection === 'notes'">
-                <div class="mb-5 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4"><Textarea v-model="noteText" rows="3" class="w-full" :disabled="!activeJob.saved" placeholder="Add an update for the team…" /><div class="mt-3 flex items-center justify-between gap-3"><small class="text-[#858e9f] dark:text-[#788295]">Notes are saved straight away.</small><Button type="button" icon="pi pi-send" label="Add note" size="small" :disabled="!activeJob.saved || !noteText.trim()" :loading="entryBusy" @click="addNote" /></div></div>
+                <div class="mb-5 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4"><Textarea v-model="noteText" rows="3" class="w-full" :disabled="!activeJob.saved" placeholder="Add an update for the team…" :maxlength="copyToMessages ? 4000 : undefined" /><div v-if="messageUsers.length" class="mt-3 flex flex-wrap items-center gap-3"><label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="copyToMessages" binary :disabled="!activeJob.saved" />Copy to Messages</label><Select v-if="copyToMessages" v-model="messageUserId" :options="messageUsers" :option-label="userName" option-value="id" filter placeholder="Send to…" aria-label="Send to" class="min-w-0 flex-1" /></div><div class="mt-3 flex items-center justify-between gap-3"><small class="text-[#858e9f] dark:text-[#788295]">Notes are saved straight away.</small><Button type="button" icon="pi pi-send" label="Add note" size="small" :disabled="!activeJob.saved || !noteText.trim() || (copyToMessages && !messageUserId)" :loading="entryBusy" @click="addNote" /></div></div>
                 <div class="relative ml-4 border-l border-[#dfe3ea] dark:border-[#28303e] pl-6"><article v-for="note in activeJob.notes" :id="`note-${note.id}`" :key="note.id" :class="['relative mb-4 rounded-xl border bg-white dark:bg-[#161b26] p-4 last:mb-0', focusedNoteId === note.id ? 'border-[#6972ea] ring-2 ring-[#6972ea]/40' : 'border-[#e3e7ee] dark:border-[#27303f]']"><span class="absolute top-5 -left-[2.05rem] grid h-4 w-4 place-items-center rounded-full border-4 border-white dark:border-[#2a3140] bg-[#6972ea] dark:bg-[#30357f]" /><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><strong class="text-sm">{{ authorName(note.user) }}</strong><time class="text-xs text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(note.created) }}</time></div><div v-if="editingNoteId === note.id"><Textarea v-model="noteDraft" rows="3" class="w-full" /><Select v-model="entryUserId" :options="entryUserOptions(note.user)" :option-label="authorName" option-value="id" filter placeholder="Created by" aria-label="Created by" class="mt-3 w-full" /><div class="mt-3 flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingNoteId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!noteDraft.trim()" :loading="entryBusy" @click="saveNoteEdit(note)" /></div></div><template v-else><p class="m-0 text-sm leading-6 text-[#505a6e] dark:text-[#939db1]">{{ note.data }}</p><div class="mt-2 flex justify-end"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit note" :disabled="entryBusy" @click="startNoteEdit(note)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete note" :disabled="entryBusy" @click="removeNote(note.id)" /></div></template></article></div>
               </div>
   

@@ -22,12 +22,12 @@ export interface Message {
   /** The user the conversation is with. */
   userId: string
   author: MessageAuthor | null
-  /** Set when the message is about a job; its photos are then also added to the job's attachments. The words are not added to the notes. */
+  /** Set when the message is about a job; its photos are then also added to the job's attachments. */
   jobId?: string | null
   jobNum?: string | null
   /** The work order of that job. */
   workOrderId?: string | null
-  /** Set when the message is a job note its author copied to the dispatcher: the note it came from. */
+  /** Set when the message and a job note were written together: that note. */
   noteId?: string | null
   data: string
   /** Epoch milliseconds. */
@@ -52,15 +52,6 @@ export interface Conversation {
   photo: boolean
   /** That user has written since the inbox was last read. */
   unread: boolean
-}
-
-/** An open job a message can be about. */
-export interface JobChoice {
-  id: string
-  num: string | null
-  propertyName: string | null
-  unit: string | null
-  status: string | null
 }
 
 class MessageService extends BaseApiService {
@@ -97,16 +88,10 @@ class MessageService extends BaseApiService {
     return Array.isArray(payload) ? payload : []
   }
 
-  /** The user's open jobs, for choosing what a message is about. */
-  async jobs(userId: string): Promise<JobChoice[]> {
-    const payload = await this.data<JobChoice[] | null>(await this.get(`/users/${userId}/messages/jobs`), 'Couldn’t load the user’s jobs.')
-    return Array.isArray(payload) ? payload : []
-  }
-
-  /** Writes to a user, then sends the images one by one. A message about a job adds its photos to the job's attachments, not its words to the notes. */
-  async send(userId: string, text: string, jobId: string | null, images: File[]): Promise<Message> {
+  /** Writes to a user, then sends the images one by one. `addToJobNotes` false keeps a reply out of the job's notes. */
+  async send(userId: string, text: string, images: File[], addToJobNotes = true): Promise<Message> {
     let message = await this.data<Message>(
-      await this.post(`/users/${userId}/messages`, { data: text.trim(), jobId: jobId || undefined }),
+      await this.post(`/users/${userId}/messages`, { data: text.trim(), addToJobNotes }),
       'Couldn’t send the message.',
     )
     for (const image of images) {

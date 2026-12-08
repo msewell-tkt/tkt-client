@@ -61,11 +61,12 @@ const sections: GuideSection[] = [
       <ol>
         <li>Click <strong>New message</strong> and choose who it’s <strong>to</strong>.</li>
         <li>Type your message and add photos if needed.</li>
-        <li>Optionally choose the open job it’s <strong>about</strong>. The photos are then also added to that job’s attachments. The message itself is not added to the job’s notes.</li>
         <li>Click <strong>Send</strong>.</li>
       </ol>
       <p>A technician can also copy a job note to you when they save it. That message shows <strong>View job note</strong>, which opens the work order on that job’s Notes tab with the note highlighted.</p>
       <p>The inbox’s <strong>Messages</strong> tab lists every conversation with its latest message, newest first. Click one to read it and reply. Click <strong>Load older messages</strong> to see further back.</p>
+      <p>To write about a job, open the job’s notes, type the note, tick <strong>Copy to Messages</strong> and choose who gets it. The assigned technician is picked for you.</p>
+      <p>When a conversation includes a recent job note, from you or from them, a ticked box above <strong>Send</strong> names that job, and your reply is added to its notes too. Untick it for messages about something else.</p>
       <h3>Text message opt-in</h3>
       <p>People only get text messages if they opted in. Their choice shows under <strong>Account → Text messages</strong>. If someone asks to stop, click <strong>Opt out</strong> there. Only the person can opt themselves back in, from the <i class="pi pi-comments text-xs" /> button in the top bar.</p>
     </template>
