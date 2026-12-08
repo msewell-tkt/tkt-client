@@ -238,7 +238,7 @@ function go(offset: number) {
                 <li>Opens the email and taps the registration link.</li>
                 <li>Enters their name and <strong>mobile phone number</strong>, accepts the terms and taps <strong>Create my account</strong>. Ask them to opt in to text messages so they get job assignments and schedule changes by text.</li>
                 <li>Installs the mobile app from the download link in the email.</li>
-                <li>Signs in to the app with their email. A one-time PIN is emailed to them each time they sign in.</li>
+                <li>Signs in to the app with their email. A one-time PIN is texted to their phone, or emailed if they have no number or have turned text messages down.</li>
               </ol>
               <div class="help-tip"><i class="pi pi-lightbulb" /><p>Everyone in one batch gets the same role and color, so send Technicians and Property Managers as separate batches. After they accept, link each one to their properties (step 3).</p></div>
             </template>
@@ -256,7 +256,7 @@ function go(offset: number) {
               <ol>
                 <li>Opens the email and clicks the registration link.</li>
                 <li>Enters their name, accepts the terms and clicks <strong>Create my account</strong>. A phone number is optional unless they want text messages.</li>
-                <li>Signs in on the web with their email and the PIN that is emailed to them.</li>
+                <li>Signs in on the web with their email and the PIN that is texted or emailed to them.</li>
               </ol>
               <h3>Checking on invitations</h3>
               <ul>

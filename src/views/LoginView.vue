@@ -24,9 +24,9 @@
           </div>
           <div>
             <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Welcome back</p>
-            <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">{{ tenantChoices.length ? 'Choose a workspace' : pinRequested ? 'Check your email' : 'Sign in to your workspace' }}</h2>
+            <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">{{ tenantChoices.length ? 'Choose a workspace' : pinRequested ? (pinChannel === 'sms' ? 'Check your phone' : pinChannel === 'email' ? 'Check your email' : 'Enter your PIN') : 'Sign in to your workspace' }}</h2>
             <p v-if="tenantChoices.length" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">Your account belongs to more than one workspace. Which would you like to use?</p>
-            <p v-else-if="pinRequested" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">We sent a PIN to <strong>{{ email }}</strong>.</p>
+            <p v-else-if="pinRequested" class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]"><template v-if="pinChannel === 'sms'">We texted a PIN to the phone number on your account.</template><template v-else-if="pinChannel === 'email'">We sent a PIN to <strong>{{ email }}</strong>.</template><template v-else>We sent you a PIN by text message or email.</template></p>
             <p v-else class="mt-[.7rem] mb-[1.8rem] leading-6 text-[#697386] dark:text-[#7e879a]">Enter your email and we’ll send you a one-time PIN.</p>
           </div>
 
@@ -62,7 +62,7 @@
               />
             </div>
 
-            <Button type="submit" label="Email me a PIN" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" fluid />
+            <Button type="submit" label="Send me a PIN" icon="pi pi-arrow-right" icon-pos="right" :loading="loading" fluid />
           </form>
 
           <form v-else class="mt-5 grid gap-5" @submit.prevent="verifyPin">
@@ -75,7 +75,7 @@
                 :toggle-mask="true"
                 inputmode="numeric"
                 autocomplete="one-time-code"
-                placeholder="Enter the PIN from your email"
+                placeholder="Enter your PIN"
                 fluid
                 required
                 autofocus
@@ -117,6 +117,8 @@ const error = ref('')
 const email = ref(typeof route.query.email === 'string' ? route.query.email : '')
 const pin = ref('')
 const pinRequested = ref(Boolean(email.value) && route.query.pinSent === '1')
+// Unknown when the PIN was sent before this page opened.
+const pinChannel = ref<'sms' | 'email' | null>(null)
 
 // An optional tenant hint for the logo and the workspace choice: the login link (?tenantId=), then the redirect
 // target's link, then the tenant this browser last signed in to.
@@ -137,7 +139,7 @@ async function sendPin() {
   loading.value = true
   error.value = ''
   try {
-    await auth.requestPin(email.value)
+    pinChannel.value = await auth.requestPin(email.value)
     pinRequested.value = true
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Unable to send a PIN.'
@@ -189,7 +191,7 @@ async function resendPin() {
   resending.value = true
   error.value = ''
   try {
-    await auth.requestPin(email.value)
+    pinChannel.value = await auth.requestPin(email.value)
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'Unable to resend the PIN.'
   } finally {

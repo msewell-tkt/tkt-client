@@ -18,7 +18,7 @@
           <p class="mb-[.65rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">You’re all set</p>
           <h2 class="m-0 text-[1.8rem] tracking-[-.035em]">{{ result.tenantName }} is ready</h2>
           <p v-if="result.existingUser" class="mt-[.7rem] mb-6 leading-6 text-[#697386] dark:text-[#7e879a]">Your existing account is now the administrator of this workspace. Sign in with a PIN to get started, then invite your team from the Users page.</p>
-          <p v-else class="mt-[.7rem] mb-6 leading-6 text-[#697386] dark:text-[#7e879a]">We sent a PIN to <strong>{{ result.email }}</strong>. Enter it on the sign-in page, then invite your team from the Users page.</p>
+          <p v-else class="mt-[.7rem] mb-6 leading-6 text-[#697386] dark:text-[#7e879a]">We sent a PIN to your phone or to <strong>{{ result.email }}</strong>. Enter it on the sign-in page, then invite your team from the Users page.</p>
           <Button label="Continue to sign in" icon="pi pi-arrow-right" icon-pos="right" :loading="signingOut" fluid @click="goToLogin" />
         </template>
 

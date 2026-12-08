@@ -589,7 +589,7 @@ async function addNote() {
   const recipient = copyToMessages.value ? messageUserId.value : null
   if (copyToMessages.value && !recipient) return
   await changeEntries(async (orderId, job) => {
-    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, type: 'text', messageUserId: recipient ?? undefined }))
+    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, type: 'Office', messageUserId: recipient ?? undefined }))
     noteText.value = ''
     copyToMessages.value = false
     selectAssignee()

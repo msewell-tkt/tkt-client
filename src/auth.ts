@@ -77,7 +77,8 @@ class AuthService extends BaseApiService implements ApiAuthentication {
     this.sessionExpiredHandler?.()
   }
 
-  async requestPin(email: string): Promise<void> {
+  /** Sends a new PIN and says whether it went by text message or email. */
+  async requestPin(email: string): Promise<'sms' | 'email'> {
     const response = await this.post('/login/pin', { email }, {
       authenticated: false,
       retryUnauthorized: false,
@@ -85,6 +86,8 @@ class AuthService extends BaseApiService implements ApiAuthentication {
     if (!response.ok) {
       throw new Error(await this.errorMessage(response, 'Unable to send a PIN. Please try again.'))
     }
+    const body = await this.json<{ channel?: string }>(response)
+    return body.channel === 'sms' ? 'sms' : 'email'
   }
 
   /** Verifies the PIN and lists the tenants the user belongs to. Creates no session; finish with `login`. */
