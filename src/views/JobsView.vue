@@ -24,7 +24,7 @@ import { loadSession } from '../session'
 const ALL_STATUSES = 'All statuses'
 const ALL_PROPERTIES = 'All properties'
 const PAGE_SIZE = 50
-const query = persistedRef('jobs-search', '')
+const query = ref('')
 const statusFilter = persistedRef('jobs-status', ALL_STATUSES)
 const propertyFilter = persistedRef('jobs-property', ALL_PROPERTIES)
 const statusOptions = [ALL_STATUSES, ...JOB_STATUSES]

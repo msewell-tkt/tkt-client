@@ -2,6 +2,13 @@ import { ref, watch, type Ref } from 'vue'
 
 const PREFIX = 'tkt-filter-'
 
+// Search boxes used to be remembered here too; forget what browsers saved so it doesn't linger.
+try {
+  for (const key of ['tenants-search', 'users-search', 'jobs-search', 'properties-search']) localStorage.removeItem(PREFIX + key)
+} catch {
+  // storage unavailable
+}
+
 /**
  * A ref that remembers its value between sessions in localStorage (JSON). The stored value is used only when it has the
  * same type as `initial`; storage that is missing or unavailable just leaves the ref as an ordinary one.

@@ -24,7 +24,7 @@ import {
 
 type EditorTab = 'info' | 'contacts' | 'services' | 'images'
 
-const search = persistedRef('properties-search', '')
+const search = ref('')
 const showArchived = persistedRef('properties-archived', false)
 const sortDirection = ref<'asc' | 'desc'>('asc')
 const editorOpen = ref(false)

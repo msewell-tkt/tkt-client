@@ -16,7 +16,7 @@ const router = useRouter()
 const tenants = ref<TenantDetail[]>([])
 const loading = ref(true)
 const loadError = ref('')
-const search = persistedRef('tenants-search', '')
+const search = ref('')
 const showArchived = persistedRef('tenants-archived', false)
 
 async function load() {
