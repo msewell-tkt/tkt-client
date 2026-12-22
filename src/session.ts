@@ -1,6 +1,6 @@
 import { watch } from 'vue'
 import { auth } from './auth'
-import { hasAdminRole, RoleEnum } from './constants/roles'
+import { hasAdminRole, hasDispatcherRole, RoleEnum } from './constants/roles'
 import { dashboardService, type Session } from './services/DashboardService'
 import { setTenantTimeZone } from './utils/timeZone'
 
@@ -34,6 +34,14 @@ export function resetSession() {
 export async function isAdmin(): Promise<boolean> {
   try {
     return hasAdminRole((await loadSession()).roles)
+  } catch {
+    return false
+  }
+}
+
+export async function isDispatcher(): Promise<boolean> {
+  try {
+    return hasDispatcherRole((await loadSession()).roles)
   } catch {
     return false
   }

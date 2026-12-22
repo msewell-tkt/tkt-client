@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { hasAdminRole } from '../constants/roles'
+import { hasAdminRole, hasDispatcherRole } from '../constants/roles'
 import { loadSession } from '../session'
 
-const admin = ref(false)
+const roles = ref<readonly string[]>([])
+const items = computed(() => {
+  const admin = hasAdminRole(roles.value)
+  return [
+    { to: '/settings', label: 'General', shown: true },
+    { to: '/settings/user-types', label: 'User Types', shown: admin },
+    { to: '/settings/item-names', label: 'Item Names', shown: true },
+    { to: '/settings/quickbooks', label: 'QuickBooks', shown: admin },
+  ].filter((item) => item.shown)
+})
 onMounted(async () => {
-  admin.value = await loadSession().then((session) => hasAdminRole(session.roles)).catch(() => false)
+  roles.value = await loadSession().then((session) => session.roles).catch(() => [])
 })
 </script>
 
 <template>
-  <nav v-if="admin" class="mb-6 flex gap-1 border-b border-[#e4e7ee] dark:border-[#272e3f]" aria-label="Settings">
+  <nav v-if="hasDispatcherRole(roles)" class="mb-6 flex gap-1 border-b border-[#e4e7ee] dark:border-[#272e3f]" aria-label="Settings">
     <RouterLink
-      v-for="item in [{ to: '/settings', label: 'General' }, { to: '/settings/user-types', label: 'User Types' }, { to: '/settings/quickbooks', label: 'QuickBooks' }]"
+      v-for="item in items"
       :key="item.to"
       :to="item.to"
       class="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-[#667085] dark:text-[#7f889d]"

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { loadSession } from '../session'
+import { hasDispatcherRole } from '../constants/roles'
+import { itemNameService } from '../services/ItemNameService'
+import { useBilingual } from '../utils/bilingual'
+import AutoTranslationToggle from './AutoTranslationToggle.vue'
+import { tenantSettingsService } from '../services/TenantSettingsService'
 import { computed, nextTick, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -99,6 +105,15 @@ const detailLoading = ref(false)
 const saveError = ref('')
 const serviceItemsByProperty = ref<Record<string, ServiceItem[]>>({})
 const noteText = ref('')
+/** The workspace has another language, so the "Auto translation" toggles show. */
+const translating = ref(false)
+tenantSettingsService.load().then((settings) => { translating.value = settings.languages.length > 0 }).catch(() => undefined)
+const noteAuto = ref(true)
+const noteDraftAuto = ref(true)
+const extraDraftAuto = ref(true)
+const newItemAuto = ref(true)
+/** What to send for a toggle: nothing when the workspace has no other language. */
+const autoChoice = (on: boolean) => (translating.value ? on : undefined)
 /** "Copy to Messages": also send the new note to a Technician, QA or Property Manager. */
 const copyToMessages = ref(false)
 const messageUserId = ref<string | null>(null)
@@ -114,6 +129,26 @@ const selectedServiceItem = ref('')
 const newItemOpen = ref(false)
 const newItem = ref({ name: '', list: 0, cost: 0 })
 const newItemError = ref('')
+const noteBoth = useBilingual(noteText, noteAuto, true)
+const editBoth = useBilingual(noteDraft, noteDraftAuto, true)
+const newItemName = computed({ get: () => newItem.value.name, set: (name: string) => { newItem.value.name = name } })
+const newItemBoth = useBilingual(newItemName, newItemAuto)
+const extraName = computed({ get: () => extraDraft.value.name, set: (name: string) => { extraDraft.value.name = name } })
+const extraBoth = useBilingual(extraName, extraDraftAuto)
+/** Names are shared by every property, so only dispatchers and admins type their Spanish. */
+const namer = ref(false)
+loadSession().then((session) => { namer.value = hasDispatcherRole(session.roles) }).catch(() => undefined)
+
+/** The note to send: the English is the note and the Spanish its translation; either alone is the note. */
+function bilingualNote(english: string, spanish: string) {
+  const first = english.trim()
+  const second = translating.value ? spanish.trim() : ''
+  return { data: first || second, translations: first && second ? { es: second } : undefined }
+}
+
+async function saveSpanishName(name: string, spanish: string) {
+  if (translating.value && namer.value && spanish.trim()) await itemNameService.save(name, 'es', spanish.trim())
+}
 /** Set to warn that the property already has the item; says which. */
 const duplicateWarning = ref('')
 /** The user chosen while editing a note, additional item or attachment. */
@@ -584,13 +619,16 @@ watch([activeJobId, () => activeJob.value?.assignedTo?.id, messageUsers], () => 
 })
 
 async function addNote() {
-  const text = noteText.value.trim()
+  await noteBoth.settled()
+  const { data: text, translations } = bilingualNote(noteText.value, noteBoth.spanish)
   if (!text) return
   const recipient = copyToMessages.value ? messageUserId.value : null
   if (copyToMessages.value && !recipient) return
   await changeEntries(async (orderId, job) => {
-    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, type: 'Office', messageUserId: recipient ?? undefined }))
+    job.notes.unshift(await workOrderService.saveNote(orderId, job.id, { data: text, translations, type: 'Office', messageUserId: recipient ?? undefined, autoTranslate: autoChoice(noteAuto.value) }))
     noteText.value = ''
+    noteBoth.reset()
+    noteAuto.value = true
     copyToMessages.value = false
     selectAssignee()
   }, 'Unable to save the note.')
@@ -602,15 +640,20 @@ const pickedUser = (current: User | null) => entryUserOptions(current).find((use
 function startNoteEdit(note: JobNote) {
   editingNoteId.value = note.id
   entryUserId.value = note.user?.id ?? null
-  noteDraft.value = note.data ?? ''
+  // a note written in Spanish has its English beside it: show each in its own box
+  noteDraft.value = note.translations?.en ?? note.data ?? ''
+  noteDraftAuto.value = note.autoTranslate !== false
+  editBoth.reset(note.translations?.en ? note.data ?? '' : note.translations?.es ?? '')
+  if (translating.value) editBoth.translate()
 }
 
 /** Saves the edited text; the whole note goes back so the update keeps its other fields. */
 async function saveNoteEdit(note: JobNote) {
-  const text = noteDraft.value.trim()
+  await editBoth.settled()
+  const { data: text, translations } = bilingualNote(noteDraft.value, editBoth.spanish)
   if (!text) return
   await changeEntries(async (orderId, job) => {
-    const updated = await workOrderService.saveNote(orderId, job.id, { ...note, data: text, user: pickedUser(note.user) })
+    const updated = await workOrderService.saveNote(orderId, job.id, { ...note, data: text, translations, user: pickedUser(note.user), autoTranslate: autoChoice(noteDraftAuto.value) })
     job.notes = job.notes.map((item) => (item.id === updated.id ? updated : item))
     editingNoteId.value = null
   }, 'Unable to save the note.')
@@ -634,6 +677,8 @@ async function addServiceItem() {
 
 function openNewItem() {
   newItem.value = { name: '', list: 0, cost: 0 }
+  newItemAuto.value = true
+  newItemBoth.reset()
   newItemError.value = ''
   duplicateWarning.value = ''
   newItemOpen.value = true
@@ -649,6 +694,8 @@ function duplicateMessage(existing: ServiceItem) {
 
 /** Adds a service item to the property, unless it already has one by that name, and puts it on the job. */
 async function createServiceItem() {
+  await newItemBoth.settled()
+  const spanish = newItemBoth.spanish
   const order = editing.value
   const job = activeJob.value
   const propertyId = order?.property?.id
@@ -666,10 +713,11 @@ async function createServiceItem() {
       duplicateWarning.value = duplicateMessage(existing)
       return
     }
-    const created = await propertyService.saveServiceItem(propertyId, { id: null, name, list: newItem.value.list ?? 0, cost: newItem.value.cost ?? 0, extra: true })
+    const created = await propertyService.saveServiceItem(propertyId, { id: null, name, list: newItem.value.list ?? 0, cost: newItem.value.cost ?? 0, extra: true, autoTranslate: autoChoice(newItemAuto.value) })
     serviceItemsByProperty.value[propertyId] = [...items, created].sort((a, b) => a.name.localeCompare(b.name))
     newItemOpen.value = false
     try {
+      await saveSpanishName(created.name, spanish)
       job.extras.unshift(await workOrderService.saveExtra(order.id, job.id, { name: created.name, list: created.list, cost: created.cost }))
     } catch (reason) {
       // the property has the item now; leave it selected so "Add item" retries the job
@@ -688,14 +736,27 @@ function startExtraEdit(extra: JobExtra) {
   editingExtraId.value = extra.id
   entryUserId.value = extra.user?.id ?? null
   extraDraft.value = { name: extra.name, list: extra.list ?? 0, cost: extra.cost ?? 0 }
+  extraDraftAuto.value = extra.autoTranslate !== false
+  extraBoth.reset()
+  if (translating.value && namer.value) {
+    itemNameService.itemNames().then(({ items }) => {
+      if (editingExtraId.value !== extra.id) return
+      const saved = items.find((item) => sameName(item.name, extraDraft.value.name))?.translations.es
+      if (saved) extraBoth.reset(saved)
+      else extraBoth.translate()
+    }).catch(() => undefined)
+  }
 }
 
 async function saveExtraEdit(extra: JobExtra) {
+  await extraBoth.settled()
+  const spanish = extraBoth.spanish
   const { name, list, cost } = extraDraft.value
   if (!name.trim()) return
   await changeEntries(async (orderId, job) => {
-    const updated = await workOrderService.saveExtra(orderId, job.id, { ...extra, name: name.trim(), list, cost, user: pickedUser(extra.user) })
+    const updated = await workOrderService.saveExtra(orderId, job.id, { ...extra, name: name.trim(), list, cost, user: pickedUser(extra.user), autoTranslate: autoChoice(extraDraftAuto.value) })
     job.extras = job.extras.map((item) => (item.id === updated.id ? updated : item))
+    await saveSpanishName(updated.name, spanish)
     editingExtraId.value = null
   }, 'Unable to save the item.')
 }
@@ -797,14 +858,14 @@ async function removeAttachment(id: string) {
               </div>
   
               <div v-else-if="activeJobSection === 'notes'">
-                <div class="mb-5 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4"><Textarea v-model="noteText" rows="3" class="w-full" :disabled="!activeJob.saved" placeholder="Add an update for the team…" :maxlength="copyToMessages ? 4000 : undefined" /><div v-if="messageUsers.length" class="mt-3 flex flex-wrap items-center gap-3"><label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="copyToMessages" binary :disabled="!activeJob.saved" />Copy to Messages</label><Select v-if="copyToMessages" v-model="messageUserId" :options="messageUsers" :option-label="userName" option-value="id" filter placeholder="Send to…" aria-label="Send to" class="min-w-0 flex-1" /></div><div class="mt-3 flex items-center justify-between gap-3"><small class="text-[#858e9f] dark:text-[#788295]">Notes are saved straight away.</small><Button type="button" icon="pi pi-send" label="Add note" size="small" :disabled="!activeJob.saved || !noteText.trim() || (copyToMessages && !messageUserId)" :loading="entryBusy" @click="addNote" /></div></div>
-                <div class="relative ml-4 border-l border-[#dfe3ea] dark:border-[#28303e] pl-6"><article v-for="note in activeJob.notes" :id="`note-${note.id}`" :key="note.id" :class="['relative mb-4 rounded-xl border bg-white dark:bg-[#161b26] p-4 last:mb-0', focusedNoteId === note.id ? 'border-[#6972ea] ring-2 ring-[#6972ea]/40' : 'border-[#e3e7ee] dark:border-[#27303f]']"><span class="absolute top-5 -left-[2.05rem] grid h-4 w-4 place-items-center rounded-full border-4 border-white dark:border-[#2a3140] bg-[#6972ea] dark:bg-[#30357f]" /><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><strong class="text-sm">{{ authorName(note.user) }}</strong><time class="text-xs text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(note.created) }}</time></div><div v-if="editingNoteId === note.id"><Textarea v-model="noteDraft" rows="3" class="w-full" /><Select v-model="entryUserId" :options="entryUserOptions(note.user)" :option-label="authorName" option-value="id" filter placeholder="Created by" aria-label="Created by" class="mt-3 w-full" /><div class="mt-3 flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingNoteId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!noteDraft.trim()" :loading="entryBusy" @click="saveNoteEdit(note)" /></div></div><template v-else><p class="m-0 text-sm leading-6 text-[#505a6e] dark:text-[#939db1]">{{ note.data }}</p><div class="mt-2 flex justify-end"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit note" :disabled="entryBusy" @click="startNoteEdit(note)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete note" :disabled="entryBusy" @click="removeNote(note.id)" /></div></template></article></div>
+                <div class="mb-5 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4"><span v-if="translating" class="mb-1 block text-xs font-bold">English note</span><Textarea v-model="noteText" @blur="noteBoth.translate()" rows="3" class="w-full" :disabled="!activeJob.saved" placeholder="Add an update for the team…" :maxlength="copyToMessages ? 4000 : undefined" /><div v-if="messageUsers.length" class="mt-3 flex flex-wrap items-center gap-3"><label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="copyToMessages" binary :disabled="!activeJob.saved" />Copy to Messages</label><Select v-if="copyToMessages" v-model="messageUserId" :options="messageUsers" :option-label="userName" option-value="id" filter placeholder="Send to…" aria-label="Send to" class="min-w-0 flex-1" /></div><label v-if="translating" class="mt-3 grid gap-1 text-xs font-bold">Spanish note<Textarea v-model="noteBoth.spanish" rows="3" class="w-full" lang="es" :placeholder="noteBoth.translating ? 'Translating…' : ''" @blur="noteBoth.translate()" /><small v-if="noteBoth.failed" class="text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small></label><AutoTranslationToggle v-if="translating" v-model="noteAuto" class="mt-3" /><div class="mt-3 flex items-center justify-between gap-3"><small class="text-[#858e9f] dark:text-[#788295]">Notes are saved straight away.</small><Button type="button" icon="pi pi-send" label="Add note" size="small" :disabled="!activeJob.saved || !(noteText.trim() || noteBoth.spanish.trim()) || (copyToMessages && !messageUserId)" :loading="entryBusy" @click="addNote" /></div></div>
+                <div class="relative ml-4 border-l border-[#dfe3ea] dark:border-[#28303e] pl-6"><article v-for="note in activeJob.notes" :id="`note-${note.id}`" :key="note.id" :class="['relative mb-4 rounded-xl border bg-white dark:bg-[#161b26] p-4 last:mb-0', focusedNoteId === note.id ? 'border-[#6972ea] ring-2 ring-[#6972ea]/40' : 'border-[#e3e7ee] dark:border-[#27303f]']"><span class="absolute top-5 -left-[2.05rem] grid h-4 w-4 place-items-center rounded-full border-4 border-white dark:border-[#2a3140] bg-[#6972ea] dark:bg-[#30357f]" /><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><strong class="text-sm">{{ authorName(note.user) }}</strong><time class="text-xs text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(note.created) }}</time></div><div v-if="editingNoteId === note.id"><span v-if="translating" class="mb-1 block text-xs font-bold">English note</span><Textarea v-model="noteDraft" rows="3" class="w-full" @blur="editBoth.translate()" /><label v-if="translating" class="mt-2 grid gap-1 text-xs font-bold">Spanish note<Textarea v-model="editBoth.spanish" rows="3" class="w-full" lang="es" :placeholder="editBoth.translating ? 'Translating…' : ''" @blur="editBoth.translate()" /><small v-if="editBoth.failed" class="text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small></label><AutoTranslationToggle v-if="translating" v-model="noteDraftAuto" class="mt-2" /><Select v-model="entryUserId" :options="entryUserOptions(note.user)" :option-label="authorName" option-value="id" filter placeholder="Created by" aria-label="Created by" class="mt-3 w-full" /><div class="mt-3 flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingNoteId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!(noteDraft.trim() || editBoth.spanish.trim())" :loading="entryBusy" @click="saveNoteEdit(note)" /></div></div><template v-else><p class="m-0 text-sm leading-6 text-[#505a6e] dark:text-[#939db1]">{{ note.data }}</p><p v-if="note.translations?.en" class="mt-2 mb-0 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]"><span class="font-bold">In English:</span> {{ note.translations.en }}</p><p v-if="note.translations?.es" lang="es" class="mt-2 mb-0 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]"><span class="font-bold">En español:</span> {{ note.translations.es }}</p><div class="mt-2 flex justify-end"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit note" :disabled="entryBusy" @click="startNoteEdit(note)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete note" :disabled="entryBusy" @click="removeNote(note.id)" /></div></template></article></div>
               </div>
   
               <div v-else-if="activeJobSection === 'items'">
                 <p v-if="editing?.property?.requiresApproval" class="mb-4 text-center text-[.9rem] font-extrabold text-[#d92d20] dark:text-[#e7685e]">ALL EXTRAS MUST BE APPROVED!</p>
                 <div class="mb-5 flex gap-3 rounded-2xl border border-[#e1e5ed] dark:border-[#262f40] bg-[#fafbfc] dark:bg-[#0f1215] p-4 max-[560px]:flex-col"><Select v-model="selectedServiceItem" :options="extraOptions" option-label="name" option-value="id" class="min-w-0 flex-1" :disabled="!activeJob.saved" :placeholder="extraOptions.length ? 'Select a service item' : 'No additional items for this property'" filter /><Button type="button" icon="pi pi-plus" label="Add item" :disabled="!activeJob.saved || !selectedServiceItem" :loading="entryBusy" @click="addServiceItem" /><Button type="button" icon="pi pi-plus-circle" label="New service item" severity="secondary" outlined :disabled="!activeJob.saved || !editing.property || entryBusy" @click="openNewItem" /></div>
-                <div class="overflow-hidden rounded-xl border border-[#e2e6ed] dark:border-[#27303f]"><div class="grid grid-cols-[1fr_80px_180px_44px] gap-3 border-b border-[#e7eaf0] dark:border-[#272f3f] bg-[#fafbfc] dark:bg-[#0f1215] px-4 py-3 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] dark:text-[#7e8799] uppercase max-[620px]:hidden"><span>Service item</span><span>List</span><span>Added by</span><span></span></div><template v-for="item in activeJob.extras" :key="item.id"><div v-if="editingExtraId === item.id" class="grid grid-cols-[1fr_130px_130px_auto] items-center gap-3 border-b border-[#edf0f4] dark:border-[#27313f] bg-[#fafbfc] dark:bg-[#0f1215] px-4 py-4 last:border-0 max-[620px]:grid-cols-2"><InputText v-model="extraDraft.name" aria-label="Item name" class="max-[620px]:col-span-2" /><InputNumber v-model="extraDraft.list" mode="currency" currency="USD" locale="en-US" :min="0" aria-label="List price" /><InputNumber v-model="extraDraft.cost" mode="currency" currency="USD" locale="en-US" :min="0" aria-label="Cost" /><span class="flex justify-end gap-2 max-[620px]:col-span-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingExtraId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!extraDraft.name.trim()" :loading="entryBusy" @click="saveExtraEdit(item)" /></span><Select v-model="entryUserId" :options="entryUserOptions(item.user)" :option-label="authorName" option-value="id" filter placeholder="Added by" aria-label="Added by" class="col-span-full" /></div><div v-else class="grid grid-cols-[1fr_80px_180px_44px] items-center gap-3 border-b border-[#edf0f4] dark:border-[#27313f] px-4 py-4 last:border-0 max-[620px]:grid-cols-[1fr_auto]"><strong class="text-sm">{{ item.name }}</strong><span class="text-sm text-[#596276] dark:text-[#8c95a8] max-[620px]:hidden">{{ money(item.list ?? 0) }}</span><span class="max-[620px]:col-start-1"><span class="block text-xs font-semibold text-[#596276] dark:text-[#8c95a8]">{{ authorName(item.user) }}</span><time class="mt-1 block text-[.7rem] text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(item.created) }}</time></span><span class="flex"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit item" :disabled="entryBusy" @click="startExtraEdit(item)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Remove item" :disabled="entryBusy" @click="removeServiceItem(item.id)" /></span></div></template></div>
+                <div class="overflow-hidden rounded-xl border border-[#e2e6ed] dark:border-[#27303f]"><div class="grid grid-cols-[1fr_80px_180px_44px] gap-3 border-b border-[#e7eaf0] dark:border-[#272f3f] bg-[#fafbfc] dark:bg-[#0f1215] px-4 py-3 text-[.68rem] font-extrabold tracking-[.08em] text-[#80899a] dark:text-[#7e8799] uppercase max-[620px]:hidden"><span>Service item</span><span>List</span><span>Added by</span><span></span></div><template v-for="item in activeJob.extras" :key="item.id"><div v-if="editingExtraId === item.id" class="grid grid-cols-[1fr_130px_130px_auto] items-center gap-3 border-b border-[#edf0f4] dark:border-[#27313f] bg-[#fafbfc] dark:bg-[#0f1215] px-4 py-4 last:border-0 max-[620px]:grid-cols-2"><InputText v-model="extraDraft.name" aria-label="English name" class="max-[620px]:col-span-2" @blur="extraBoth.translate()" /><InputNumber v-model="extraDraft.list" mode="currency" currency="USD" locale="en-US" :min="0" aria-label="List price" /><InputNumber v-model="extraDraft.cost" mode="currency" currency="USD" locale="en-US" :min="0" aria-label="Cost" /><span class="flex justify-end gap-2 max-[620px]:col-span-2"><Button type="button" label="Cancel" severity="secondary" text size="small" @click="editingExtraId = null" /><Button type="button" icon="pi pi-check" label="Save" size="small" :disabled="!extraDraft.name.trim()" :loading="entryBusy" @click="saveExtraEdit(item)" /></span><Select v-model="entryUserId" :options="entryUserOptions(item.user)" :option-label="authorName" option-value="id" filter placeholder="Added by" aria-label="Added by" class="col-span-full" /><label v-if="translating && namer" class="col-span-full grid gap-1 text-sm font-semibold">Spanish name<InputText v-model="extraBoth.spanish" maxlength="128" lang="es" :placeholder="extraBoth.translating ? 'Translating…' : ''" @blur="extraBoth.translate()" /><small v-if="extraBoth.failed" class="text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small></label><AutoTranslationToggle v-if="translating" v-model="extraDraftAuto" class="col-span-full" /></div><div v-else class="grid grid-cols-[1fr_80px_180px_44px] items-center gap-3 border-b border-[#edf0f4] dark:border-[#27313f] px-4 py-4 last:border-0 max-[620px]:grid-cols-[1fr_auto]"><strong class="text-sm">{{ item.name }}</strong><span class="text-sm text-[#596276] dark:text-[#8c95a8] max-[620px]:hidden">{{ money(item.list ?? 0) }}</span><span class="max-[620px]:col-start-1"><span class="block text-xs font-semibold text-[#596276] dark:text-[#8c95a8]">{{ authorName(item.user) }}</span><time class="mt-1 block text-[.7rem] text-[#8a93a4] dark:text-[#727d91]">{{ formatTimestamp(item.created) }}</time></span><span class="flex"><Button type="button" icon="pi pi-pencil" text rounded size="small" aria-label="Edit item" :disabled="entryBusy" @click="startExtraEdit(item)" /><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Remove item" :disabled="entryBusy" @click="removeServiceItem(item.id)" /></span></div></template></div>
               </div>
   
               <div v-else-if="activeJobSection === 'attachments'">
@@ -825,7 +886,9 @@ async function removeAttachment(id: string) {
     <Dialog v-model:visible="newItemOpen" modal header="New service item" :style="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
       <p class="mt-0 mb-4 text-sm leading-6 text-[#667085] dark:text-[#7f889d]">Adds an additional item to <strong>{{ editing?.property?.name }}</strong> and puts it on this job.</p>
       <form class="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1" @submit.prevent="createServiceItem">
-        <label class="col-span-full grid gap-1 text-sm font-semibold">Name<InputText v-model="newItem.name" maxlength="128" autocomplete="off" autofocus /></label>
+        <label class="col-span-full grid gap-1 text-sm font-semibold">{{ translating ? 'English name' : 'Name' }}<InputText v-model="newItem.name" maxlength="128" autocomplete="off" autofocus @blur="newItemBoth.translate()" /></label>
+        <label v-if="translating && namer" class="col-span-full grid gap-1 text-sm font-semibold">Spanish name<InputText v-model="newItemBoth.spanish" maxlength="128" lang="es" :placeholder="newItemBoth.translating ? 'Translating…' : ''" @blur="newItemBoth.translate()" /><small v-if="newItemBoth.failed" class="text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small></label>
+        <AutoTranslationToggle v-if="translating" v-model="newItemAuto" class="col-span-full" />
         <label class="grid gap-1 text-sm font-semibold">List price<InputNumber v-model="newItem.list" mode="currency" currency="USD" locale="en-US" :min="0" /></label>
         <label class="grid gap-1 text-sm font-semibold">Cost<InputNumber v-model="newItem.cost" mode="currency" currency="USD" locale="en-US" :min="0" /></label>
         <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />

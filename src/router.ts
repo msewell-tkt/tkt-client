@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { auth } from './auth'
-import { isAdmin, isSuperAdmin, loadSession } from './session'
+import { isAdmin, isDispatcher, isSuperAdmin, loadSession } from './session'
 import HomeView from './views/HomeView.vue'
 import LoginView from './views/LoginView.vue'
 
@@ -69,6 +69,12 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
+      path: '/settings/item-names',
+      name: 'item-names',
+      component: () => import('./views/ItemNamesView.vue'),
+      meta: { requiresAuth: true, requiresDispatcher: true },
+    },
+    {
       path: '/settings/quickbooks',
       name: 'quickbooks',
       component: () => import('./views/QuickBooksView.vue'),
@@ -103,6 +109,7 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth) await loadSession().catch(() => undefined)
   // The API enforces this too; the check just keeps everyone else off pages that would only show errors.
   if (to.meta.requiresAdmin && !(await isAdmin())) return { name: 'home' }
+  if (to.meta.requiresDispatcher && !(await isDispatcher())) return { name: 'home' }
   if (to.meta.requiresSuperAdmin && !(await isSuperAdmin())) return { name: 'home' }
 })
 

@@ -10,7 +10,9 @@ import { hasAdminRole } from '../constants/roles'
 import { loadSession } from '../session'
 import { tenantSettingsService } from '../services/TenantSettingsService'
 import SelectButton from 'primevue/selectbutton'
+import ToggleSwitch from 'primevue/toggleswitch'
 import { formatInZone, setTenantTimeZone } from '../utils/timeZone'
+import { languageName } from '../utils/languages'
 import { setThemeMode, themeMode, type ThemeMode } from '../utils/theme'
 
 const themeOptions: { label: string; value: ThemeMode }[] = [
@@ -28,6 +30,10 @@ const canEdit = ref(false)
 const tenantName = ref('')
 const savedZone = ref('')
 const timeZone = ref('')
+const languages = ref<string[]>([])
+const supportedLanguages = ref<string[]>([])
+const savingLanguages = ref(false)
+const languageError = ref('')
 
 const changed = computed(() => !!timeZone.value && timeZone.value !== savedZone.value)
 const preview = computed(() => {
@@ -45,12 +51,28 @@ onMounted(async () => {
     tenantName.value = settings.name
     savedZone.value = settings.timeZone
     timeZone.value = settings.timeZone
+    languages.value = settings.languages
+    supportedLanguages.value = settings.supportedLanguages
   } catch (reason) {
     loadError.value = reason instanceof Error ? reason.message : 'Couldn’t load the settings.'
   } finally {
     loading.value = false
   }
 })
+
+async function toggleLanguage(code: string, on: boolean) {
+  if (savingLanguages.value) return
+  savingLanguages.value = true
+  languageError.value = ''
+  const wanted = on ? [...languages.value, code] : languages.value.filter((item) => item !== code)
+  try {
+    languages.value = (await tenantSettingsService.saveLanguages(wanted)).languages
+  } catch (reason) {
+    languageError.value = reason instanceof Error ? reason.message : 'Unable to save the languages.'
+  } finally {
+    savingLanguages.value = false
+  }
+}
 
 async function save() {
   if (!changed.value || saving.value) return
@@ -98,6 +120,20 @@ async function save() {
         <div v-else class="mt-5 flex justify-end">
           <Button type="button" label="Save" icon="pi pi-check" :disabled="!changed" :loading="saving" @click="save" />
         </div>
+      </section>
+
+      <section v-if="!loading && !loadError" class="mt-6 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+        <h2 class="mt-0 mb-1 text-base">Languages</h2>
+        <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]">
+          Service items are named in English. Pick the other languages you want to name them in too; each gets its own box on a service item.
+          Turning one off hides its names without deleting them.
+        </p>
+        <Message v-if="languageError" severity="error" :closable="false" class="mb-4">{{ languageError }}</Message>
+        <label v-for="code in supportedLanguages" :key="code" class="flex items-center gap-3 text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]">
+          <ToggleSwitch :model-value="languages.includes(code)" :disabled="!canEdit || savingLanguages" @update:model-value="toggleLanguage(code, $event)" />
+          {{ languageName(code) }}
+        </label>
+        <p v-if="!canEdit" class="mt-3 mb-0 text-sm text-[#8a93a5] dark:text-[#717c91]">Only an Admin can change this.</p>
       </section>
 
       <section class="mt-6 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">

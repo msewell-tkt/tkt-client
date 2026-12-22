@@ -16,6 +16,8 @@ export interface ServiceItem {
   cost: number | null
   list: number | null
   extra: boolean
+  /** Sent only: false keeps the name as typed. */
+  autoTranslate?: boolean
 }
 
 /** The property already has a service item with that name. */

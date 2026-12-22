@@ -93,6 +93,10 @@ export interface JobNote {
   type: string | null
   /** ISO instant. */
   created: string | null
+  /** `data` in other languages, by language code, once translated. */
+  translations?: Record<string, string>
+  /** False when the text is kept as typed. */
+  autoTranslate?: boolean
 }
 
 /** A file on a job: `data` is the file's content or location, `type` its kind. */
@@ -114,6 +118,8 @@ export interface JobExtra {
   cost: number | null
   /** ISO instant. */
   created: string | null
+  /** False when the name is kept as typed. */
+  autoTranslate?: boolean
 }
 
 /** One entry of a job's status history: the status it was given, and by whom. */

@@ -13,6 +13,7 @@ import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
+import ServiceItemDrawer from '../components/ServiceItemDrawer.vue'
 import {
   propertyService,
   type Contact,
@@ -42,6 +43,9 @@ const properties = ref<Property[]>([])
 // Sub-resources of the property open in the editor, loaded from the API when it opens.
 const contacts = ref<Contact[]>([])
 const services = ref<ServiceItem[]>([])
+const serviceOpen = ref(false)
+const editingService = ref<ServiceItem | null>(null)
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const images = ref<PropertyResource[]>([])
 const detailsLoading = ref(false)
 const detailsError = ref('')
@@ -201,28 +205,17 @@ async function makePrimaryContact(contact: Contact) {
 
 // Service items
 
-function addServiceItem() {
-  services.value.push({ id: null, name: '', cost: null, list: null, extra: false })
+function openService(item?: ServiceItem) {
+  // a copy, so closing without saving leaves the list alone
+  editingService.value = item ? { ...item } : { id: null, name: '', cost: null, list: null, extra: false }
+  serviceOpen.value = true
 }
 
-async function saveServiceItem(index: number) {
-  const propertyId = editing.value?.id
-  const item = services.value[index]
-  if (!propertyId || !item) return
-  if (!item.name.trim()) {
-    saveError.value = 'A service item needs a name.'
-    return
-  }
-  rowSaving.value = `service-${index}`
-  saveError.value = ''
-  try {
-    services.value[index] = await propertyService.saveServiceItem(propertyId, { ...item, name: item.name.trim() })
-    flashSaved()
-  } catch (reason) {
-    saveError.value = message(reason, 'Unable to save the service item.')
-  } finally {
-    rowSaving.value = null
-  }
+function upsertService(saved: ServiceItem) {
+  const index = services.value.findIndex((item) => item.id === saved.id)
+  if (index >= 0) services.value[index] = saved
+  else services.value.push(saved)
+  flashSaved()
 }
 
 // Images (property resources holding an image URL)
@@ -400,23 +393,16 @@ onMounted(async () => {
 
             <section v-else-if="activeTab === 'services'" class="grid gap-8">
               <div>
-                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="pi pi-plus" label="Add item" size="small" outlined @click="addServiceItem()" /></div>
-                <div v-if="services.length" class="grid gap-3">
-                  <article v-for="(service, index) in services" :key="service.id ?? `new-${index}`" class="rounded-xl border border-[#e2e6ed] dark:border-[#27303f] p-4">
-                    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[.75rem] [&_label]:font-bold [&_label]:text-[#5b6476] [&_.p-inputtext]:w-full [&_.p-inputnumber]:w-full">
-                      <label>Name<InputText v-model="service.name" placeholder="e.g. Full paint" /></label>
-                      <label>Cost<InputNumber v-model="service.cost" mode="currency" currency="USD" locale="en-US" /></label>
-                      <label>List price<InputNumber v-model="service.list" mode="currency" currency="USD" locale="en-US" /></label>
-                    </div>
-                    <div class="mt-4 flex items-center justify-between gap-3">
-                      <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-[#5b6476] dark:text-[#8c95a6]"><ToggleSwitch v-model="service.extra" /> Extra (add-on item)</label>
-                      <div class="flex items-center gap-2">
-                        <Button v-if="!service.id" type="button" label="Discard" severity="secondary" text size="small" @click="services.splice(index, 1)" />
-                        <Button type="button" icon="pi pi-check" :label="service.id ? 'Save item' : 'Add item'" size="small" outlined :loading="rowSaving === `service-${index}`" @click="saveServiceItem(index)" />
-                      </div>
-                    </div>
-                  </article>
-                </div>
+                <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Service items</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Work types offered at this property, with cost and list price.</p></div><Button type="button" icon="pi pi-plus" label="Add item" size="small" outlined @click="openService()" /></div>
+                <ul v-if="services.length" class="m-0 list-none overflow-hidden rounded-xl border border-[#e2e6ed] dark:border-[#27303f] p-0">
+                  <li v-for="service in services" :key="service.id ?? service.name" class="border-b border-[#edf0f4] dark:border-[#27313f] last:border-b-0">
+                    <button type="button" class="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-inherit hover:bg-[#fafbff] dark:hover:bg-[#0f1215]" @click="openService(service)">
+                      <span class="min-w-0 flex-1 break-words text-sm font-bold">{{ service.name }}<small v-if="service.extra" class="ml-2 font-semibold text-[#858e9f] dark:text-[#788295]">Extra</small></span>
+                      <span class="text-right text-sm"><span class="block">{{ service.list == null ? '—' : money.format(service.list) }}</span><small class="text-[#858e9f] dark:text-[#788295]">Cost {{ service.cost == null ? '—' : money.format(service.cost) }}</small></span>
+                      <i class="pi pi-chevron-right text-xs text-[#a1a8b5] dark:text-[#606a7b]" />
+                    </button>
+                  </li>
+                </ul>
                 <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-wrench text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No service items yet</strong><p class="mt-1 text-sm text-[#838c9d] dark:text-[#7b8496]">Add the work types this property orders.</p></div></div>
               </div>
             </section>
@@ -441,6 +427,8 @@ onMounted(async () => {
         </form>
       </template>
     </Drawer>
+
+    <ServiceItemDrawer v-if="editing?.id" v-model:visible="serviceOpen" v-model:item="editingService" :property-id="editing.id" @saved="upsertService" />
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive property?" :style="{ width: '28rem' }">
       <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ editing?.name }}</strong> will be hidden from active property lists. You can restore it from the Archived filter.</p>

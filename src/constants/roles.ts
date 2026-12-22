@@ -20,3 +20,7 @@ export const MOBILE_ROLES: readonly RoleEnum[] = [RoleEnum.PROPERTY_MANAGER, Rol
 /** True when the roles include Admin or Super Admin. */
 export const hasAdminRole = (roles: readonly string[] | null | undefined) =>
   (roles ?? []).some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN)
+
+/** True when the roles include Dispatcher, or Admin or Super Admin, who can do what a Dispatcher does. */
+export const hasDispatcherRole = (roles: readonly string[] | null | undefined) =>
+  hasAdminRole(roles) || (roles ?? []).includes(RoleEnum.DISPATCHER)

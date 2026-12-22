@@ -184,9 +184,9 @@ function go(offset: number) {
               <ol>
                 <li>Open <strong>Properties</strong> and click the property.</li>
                 <li>Go to the <strong>Service items</strong> tab and click <strong>Add item</strong>.</li>
-                <li>Enter the <strong>Name</strong>, the <strong>Cost</strong> (what the work costs you) and the <strong>List price</strong> (what you charge).</li>
+                <li>In the panel that opens, enter the <strong>Name</strong>, the <strong>Cost</strong> (what the work costs you) and the <strong>List price</strong> (what you charge). Admins can also name the item in each language picked under <strong>Settings</strong>, such as a <strong>Spanish name</strong>; it is shared by every property with an item of that name.</li>
                 <li>Turn on <strong>Extra (add-on item)</strong> for items that are added to an existing job rather than booked on their own, such as an extra room or a stain treatment.</li>
-                <li>Click <strong>Add item</strong> on the card to save it. Repeat for each work type.</li>
+                <li>Click <strong>Add item</strong> in the panel to save it. Repeat for each work type. To change an item later, click it in the list.</li>
               </ol>
               <h3>Regular items vs. extras</h3>
               <ul>
