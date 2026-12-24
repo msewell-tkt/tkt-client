@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -25,6 +26,7 @@ const sections: GuideSection[] = [
 
     <template #settings>
       <p>Admins open <strong>Settings</strong>, then <strong>QuickBooks</strong>.</p>
+      <HelpImage name="quickbooks" caption="The QuickBooks page in Settings, connected to a sample company." alt="QuickBooks settings with the connection at the top and app keys below" :width="1920" :height="1275" />
       <h3>App keys</h3>
       <p>These come from an app at developer.intuit.com. If the page says Turnkey Tracker’s own app is used, you can skip them.</p>
       <ol>
@@ -48,6 +50,7 @@ const sections: GuideSection[] = [
         <li>Click <strong>Send to QuickBooks</strong>, check the total and company, then click <strong>Send</strong>.</li>
       </ol>
       <p>The numbers of the new invoices are shown. Jobs that couldn’t be sent are listed with the reason. The button appears only once QuickBooks is connected.</p>
+      <HelpImage name="report-ready" caption="Tick the jobs, then click Send to QuickBooks." alt="Ready to Bill report with two jobs ticked and the Send to QuickBooks button" :width="1920" :height="1275" />
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>If QuickBooks doesn’t answer, send the same jobs again. This finishes the first attempt without creating a second invoice.</p></div>
     </template>
 

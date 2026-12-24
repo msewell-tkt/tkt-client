@@ -2,6 +2,7 @@
 import Tag from 'primevue/tag'
 import { JOB_STATUSES, jobStatusStyle } from '../../constants/jobStatus'
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -21,6 +22,7 @@ const sections: GuideSection[] = [
   <GuideLayout eyebrow="Scheduler" :sections="sections" to="/scheduler" action="Open scheduler">
     <template #grid>
       <p>The scheduler shows one week at a time. Each <strong>row</strong> is a team member and each <strong>column</strong> is a day. Today’s date is circled. The tag at the top right counts the jobs scheduled this week.</p>
+      <HelpImage name="scheduler" caption="One week on the scheduler. Each row is a team member and each card is a job." alt="Weekly scheduler grid with colored job cards for four technicians" :width="2250" :height="1215" />
       <h3>Rows</h3>
       <p>A row is shaded in the team member’s <strong>scheduler color</strong>, which is set on their user page. Their roles are listed under their name.</p>
       <h3>Job cards</h3>
@@ -60,6 +62,7 @@ const sections: GuideSection[] = [
 
     <template #work-orders>
       <p>A <strong>work order</strong> is a request for work at one property and unit. It holds one or more <strong>jobs</strong>, and each job is one service item done by one team member.</p>
+      <HelpImage name="new-work-order" caption="The Overview tab of a new work order." alt="New work order panel with property, unit, dates and the Occupied unit box" :width="1470" :height="1275" />
       <ol>
         <li>Click <strong>New work order</strong> in the scheduler toolbar.</li>
         <li>On the <strong>Overview</strong> tab, choose the <strong>Property</strong> and enter the <strong>Unit</strong>. Add the <strong>Move in</strong> and <strong>Move out</strong> dates if you know them.</li>
@@ -74,6 +77,7 @@ const sections: GuideSection[] = [
 
     <template #scheduling>
       <h3>Scheduling from the unscheduled queue</h3>
+      <HelpImage name="scheduler-queue" caption="Drag a job from the queue on the right onto a person’s day." alt="Scheduler with the Unscheduled jobs panel open and three jobs waiting" :width="2250" :height="1215" />
       <ol>
         <li>Click the <i class="pi pi-inbox text-xs" /> <strong>queue</strong> button in the toolbar. Its badge shows how many jobs are waiting. Alerted jobs are listed first, then the oldest.</li>
         <li>Drag a job from the queue onto a team member’s day.</li>
@@ -92,6 +96,7 @@ const sections: GuideSection[] = [
 
     <template #details>
       <p>Click any job card to see a summary: property, unit, service, status, scheduled time, work order and job numbers, PO and flags. Click <strong>Open work order</strong> to edit it.</p>
+      <HelpImage name="job-details" caption="A job in its work order. Dispatched and Alert are on the right." alt="Work order panel showing a job’s status, schedule, assignee, prices and dispatch boxes" :width="1470" :height="1275" />
       <p>The work order opens with a tab for each job. Each job has these sections:</p>
       <ul>
         <li><strong>Details</strong>: <strong>Status</strong>, <strong>PO number</strong>, <strong>Scheduled</strong> date and time, <strong>Assigned to</strong>, <strong>Cost</strong> and <strong>List price</strong>. On the right, <strong>Dispatched</strong> marks the job as sent to its assignee, and <strong>Alert</strong> flags it as needing attention (a red border on the schedule).</li>
@@ -127,6 +132,7 @@ const sections: GuideSection[] = [
 
     <template #inbox>
       <p>The <i class="pi pi-bell text-xs" /> <strong>bell</strong> in the top bar collects what happens in the field, for Admins and Dispatchers:</p>
+      <HelpImage name="inbox" caption="The inbox, open beside the scheduler." alt="Inbox panel listing three conversations, the newest unread" :width="2250" :height="1215" />
       <ul>
         <li>a technician <strong>replies</strong> to a message,</li>
         <li>a technician <strong>declines</strong> a job, which then needs reassigning,</li>
@@ -139,6 +145,7 @@ const sections: GuideSection[] = [
 
     <template #send>
       <p><strong>Send schedule</strong> emails team members their jobs for one day. Admins and Dispatchers can use it.</p>
+      <HelpImage name="send-schedule" caption="Not yet sent has ticked the two people with unsent jobs." alt="Send schedule window with a day, four team members and a Send to 2 button" :width="816" :height="953" narrow />
       <ol>
         <li>Click <i class="pi pi-send text-[.8rem]" /> <strong>Send schedule</strong> above the grid. It starts on today; change the <strong>Day</strong> to send another.</li>
         <li>Everyone with jobs that day is listed, with how many jobs they have and how many were already sent. Tick the people who should get their schedule, or use <strong>Not yet sent</strong> to tick everyone with jobs they haven’t been sent.</li>

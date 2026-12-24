@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -14,6 +15,7 @@ const sections: GuideSection[] = [
   <GuideLayout eyebrow="Dashboard" :sections="sections" to="/" action="Open dashboard">
     <template #overview>
       <p>The dashboard is the first page you see after signing in. Click the logo at the top left to come back to it from anywhere.</p>
+      <HelpImage name="dashboard" caption="The dashboard, with sample data." alt="Dashboard with three summary cards, recent activity and current access" :width="1920" :height="1275" />
       <h3>Summary cards</h3>
       <ul>
         <li><strong>Active properties</strong>: how many properties aren’t archived, and how many were added this month.</li>

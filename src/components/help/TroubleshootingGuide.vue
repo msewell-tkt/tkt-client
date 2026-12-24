@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -14,6 +15,7 @@ const sections: GuideSection[] = [
     <template #sign-in>
       <h3>The PIN doesn’t arrive</h3>
       <p>The sign-in page says whether it was texted or emailed, so check the right place, including your spam folder. Make sure you typed the email address your account uses, then choose <strong>Resend PIN</strong>.</p>
+      <HelpImage name="sign-in" caption="The sign-in page says where the PIN was sent. Resend PIN is at the bottom right." alt="Sign-in page saying a PIN was texted, with a PIN box and a Resend PIN button" :width="960" :height="810" narrow />
       <h3>The PIN is rejected</h3>
       <p>PINs expire after 10 minutes. Request a new one and use only the latest.</p>
       <h3>The invitation link doesn’t work</h3>

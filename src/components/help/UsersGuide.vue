@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Tag from 'primevue/tag'
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -18,6 +19,7 @@ const sections: GuideSection[] = [
   <GuideLayout eyebrow="Users" :sections="sections" to="/users" action="Open users">
     <template #list>
       <p>The <strong>Users</strong> page lists everyone in your workspace. The cards at the top count <strong>Active users</strong>, <strong>Pending invites</strong> (sent but not yet accepted) and <strong>Managers &amp; admins</strong>.</p>
+      <HelpImage name="users" caption="The Users page." alt="Users page with counts, search, filters and a list of team members" :width="1920" :height="1275" />
       <p>Each row shows the person’s name and email, roles, phone, status and last sign-in. The workspace’s billing contact is tagged <Tag value="Primary user" severity="info" />.</p>
       <h3>Statuses</h3>
       <ul>
@@ -32,12 +34,14 @@ const sections: GuideSection[] = [
 
     <template #invite>
       <p>Click <strong>Invite users</strong>, enter up to 50 email addresses, choose a <strong>Role</strong> and a <strong>Scheduler color</strong>, and click <strong>Send invitation</strong>. Everyone in one batch gets the same role and color.</p>
+      <HelpImage name="invite" caption="The Invite users window." alt="Invite users window with a box for email addresses, a role list and scheduler colors" :width="816" :height="921" narrow />
       <p>Technicians, QA and Property Managers also get links to download the mobile app. Admins and Dispatchers get a web registration link only. Property Manager users don’t count against your license’s per-seat total.</p>
       <p>For the full walkthrough, including what the invited person sees, see <strong>Getting started</strong> steps 4 and 5.</p>
     </template>
 
     <template #profile>
       <p>A user’s page has everything about them in one place. Admins can change it; changes save as soon as you make them.</p>
+      <HelpImage name="user-page" caption="The top of a user’s page." alt="A technician’s page with profile information and account details" :width="1920" :height="783" />
       <ul>
         <li><strong>Profile information</strong>: name, email, phone, mobile and address. Click <strong>Edit</strong> to change them.</li>
         <li><strong>Scheduler color</strong>: the background of their row on the scheduler. Pick a color or click <strong>Clear</strong> for none.</li>

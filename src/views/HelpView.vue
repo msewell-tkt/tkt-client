@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DashboardGuide from '../components/help/DashboardGuide.vue'
+import HelpImage from '../components/help/HelpImage.vue'
 import JobsGuide from '../components/help/JobsGuide.vue'
 import MobileGuide from '../components/help/MobileGuide.vue'
 import QuickBooksGuide from '../components/help/QuickBooksGuide.vue'
@@ -192,6 +193,7 @@ function go(offset: number) {
             <!-- 2. Service items -->
             <template v-else-if="active === 'services'">
               <p>Service items are the work types offered at a property, like “Full paint” or “Carpet clean”. A job can only be created from a service item on its property, so each property needs at least one.</p>
+              <HelpImage name="property-items" caption="A property’s service items, with list price and cost." alt="Property panel on the Service items tab listing seven items and prices" :width="1140" :height="1275" />
               <ol>
                 <li>Open <strong>Properties</strong> and click the property.</li>
                 <li>Go to the <strong>Service items</strong> tab and click <strong>Add item</strong>.</li>
@@ -237,6 +239,7 @@ function go(offset: number) {
             <!-- 4. Invite mobile users -->
             <template v-else-if="active === 'invite-mobile'">
               <p>Use this for people who work from their phone: <strong>{{ MOBILE_ROLES.join(', ') }}</strong>. Their invitation email includes a registration link <em>and</em> links to download the mobile app.</p>
+              <HelpImage name="invite" caption="The Invite users window." alt="Invite users window with a box for email addresses, a role list and scheduler colors" :width="816" :height="921" narrow />
               <p><strong>Property Manager users don’t count against your license’s per-seat total</strong>, so you can invite as many as you need.</p>
               <ol>
                 <li>Open <strong>Users</strong> and click <strong>Invite users</strong>.</li>

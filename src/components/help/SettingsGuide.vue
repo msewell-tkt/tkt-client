@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -16,6 +17,7 @@ const sections: GuideSection[] = [
   <GuideLayout eyebrow="Settings" :sections="sections" to="/settings" action="Open settings">
     <template #time-zone>
       <p><strong>Settings</strong> holds options for the whole workspace. Admins and Dispatchers see it in the menu. Only Admins can change the time zone, languages, user types and QuickBooks; Dispatchers can also edit item names.</p>
+      <HelpImage name="settings" caption="The General tab of Settings." alt="Settings page with the workspace time zone and languages" :width="1920" :height="1275" />
       <h3>Changing the time zone</h3>
       <ol>
         <li>Open <strong>Settings</strong> from the top menu.</li>
@@ -28,6 +30,7 @@ const sections: GuideSection[] = [
 
     <template #languages>
       <p>Service items are named in English. You can also name them in other languages, such as Spanish. Phones set to that language then show those names, and Spanish schedule emails use the Spanish ones.</p>
+      <HelpImage name="item-names" caption="Item Names, with Spanish names filled in." alt="Item Names page with an English name and a Spanish box on each row" :width="1920" :height="1275" />
       <h3>Choosing languages</h3>
       <p>An Admin opens <strong>Settings</strong> and turns on each language under <strong>Languages</strong>. Turning one off hides its names without deleting them.</p>
       <h3>Naming your items</h3>

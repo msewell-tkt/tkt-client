@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -15,6 +16,7 @@ const sections: GuideSection[] = [
   <GuideLayout eyebrow="Jobs" :sections="sections" to="/jobs" action="Open jobs">
     <template #list>
       <p>The <strong>Jobs</strong> page lists every job in your workspace, scheduled or not. Use it to find a job quickly, check where things stand, or update many jobs at once. The scheduler shows only one week.</p>
+      <HelpImage name="jobs" caption="The jobs list with three jobs ticked, ready for Change Status." alt="Jobs page with search, filters, sortable columns and three selected jobs" :width="1920" :height="1275" />
       <p>Each row shows:</p>
       <ul>
         <li><strong>Property</strong>, with the work order number (WO #) and job number underneath.</li>
