@@ -53,8 +53,8 @@ const router = createRouter({
     {
       path: '/help',
       name: 'help',
+      // Open to everyone, so field staff can read it on their phones and people can get help signing in.
       component: () => import('./views/HelpView.vue'),
-      meta: { requiresAuth: true },
     },
     {
       path: '/settings',

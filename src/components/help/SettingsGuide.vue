@@ -4,6 +4,8 @@ import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'time-zone', title: 'Workspace time zone', icon: 'pi-clock' },
+  { id: 'languages', title: 'Languages and item names', icon: 'pi-language' },
+  { id: 'appearance', title: 'Appearance', icon: 'pi-palette' },
   { id: 'user-types', title: 'User types', icon: 'pi-users' },
   { id: 'quickbooks', title: 'QuickBooks', icon: 'pi-dollar' },
   { id: 'texts', title: 'Your text message settings', icon: 'pi-comments' },
@@ -13,7 +15,7 @@ const sections: GuideSection[] = [
 <template>
   <GuideLayout eyebrow="Settings" :sections="sections" to="/settings" action="Open settings">
     <template #time-zone>
-      <p><strong>Settings</strong> holds options for the whole workspace. Only Admins see it in the menu. Others who open it can see the settings but can’t change them.</p>
+      <p><strong>Settings</strong> holds options for the whole workspace. Admins and Dispatchers see it in the menu. Only Admins can change the time zone, languages, user types and QuickBooks; Dispatchers can also edit item names.</p>
       <h3>Changing the time zone</h3>
       <ol>
         <li>Open <strong>Settings</strong> from the top menu.</li>
@@ -22,6 +24,28 @@ const sections: GuideSection[] = [
       </ol>
       <p>Every time in Turnkey Tracker is shown in this zone, on the web and in the mobile apps, whatever zone each person is in. A scheduler day runs from midnight to midnight in it.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Changing the zone never moves a job: times are stored independently of the zone. A job at 9:00 AM Eastern will show as 8:00 AM after switching to Central, because it’s the same moment.</p></div>
+    </template>
+
+    <template #languages>
+      <p>Service items are named in English. You can also name them in other languages, such as Spanish. Phones set to that language then show those names, and Spanish schedule emails use the Spanish ones.</p>
+      <h3>Choosing languages</h3>
+      <p>An Admin opens <strong>Settings</strong> and turns on each language under <strong>Languages</strong>. Turning one off hides its names without deleting them.</p>
+      <h3>Naming your items</h3>
+      <ol>
+        <li>Open <strong>Settings</strong>, then <strong>Item Names</strong>. Admins and Dispatchers can use it.</li>
+        <li>If you have more than one language, choose the one to work on.</li>
+        <li>Type the name beside each item. It saves when you leave the box; clear the box to remove it.</li>
+      </ol>
+      <p>Tick <strong>Only missing</strong> to list the items that still need a name. One entry covers that item on every property, and items without one show in English.</p>
+    </template>
+
+    <template #appearance>
+      <p>Under <strong>Settings</strong>, <strong>Appearance</strong> switches the web app between light and dark:</p>
+      <ul>
+        <li><strong>Auto</strong> follows your browser or device setting.</li>
+        <li><strong>Light</strong> and <strong>Dark</strong> stay fixed.</li>
+      </ul>
+      <p>It applies only to the browser you’re using, so it doesn’t change anything for the rest of your team.</p>
     </template>
 
     <template #user-types>

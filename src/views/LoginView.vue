@@ -89,7 +89,8 @@
             </div>
           </form>
 
-          <p class="mt-6 mb-0 text-center text-xs text-[#7a8498] dark:text-[#818b9e] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="pi pi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
+          <p class="mt-6 mb-0 text-center text-sm"><RouterLink :to="{ name: 'help', query: { guide: 'troubleshooting' } }" class="font-semibold text-[#5b63d3] dark:text-[#979ce3]">Trouble signing in?</RouterLink></p>
+          <p class="mt-4 mb-0 text-center text-xs text-[#7a8498] dark:text-[#818b9e] [&_i]:mr-[.35rem] [&_i]:text-[#5b63d3]"><i class="pi pi-lock" /> Your refresh session is stored in a protected browser cookie.</p>
         </template>
       </Card>
     </section>
@@ -98,7 +99,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'

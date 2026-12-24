@@ -41,14 +41,14 @@ const sections: GuideSection[] = [
     </template>
 
     <template #access>
-      <p><strong>Current access</strong> shows who you’re signed in as: your email, the workspace, and your <strong>roles</strong> in it. Your roles decide which pages and buttons you see. For example, only Admins see <strong>Settings</strong>.</p>
+      <p><strong>Current access</strong> shows who you’re signed in as: your email, the workspace, and your <strong>roles</strong> in it. Your roles decide which pages and buttons you see. For example, only Admins and Dispatchers see <strong>Settings</strong>.</p>
       <p>If you’re missing access you need, ask an Admin in your workspace to change your roles on the <strong>Users</strong> page.</p>
     </template>
 
     <template #header>
       <p>The bar at the top of every page has:</p>
       <ul>
-        <li><strong>Menu links</strong>: Scheduler, Properties, Jobs, Reports (Admins, Dispatchers and Property Managers), Users and, for Admins, Settings. On a small screen they show as icons.</li>
+        <li><strong>Menu links</strong>: Scheduler, Properties, Jobs, Reports (Admins, Dispatchers and Property Managers), Users and Settings (Admins and Dispatchers). On a small screen they show as icons.</li>
         <li><strong>Workspace switcher</strong>: shown only if you have a role in more than one workspace. Pick another one to switch; the page reloads in that workspace.</li>
         <li><i class="pi pi-bell text-xs" /> <strong>Inbox</strong> (Admins and Dispatchers): what technicians do in the field, such as replies, declined jobs and extras added. You can also send and answer messages there.</li>
         <li><i class="pi pi-question-circle text-xs" /> <strong>Help</strong>: these guides.</li>

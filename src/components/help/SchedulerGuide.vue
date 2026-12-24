@@ -104,7 +104,7 @@ const sections: GuideSection[] = [
       <h3>Canceling or deleting</h3>
       <ul>
         <li><strong>Cancel job</strong> keeps the job on the work order, marked <Tag value="Canceled" severity="secondary" />, and takes it off the open queues.</li>
-        <li><strong>Delete job</strong> or <strong>Delete work order</strong> removes it permanently.</li>
+        <li><strong>Remove job</strong> deletes the job, and <strong>Delete</strong> at the bottom deletes the whole work order. Both are permanent. A work order’s only job can’t be removed; delete the work order instead.</li>
       </ul>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Clearing a job’s <strong>Scheduled</strong> date or its <strong>Assigned to</strong> in the work order sends it back to the unscheduled queue and sets it to <strong>New</strong>, just like dragging it off the grid.</p></div>
     </template>

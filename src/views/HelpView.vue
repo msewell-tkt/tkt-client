@@ -3,15 +3,19 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import DashboardGuide from '../components/help/DashboardGuide.vue'
 import JobsGuide from '../components/help/JobsGuide.vue'
+import MobileGuide from '../components/help/MobileGuide.vue'
 import QuickBooksGuide from '../components/help/QuickBooksGuide.vue'
 import ReportsGuide from '../components/help/ReportsGuide.vue'
 import SchedulerGuide from '../components/help/SchedulerGuide.vue'
 import SettingsGuide from '../components/help/SettingsGuide.vue'
+import TroubleshootingGuide from '../components/help/TroubleshootingGuide.vue'
 import UsersGuide from '../components/help/UsersGuide.vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Tag from 'primevue/tag'
+import { auth } from '../auth'
 import AppHeader from '../components/AppHeader.vue'
+import PublicHeader from '../components/PublicHeader.vue'
 import { MOBILE_ROLES, RoleEnum } from '../constants/roles'
 import { persistedRef } from '../utils/persistedRef'
 
@@ -54,9 +58,13 @@ const guides = [
   { id: 'reports', label: 'Reports', icon: 'pi-chart-bar', title: 'Reports', intro: 'Open jobs aging and Ready to Bill: what each shows, and how to invoice from Ready to Bill, including with QuickBooks.' },
   { id: 'quickbooks', label: 'QuickBooks', icon: 'pi-dollar', title: 'QuickBooks Online', intro: 'How invoicing through QuickBooks works, how to set it up and how to send jobs.' },
   { id: 'users', label: 'Users', icon: 'pi-users', title: 'Managing users', intro: 'Invite your team, set roles and access and manage who can sign in.' },
-  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, user types and your own text message settings.' },
+  { id: 'settings', label: 'Settings', icon: 'pi-cog', title: 'Settings', intro: 'The workspace time zone, languages, appearance, user types and your own text message settings.' },
+  { id: 'mobile', label: 'Mobile app', icon: 'pi-mobile', title: 'Using the mobile app', intro: 'For Technicians, QA and Property Managers: signing in, working jobs, messages and working without service.' },
+  { id: 'troubleshooting', label: 'Troubleshooting', icon: 'pi-wrench', title: 'Troubleshooting', intro: 'Quick fixes for sign-in problems, missing jobs and permission errors.' },
 ] as const
 type GuideId = (typeof guides)[number]['id']
+/** The page is public; links into the app and the full header are only for signed-in users. */
+const signedIn = auth.isAuthenticated
 const route = useRoute()
 const router = useRouter()
 const guide = computed<GuideId>(() => guides.find((item) => item.id === route.query.guide)?.id ?? 'start')
@@ -87,7 +95,8 @@ function go(offset: number) {
 
 <template>
   <div class="min-h-screen bg-[#f5f7fb] dark:bg-[#0d1016]">
-    <AppHeader />
+    <AppHeader v-if="signedIn" />
+    <PublicHeader v-else />
 
     <main class="mx-auto w-[min(1180px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
       <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:flex-col max-[680px]:items-stretch">
@@ -104,7 +113,7 @@ function go(offset: number) {
         </div>
       </section>
 
-      <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-[#e2e6ef] dark:border-[#242d42]" aria-label="Help guides">
+      <nav class="mb-5 flex overflow-x-auto border-b border-[#e2e6ef] dark:border-[#242d42]" aria-label="Help guides">
         <button
           v-for="item in guides"
           :key="item.id"
@@ -122,6 +131,8 @@ function go(offset: number) {
       <QuickBooksGuide v-else-if="guide === 'quickbooks'" />
       <UsersGuide v-else-if="guide === 'users'" />
       <SettingsGuide v-else-if="guide === 'settings'" />
+      <MobileGuide v-else-if="guide === 'mobile'" />
+      <TroubleshootingGuide v-else-if="guide === 'troubleshooting'" />
 
       <div v-else class="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-5 max-[860px]:grid-cols-1">
         <nav class="grid gap-2 min-[861px]:sticky min-[861px]:top-[88px]" aria-label="Setup steps">
@@ -156,7 +167,7 @@ function go(offset: number) {
                 <h2 class="m-0 text-xl tracking-[-.03em]">{{ activeStep.title }}</h2>
               </div>
             </div>
-            <RouterLink :to="activeStep.to" class="shrink-0"><Button :label="activeStep.action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
+            <RouterLink v-if="signedIn" :to="activeStep.to" class="shrink-0"><Button :label="activeStep.action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
           </header>
 
           <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] dark:text-[#949eb2] max-[520px]:px-4">

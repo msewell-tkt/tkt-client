@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
+import { auth } from '../../auth'
 import type { GuideSection } from './guide'
 
 /**
@@ -12,10 +13,13 @@ const props = defineProps<{
   /** Small label above each topic title, e.g. "Jobs". */
   eyebrow: string
   sections: GuideSection[]
-  /** The page the guide is about, and the button label that opens it. */
-  to: string
-  action: string
+  /** The page the guide is about, and the button label that opens it. Left out when there is no single page. */
+  to?: string
+  action?: string
 }>()
+
+/** Visitors reading the public help can't open the app's pages. */
+const signedIn = auth.isAuthenticated
 
 const active = ref(props.sections[0]?.id ?? '')
 const activeIndex = computed(() => props.sections.findIndex((section) => section.id === active.value))
@@ -56,7 +60,7 @@ function go(offset: number) {
             <h2 class="m-0 text-xl tracking-[-.03em]">{{ activeSection.title }}</h2>
           </div>
         </div>
-        <RouterLink :to="to" class="shrink-0"><Button :label="action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
+        <RouterLink v-if="to && signedIn" :to="to" class="shrink-0"><Button :label="action" icon="pi pi-arrow-right" icon-pos="right" size="small" outlined /></RouterLink>
       </header>
 
       <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] dark:text-[#949eb2] max-[520px]:px-4">
