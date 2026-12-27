@@ -233,7 +233,10 @@ function onDeleted() {
     <main class="mx-auto w-[min(1500px,calc(100%-2rem))] py-[clamp(1.5rem,4vw,3rem)] max-[560px]:w-[calc(100%-1.25rem)]">
       <section class="mb-7 flex items-end justify-between gap-6 max-[680px]:items-start">
         <div><p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Operations</p><h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Jobs</h1><p class="mt-3 mb-0 text-[#717b8f] dark:text-[#8c94a5] max-[580px]:hidden">Find any job by property, status, unit or service.</p></div>
-        <Button icon="pi pi-plus" label="New work order" size="large" @click="addOrder" />
+        <div class="flex flex-wrap justify-end gap-2">
+          <Button v-if="canChangeStatus" icon="pi pi-replay" label="Recurring visits" size="large" severity="secondary" outlined @click="router.push({ name: 'recurring' })" />
+          <Button icon="pi pi-plus" label="New work order" size="large" @click="addOrder" />
+        </div>
       </section>
 
       <section class="overflow-hidden rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.045)]">

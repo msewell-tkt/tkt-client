@@ -147,6 +147,7 @@ function draftOf(source: TenantDetail | null) {
     name: source?.name ?? '',
     timeZone: source?.timeZone ?? '',
     archived: source?.archived ?? false,
+    billingExempt: source?.billingExempt ?? false,
     primaryUserId: source?.primaryUserId ?? '',
     stripeCustomerId: source?.stripeCustomerId ?? '',
     stripeSubscriptionId: source?.stripeSubscriptionId ?? '',
@@ -257,7 +258,7 @@ async function removeUser() {
         <section class="mb-7 flex items-end justify-between gap-6">
           <div>
             <p class="mb-[.45rem] text-xs font-extrabold tracking-[.12em] text-[#5b63d3] dark:text-[#979ce3] uppercase">Tenant</p>
-            <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ tenant.name }}<Tag v-if="tenant.archived" value="Archived" severity="secondary" class="ml-3 align-middle" /></h1>
+            <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">{{ tenant.name }}<Tag v-if="tenant.archived" value="Archived" severity="secondary" class="ml-3 align-middle" /><Tag v-if="tenant.billingExempt" value="Billing exempt" severity="info" class="ml-3 align-middle" /></h1>
             <p class="mt-3 mb-0 text-[#717b8f] dark:text-[#8c94a5]">Created {{ formatTimestamp(tenant.created ?? null) }} · {{ tenant.userCount }} active {{ tenant.userCount === 1 ? 'user' : 'users' }}<template v-if="tenant.timeZone"> · {{ tenant.timeZone }}</template></p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -328,6 +329,9 @@ async function removeUser() {
           <label class="grid gap-1 text-sm font-semibold">Primary user
             <Select v-model="draft.primaryUserId" :options="primaryOptions" option-label="label" option-value="id" placeholder="None" class="w-full" />
             <span class="font-normal text-[#7d8698] dark:text-[#818a9b]">The billing contact; only active Admins can be chosen.</span>
+          </label>
+          <label class="flex items-start gap-2 text-sm font-semibold"><Checkbox v-model="draft.billingExempt" binary input-id="billing-exempt" />
+            <span>Billing exempt<span class="block font-normal text-[#7d8698] dark:text-[#818a9b]">Never billed. An existing subscription is paused; unticking resumes it, or starts a trial overnight if there is none.</span></span>
           </label>
           <label class="grid gap-1 text-sm font-semibold">Stripe customer ID<InputText v-model="draft.stripeCustomerId" maxlength="64" autocomplete="off" class="font-mono" /></label>
           <label class="grid gap-1 text-sm font-semibold">Stripe subscription ID

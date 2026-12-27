@@ -12,6 +12,7 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { RouterLink } from 'vue-router'
+import { dropMinutes } from '../utils/dropTime'
 import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import UserDetail from '../components/UserDetail.vue'
@@ -50,9 +51,6 @@ interface Resource {
   color: string | null
 }
 
-/** Time of day given to a job dropped from the queue when it has no scheduled time yet. */
-const DEFAULT_START_HOUR = 8
-
 function readPreference(key: string): string | null {
   try {
     return localStorage.getItem(key)
@@ -81,7 +79,11 @@ const eventOpen = ref(false)
 const queueOpen = ref(false)
 /** The Send schedule dialog; the grid doesn't refresh while it's open. */
 const sendOpen = ref(false)
-const notice = ref<{ severity: 'success' | 'error'; text: string } | null>(null)
+/** `retimedJobId` offers a Change button for the time a drop gave that job. */
+const notice = ref<{ severity: 'success' | 'error'; text: string; retimedJobId?: string } | null>(null)
+const timeJobId = ref<string | null>(null)
+/** `HH:mm`, as a time input holds it. */
+const timeValue = ref('')
 let noticeTimer: number | undefined
 const jobOpen = ref(false)
 const orderOpen = ref(false)
@@ -259,13 +261,24 @@ async function loadWeek(silent = false) {
 function jobsFor(resourceId: string, day: number) {
   return jobs.value
     .filter((item) => item.resourceId === resourceId && item.day === day)
-    .sort((a, b) => a.priority - b.priority)
+    .sort((a, b) => scheduledTime(a) - scheduledTime(b) || a.priority - b.priority)
 }
 
-function showNotice(severity: 'success' | 'error', text: string) {
+function scheduledTime(item: ScheduleItem): number {
+  return item.source.scheduled ? Date.parse(item.source.scheduled) : 0
+}
+
+/** The card's hover text; the time is in the tenant's time zone. */
+function cardTitle(item: ScheduleItem) {
+  const time = item.source.scheduled ? formatInZone(item.source.scheduled, { hour: 'numeric', minute: '2-digit' }) : 'Not set'
+  return `${item.property}\n${item.detail}\nTime: ${time}\nStatus: ${item.status}`
+}
+
+function showNotice(severity: 'success' | 'error', text: string, retimedJobId?: string) {
   window.clearTimeout(noticeTimer)
-  notice.value = { severity, text }
-  noticeTimer = window.setTimeout(() => { notice.value = null }, 5000)
+  notice.value = { severity, text, retimedJobId }
+  // longer when there is a button to reach
+  noticeTimer = window.setTimeout(() => { notice.value = null }, retimedJobId ? 10_000 : 5000)
 }
 
 function shiftWeek(amount: number) {
@@ -288,20 +301,22 @@ function startDrag(item: ScheduleItem, event: DragEvent) {
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
 }
 
-/** The job's existing time of day on the target day, or DEFAULT_START_HOUR when it has none. */
-function scheduledFor(item: ScheduleItem, day: number): Date {
+/** A job's time of day in the tenant's time zone, in minutes after midnight; null when it has none. */
+function minutesOfDay(item: ScheduleItem): number | null {
+  const current = item.source.scheduled ? new Date(item.source.scheduled) : null
+  if (!current || Number.isNaN(current.getTime())) return null
+  const { hour, minute } = zonedParts(current)
+  return hour * 60 + minute
+}
+
+function timeOnDay(day: number, minutes: number): Date {
   const [year, month, date] = dayString(day).split('-').map(Number)
-  const current = item.source?.scheduled ? new Date(item.source.scheduled) : null
-  if (current && !Number.isNaN(current.getTime())) {
-    const time = zonedParts(current)
-    return zonedTime(year, month, date, time.hour, time.minute)
-  }
-  return zonedTime(year, month, date, DEFAULT_START_HOUR, 0)
+  return zonedTime(year, month, date, Math.floor(minutes / 60), minutes % 60)
 }
 
 /**
- * Drops the dragged job on a day, before the card `beforeId` (or last), and saves it with
- * PUT /scheduler/jobs/{id}. The grid updates right away and rolls back if the save fails.
+ * Drops the dragged job on a day, before the card `beforeId` (or last). It keeps its time of day if that fits
+ * there, and otherwise takes one from its neighbors (see dropMinutes).
  */
 async function dropJob(resourceId: string, day: number, beforeId?: string) {
   const jobId = draggedJobId.value
@@ -310,29 +325,74 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
   if (!item?.source || item.saving) return
 
   const cell = jobsFor(resourceId, day)
+  const sameCell = item.resourceId === resourceId && item.day === day
+  if (sameCell && beforeId === item.id) return
   const others = cell.filter((other) => other.id !== item.id)
   const beforeIndex = beforeId ? others.findIndex((other) => other.id === beforeId) : -1
   const position = beforeIndex >= 0 ? beforeIndex : others.length
-  const sameCell = item.resourceId === resourceId && item.day === day
   if (sameCell && cell.findIndex((other) => other.id === item.id) === position) return
 
+  const own = minutesOfDay(item)
+  const above = others[position - 1]
+  const below = others[position]
+  const minutes = dropMinutes(own, above ? minutesOfDay(above) : null, below ? minutesOfDay(below) : null)
+  const saved = await saveMove(item, resourceId, day, timeOnDay(day, minutes), position)
+  if (saved && minutes !== own) {
+    const time = formatInZone(timeOnDay(day, minutes), { hour: 'numeric', minute: '2-digit' })
+    showNotice('success', `${item.property} is now set for ${time}.`, item.id)
+  }
+}
+
+/** Opens the time of the job a drop just retimed. */
+function changeTime(jobId: string) {
+  const item = jobs.value.find((candidate) => candidate.id === jobId)
+  const minutes = item ? minutesOfDay(item) : null
+  if (minutes === null) return
+  timeValue.value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+  timeJobId.value = jobId
+  notice.value = null
+}
+
+async function saveTime() {
+  const item = jobs.value.find((candidate) => candidate.id === timeJobId.value)
+  const [hour, minute] = timeValue.value.split(':').map(Number)
+  if (!item || item.saving || item.resourceId === null || item.day === null || Number.isNaN(minute)) return
+  timeJobId.value = null
+  const minutes = hour * 60 + minute
+  if (minutes === minutesOfDay(item)) return
+  const position = jobsFor(item.resourceId, item.day)
+    .filter((other) => other.id !== item.id && (minutesOfDay(other) ?? 0) <= minutes).length
+  await saveMove(item, item.resourceId, item.day, timeOnDay(item.day, minutes), position)
+}
+
+/**
+ * Saves a job's team member, time and place in the day with PUT /scheduler/jobs/{id}. The grid updates right away
+ * and rolls back if the save fails; returns whether it was saved.
+ */
+async function saveMove(item: ScheduleItem, resourceId: string, day: number, scheduled: Date, position: number) {
+  const others = jobsFor(resourceId, day).filter((other) => other.id !== item.id)
   const previous = {
     resourceId: item.resourceId, day: item.day, priority: item.priority,
     status: item.status, dispatched: item.dispatched,
   }
   const previousSourceStatus = item.source.status
+  const previousScheduled = item.source.scheduled
   const previousOrder = new Map(others.map((other) => [other, other.priority]))
-  const scheduled = scheduledFor(item, day)
+  const moved = item.resourceId !== resourceId || !previousScheduled || Date.parse(previousScheduled) !== scheduled.getTime()
 
   others.splice(position, 0, item)
   others.forEach((other, index) => { other.priority = index })
-  // An open job on a new day or team member is a fresh assignment to confirm; the server does the same.
-  if (!sameCell && !isClosedStatus(item.source.status)) {
-    item.status = StatusEnum.ASSIGNED
-    item.source.status = StatusEnum.ASSIGNED
+  // An open job with a new time or team member is a fresh assignment to confirm; the server does the same.
+  if (moved) {
+    item.dispatched = false
+    if (!isClosedStatus(item.source.status)) {
+      item.status = StatusEnum.ASSIGNED
+      item.source.status = StatusEnum.ASSIGNED
+    }
   }
   item.resourceId = resourceId
   item.day = day
+  item.source.scheduled = scheduled.toISOString()
   item.saving = true
 
   try {
@@ -346,11 +406,14 @@ async function dropJob(resourceId: string, day: number, beforeId?: string) {
     item.source.scheduled = new Date(result.scheduled).toISOString()
     item.source.priority = result.priority
     item.source.dispatched = result.dispatched
+    return true
   } catch (reason) {
     Object.assign(item, previous)
     item.source.status = previousSourceStatus
+    item.source.scheduled = previousScheduled
     previousOrder.forEach((priority, other) => { other.priority = priority })
     showNotice('error', reason instanceof Error ? reason.message : 'Unable to move the job.')
+    return false
   } finally {
     item.saving = false
   }
@@ -588,7 +651,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
         </div>
       </section>
 
-      <div v-if="notice" :class="['mx-auto w-full max-w-[1800px] shrink-0 border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] dark:border-[#1d5045] bg-[#e8faf5] dark:bg-[#0e201b] text-[#08745f] dark:text-[#88f7e1]' : 'border-[#f0c7c7] dark:border-[#501616] bg-[#fff7f7] dark:bg-[#1d0707] text-[#9c3f3f] dark:text-[#c26868]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}</div>
+      <div v-if="notice" :class="['mx-auto w-full max-w-[1800px] shrink-0 border border-b-0 px-4 py-[.7rem] text-[.86rem] font-semibold', notice.severity === 'success' ? 'border-[#afe2d7] dark:border-[#1d5045] bg-[#e8faf5] dark:bg-[#0e201b] text-[#08745f] dark:text-[#88f7e1]' : 'border-[#f0c7c7] dark:border-[#501616] bg-[#fff7f7] dark:bg-[#1d0707] text-[#9c3f3f] dark:text-[#c26868]']" role="status"><i :class="['pi mr-[.4rem]', notice.severity === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle']" />{{ notice.text }}<button v-if="notice.retimedJobId" type="button" class="ml-3 cursor-pointer border-0 bg-transparent p-0 font-[inherit] font-extrabold text-inherit underline" @click="changeTime(notice.retimedJobId)">Change</button></div>
       <Message v-if="loadError" severity="error" :closable="false" class="mx-auto w-full max-w-[1800px] shrink-0">{{ loadError }}</Message>
 
       <section class="relative mx-auto w-full max-w-[1800px] overflow-hidden rounded-b-2xl tall:flex tall:min-h-0 tall:flex-1 tall:flex-col border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] shadow-[0_12px_35px_rgba(30,41,75,.05)]">
@@ -621,7 +684,7 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
                 <button
                   v-for="item in jobsFor(resource.id, day)" :key="item.id"
                   :class="jobClasses(item)" :style="jobStyle(item)"
-                  draggable="true" :title="`${item.property}\n${item.detail}\nStatus: ${item.status}`" type="button"
+                  draggable="true" :title="cardTitle(item)" type="button"
                   @dragstart="startDrag(item, $event)" @dragend="draggedJobId = null" @click="openJob(item)"
                   @dragover.prevent @drop.prevent.stop="dropJob(resource.id, day, item.id)"
                 >
@@ -650,6 +713,13 @@ onBeforeUnmount(() => window.clearInterval(refreshTimer))
       </div>
       <div v-else class="grid justify-items-center px-4 py-12 text-[#7f899b] dark:text-[#7d879a] [&_i]:text-[1.8rem] [&_i]:text-[#18a286]"><i class="pi pi-check-circle" /><p>No unscheduled jobs.</p></div>
     </Drawer>
+
+    <Dialog :visible="timeJobId !== null" modal header="Scheduled time" :style="{ width: '18rem' }" @update:visible="timeJobId = null">
+      <form class="grid gap-4" @submit.prevent="saveTime">
+        <InputText v-model="timeValue" type="time" required autofocus aria-label="Scheduled time" />
+        <div class="flex justify-end gap-2"><Button type="button" label="Cancel" severity="secondary" text @click="timeJobId = null" /><Button type="submit" label="Save" /></div>
+      </form>
+    </Dialog>
 
     <Dialog v-model:visible="settingsOpen" modal header="Scheduler preferences" :style="{ width: '28rem' }">
       <div class="flex items-center justify-between gap-8 border-b border-[#edf0f5] dark:border-[#242f42] py-4 [&_strong]:block [&_small]:mt-1 [&_small]:block [&_small]:text-[#7d8799]"><div><strong>Hide Sunday</strong><small>Start the visible week on Monday.</small></div><ToggleSwitch v-model="hideSunday" /></div>

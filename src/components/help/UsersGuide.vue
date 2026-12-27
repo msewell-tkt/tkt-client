@@ -35,7 +35,7 @@ const sections: GuideSection[] = [
     <template #invite>
       <p>Click <strong>Invite users</strong>, enter up to 50 email addresses, choose a <strong>Role</strong> and a <strong>Scheduler color</strong>, and click <strong>Send invitation</strong>. Everyone in one batch gets the same role and color.</p>
       <HelpImage name="invite" caption="The Invite users window." alt="Invite users window with a box for email addresses, a role list and scheduler colors" :width="816" :height="921" narrow />
-      <p>Technicians, QA and Property Managers also get links to download the mobile app. Admins and Dispatchers get a web registration link only. Property Manager users don’t count against your license’s per-seat total.</p>
+      <p>Technicians, QA and Property Managers also get links to download the mobile app. Admins and Dispatchers get a web registration link only. Admins, Dispatchers, Technicians and QA count against your license’s per-seat total; Property Manager users are free.</p>
       <p>For the full walkthrough, including what the invited person sees, see <strong>Getting started</strong> steps 4 and 5.</p>
     </template>
 

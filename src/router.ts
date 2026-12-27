@@ -31,6 +31,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/recurring',
+      name: 'recurring',
+      component: () => import('./views/RecurringView.vue'),
+      meta: { requiresAuth: true, requiresDispatcher: true },
+    },
+    {
       path: '/reports',
       name: 'reports',
       component: () => import('./views/ReportsView.vue'),

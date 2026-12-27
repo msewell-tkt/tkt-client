@@ -17,6 +17,7 @@ In another terminal, from this repository:
 ```bash
 npm install
 npm run dev            # http://localhost:5173
+npm test               # unit and component tests (Vitest)
 ```
 
 ### Configuration
@@ -43,6 +44,14 @@ A user with more than one workspace gets a switcher in the header. It calls `/au
 
 `src/constants/jobStatus.ts` mirrors tkt-core's job statuses. **Archived** is set by tkt-core's nightly job on jobs untouched for 90 days, except work not yet invoiced (see "Archiving untouched jobs" in its README), and can be chosen by hand like any other status. A status history entry with no user is shown as **System**.
 
+## Recurring visits
+
+Admins and Dispatchers set up repeating work under **Jobs → Recurring visits** (`/recurring`, `src/views/RecurringView.vue`). tkt-core turns each date into a work order ahead of time; see "Recurring visits" in its README.
+
+## Scheduler
+
+Cards in a day are ordered by scheduled time (`priority` only breaks ties), and hovering shows the time. A drop keeps the job's time of day if it fits between its new neighbors, and otherwise takes one from them (`src/utils/dropTime.ts`); the message that follows has a **Change** button. A new time is a move to the API, which sets an open job back to Assigned and clears dispatched.
+
 ## QuickBooks Online
 
 Admins set it up under **Settings → QuickBooks** (`/settings/quickbooks`, `src/views/QuickBooksView.vue`): app keys (client ID, client secret, environment), the connection, the product or service invoice lines are booked to, and the sent invoices. Intuit returns to this same page, so the Intuit app must list its address as a redirect URI (`http://localhost:5173/settings/quickbooks` in local sandbox development, which is the API's default).
@@ -55,4 +64,4 @@ The office sends jobs with **Send to QuickBooks** on the Ready to Bill report (u
 - `src/components/AppHeader.vue` — shared top navigation and sign-out.
 - `src/components/RecentActivity.vue` — the home page’s latest work (`GET /activity`); an entry opens its work order (`/work-orders?order=ID`).
 - `src/components/UserDetail.vue` — a user’s profile, roles, user types and properties; the user page and the scheduler’s team member panel (Admins) both show it.
-- `src/views/` — one file per route. Scheduler, Work orders and Users still use sample data.
+- `src/views/` — one file per route.

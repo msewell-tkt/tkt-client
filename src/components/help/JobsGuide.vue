@@ -9,6 +9,7 @@ const sections: GuideSection[] = [
   { id: 'sort', title: 'Sorting', icon: 'pi-sort-alt' },
   { id: 'open', title: 'Opening and creating work orders', icon: 'pi-file-edit' },
   { id: 'status', title: 'Changing status in bulk', icon: 'pi-sync' },
+  { id: 'recurring', title: 'Recurring visits', icon: 'pi-replay' },
 ]
 </script>
 
@@ -64,6 +65,23 @@ const sections: GuideSection[] = [
       </ol>
       <p>A message confirms how many jobs changed, and how many already had that status. Ticks are kept when you click <strong>Load more</strong>, but cleared when you change the search or filters. Click <strong>Clear</strong> to untick everything.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>The scheduler’s unscheduled queue shows only <strong>New</strong> jobs. Moving an unscheduled job to another status takes it out of the queue, so schedule it first.</p></div>
+    </template>
+
+    <template #recurring>
+      <p>For work that comes round, such as maid or hotel service, Admins and Dispatchers can set up a <strong>recurring visit</strong> instead of creating each work order by hand.</p>
+      <ol>
+        <li>On the Jobs page, click <strong>Recurring visits</strong>, then <strong>New recurring visit</strong>, and choose the property, unit or room, job type and, if you like, a team member.</li>
+        <li>Choose how it repeats: every day or every few days; on chosen weekdays every week or every few weeks; or monthly, on a date or on a weekday such as the second Tuesday.</li>
+        <li>Set the time, the start date and, if it should stop, an end date.</li>
+        <li>Click <strong>Save</strong>.</li>
+      </ol>
+      <p>Each visit becomes its own work order with one job, created 14 days ahead unless you choose otherwise. With a team member it lands on their day in the scheduler; without one it waits in the unscheduled queue. Dates before today are never filled in.</p>
+      <ul>
+        <li>To <strong>skip or move one visit</strong> (the client is away, say), click <strong>Upcoming</strong> on the schedule, then <strong>Skip</strong> or <strong>Move</strong>. Skipping a visit that already has a work order sets its job to Canceled; <strong>Restore</strong> brings it back. Moving a visit that isn’t created yet creates its work order right away. The rest of the schedule stays the same.</li>
+        <li>To <strong>pause</strong> a schedule, switch it off. Work orders already created stay; delete any you don’t want.</li>
+        <li>To <strong>tell the client the day before</strong>, open the property and switch on <strong>Communicate with property</strong> (it is off to begin with). Each afternoon its primary contact is emailed the next day’s jobs, with times, units and services. It works for any job, recurring or not. Changes made after the email has gone are not sent again, so let the client know yourself.</li>
+        <li><strong>Editing</strong> a schedule doesn’t change work orders already created. The new pattern starts after the last of them.</li>
+      </ul>
     </template>
   </GuideLayout>
 </template>

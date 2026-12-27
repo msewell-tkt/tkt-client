@@ -116,7 +116,7 @@ async function openProperty(item: Property) {
 function addProperty() {
   startEditing({
     id: null, name: '', description: '', address1: '', address2: '', city: '', state: 'Georgia',
-    postalCode: '', phone: '', requiresApproval: false, securityCode: '', primaryContact: null, image: '', archived: false,
+    postalCode: '', phone: '', requiresApproval: false, securityCode: '', primaryContact: null, image: '', archived: false, notifyDayBefore: false,
   })
 }
 
@@ -368,6 +368,7 @@ onMounted(async () => {
             <label v-if="!editing.id" class="col-span-2 max-[620px]:col-span-1">Copy service items from<Select v-model="cloneFromId" :options="cloneSourceOptions" option-label="name" option-value="id" filter /><small class="font-normal text-[#858e9f] dark:text-[#788295]">Copies each item’s name, cost, list price and add-on setting. The copies are independent of the original.</small></label>
             <label class="col-span-2 max-[620px]:col-span-1">Notes <Textarea v-model="editing.description" rows="4" placeholder="Access details, parking notes, or team instructions…" /></label>
             <div class="col-span-2 grid grid-cols-2 gap-3 max-[620px]:col-span-1 max-[620px]:grid-cols-1">
+              <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] px-4 py-3"><div><strong class="block text-[.84rem]">Communicate with property</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Off: the property is sent nothing about its work. On: the primary contact is emailed the next day’s jobs, the afternoon before.</small><small v-if="editing.notifyDayBefore && !editing.primaryContact" class="mt-1 block font-bold text-[#b45309] dark:text-[#edc16b]">Choose a primary contact on the Contacts tab, or nothing is sent.</small></div><ToggleSwitch :model-value="editing.notifyDayBefore" aria-label="Communicate with property" @update:model-value="editing.notifyDayBefore = !!$event" /></div>
               <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] px-4 py-3"><div><strong class="block text-[.84rem]">Archived</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Hide from active property lists.</small></div><ToggleSwitch :model-value="editing.archived" @update:model-value="editing.archived = $event ? true : false" /></div>
             </div>
           </section>

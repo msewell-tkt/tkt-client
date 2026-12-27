@@ -44,6 +44,8 @@ export interface Property {
   primaryContact: Contact | null
   image: string
   archived: boolean
+  /** The "Communicate with property" switch: whether the property is told about its work (the day-before notice). */
+  notifyDayBefore: boolean
 }
 
 export interface PropertyView {

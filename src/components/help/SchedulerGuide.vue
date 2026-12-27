@@ -26,7 +26,7 @@ const sections: GuideSection[] = [
       <h3>Rows</h3>
       <p>A row is shaded in the team member’s <strong>scheduler color</strong>, which is set on their user page. Their roles are listed under their name.</p>
       <h3>Job cards</h3>
-      <p>Each card shows the <strong>property</strong> on the first line and the <strong>unit · service item</strong> on the second. Hover over a card to see its status. Cards in a day are listed in the order the team member should work them.</p>
+      <p>Each card shows the <strong>property</strong> on the first line and the <strong>unit · service item</strong> on the second. Hover over a card to see its scheduled time and status. Cards in a day are listed by scheduled time, earliest first.</p>
       <ul>
         <li><strong>Card color</strong> shows the job’s status (see below).</li>
         <li>A <strong class="text-[#ff4d4f] dark:text-[#ff999a]">red border</strong> means the job has an <strong>Alert</strong> and needs attention.</li>
@@ -86,8 +86,9 @@ const sections: GuideSection[] = [
       <p>The queue holds only jobs in the <strong>New</strong> status that are missing a date or a team member. A job in any other status never appears there, so it has to be scheduled from the grid or its work order.</p>
       <h3>Moving a job</h3>
       <ul>
-        <li><strong>Different day or person:</strong> drag the card to another cell. It keeps its time of day, and its status changes to <strong>Assigned</strong> so the team member confirms it again, even if it was Confirmed, Hold, Go Back or Declined. Finished jobs (Serviced and later, or Canceled) keep their status. Reordering within the same day doesn’t change the status.</li>
-        <li><strong>Order within a day:</strong> drop the card on top of another card to put it just before that one. Drop it in the empty part of the cell to put it last.</li>
+        <li><strong>Time:</strong> a job keeps its time if that fits where you drop it. Otherwise it gets an hour after the job above, an hour before the first job, or halfway between two. A job with no time dropped on an empty day gets 8:00 AM. A message shows the new time, with <strong>Change</strong> to set another.</li>
+        <li><strong>Different day or person:</strong> drag the card to another cell. Its status changes to <strong>Assigned</strong> so the team member confirms it again, even if it was Confirmed, Hold, Go Back or Declined. Finished jobs (Serviced and later, or Canceled) keep their status. Reordering within the same day doesn’t change the status.</li>
+        <li><strong>Order within a day:</strong> drop a card on another to put it just before that one, or in the empty part of the cell to put it last. Its time changes to match, and it goes back to <strong>Assigned</strong> and is no longer dispatched.</li>
         <li><strong>Back to the queue:</strong> drag the card off the grid and drop it anywhere outside the schedule. Its date and team member are cleared and its status goes back to <strong>New</strong>. Use this for a <strong>Declined</strong> job you want to reassign later. Finished jobs (Serviced and later, or Canceled) can’t be sent back.</li>
       </ul>
       <p>A card pulses while the move is saving. If the save fails, the card goes back where it was and an error message appears above the grid.</p>

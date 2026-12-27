@@ -29,6 +29,8 @@ export interface TenantDetail extends TenantSummary {
   stripeSubscriptionId?: string | null
   /** When the trial-ending reminder check was settled; null until then. */
   trialReminderAt?: string | null
+  /** Never billed (grandfathered pricing). */
+  billingExempt?: boolean
 }
 
 /** What `update` can change. An empty string clears an optional field. */
@@ -42,6 +44,7 @@ export interface TenantChanges {
   /** The logo's storage URL. */
   image?: string
   trialReminderAt?: string
+  billingExempt?: boolean
 }
 
 class TenantService extends BaseApiService {

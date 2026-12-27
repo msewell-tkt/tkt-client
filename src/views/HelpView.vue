@@ -186,6 +186,7 @@ function go(offset: number) {
               <ul>
                 <li><strong>Contacts</strong> are people your team may need on site, such as a manager or leasing office. Click the star on a saved contact to make it the <strong>Primary contact</strong>.</li>
                 <li><strong>Images</strong> are reference photos for dispatchers and field teams, added by URL. Star one to make it the image shown in the property list.</li>
+                <li><strong>Communicate with property</strong>, on the Property info tab, is off to begin with. Switch it on to email the primary contact the next day’s jobs each afternoon.</li>
               </ul>
               <div class="help-tip"><i class="pi pi-lightbulb" /><p>Properties are never deleted. <strong>Archive</strong> one to hide it from active lists; tick <strong>Archived</strong> on the list to find and restore it.</p></div>
             </template>
@@ -220,11 +221,12 @@ function go(offset: number) {
                     <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Dispatcher</td><td class="px-4 py-2.5"><Tag value="Web" severity="info" /></td><td class="px-4 py-2.5">Schedules and assigns jobs from the office.</td></tr>
                     <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Technician</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Does the work in the field. Sees only the jobs dispatched to them.</td></tr>
                     <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">QA</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Inspects finished work. Sees every technician’s dispatched jobs.</td></tr>
-                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs. Doesn’t use a license seat.</td></tr>
+                    <tr class="border-t border-[#edf0f4] dark:border-[#27313f]"><td class="px-4 py-2.5 font-semibold">Property Manager</td><td class="px-4 py-2.5"><Tag value="Mobile" severity="success" /></td><td class="px-4 py-2.5">Your client at a property. Sees that property’s jobs.</td></tr>
                   </tbody>
                 </table>
               </div>
               <div class="help-tip"><i class="pi pi-lightbulb" /><p>The mobile app goes by these roles exactly. An Admin or Dispatcher who also wants to use the app needs the <strong>Technician</strong> or <strong>QA</strong> role too; otherwise the app shows them no jobs.</p></div>
+              <p>Only <strong>Admins, Dispatchers, Technicians and QA</strong> use a license seat, one each however many of those roles they have. Property Managers and people with no role are free.</p>
               <p>New users are added by invitation (the next two steps). Once someone has accepted, finish setting them up:</p>
               <ol>
                 <li>Open <strong>Users</strong> and click the person.</li>
