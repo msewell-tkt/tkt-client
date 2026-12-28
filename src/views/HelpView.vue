@@ -174,11 +174,11 @@ function go(offset: number) {
           <div class="help-body px-6 py-6 text-[.92rem] leading-7 text-[#4e586d] dark:text-[#949eb2] max-[520px]:px-4">
             <!-- 1. Properties -->
             <template v-if="active === 'properties'">
-              <p>Everything in Turnkey Tracker hangs off a property: its service items, its jobs and the people linked to it. Add each property you service before anything else.</p>
+              <p>Everything in Turnkey Tracker hangs off a property: its service items, its jobs and the people linked to it. Add each property you service before anything else. Admins and Dispatchers can add and edit properties.</p>
               <ol>
                 <li>Open <strong>Properties</strong> from the top menu and click <strong>Add property</strong>.</li>
                 <li>On the <strong>Property info</strong> tab, enter the <strong>Property name</strong> (required), street address, city, state and ZIP.</li>
-                <li>Add the <strong>Gate code</strong>, phone and any <strong>Notes</strong> your team needs on site, such as parking or access instructions.</li>
+                <li>Add the <strong>Gate code</strong>, phone and any <strong>Notes</strong> your team needs on site, such as parking or access instructions. If Spanish is on under <strong>Settings</strong>, notes are translated for you (you can correct the Spanish, or turn <strong>Auto translation</strong> off), and phones show them in their own language.</li>
                 <li>If another property already has the service items you want, choose it under <strong>Copy service items from</strong>. This is only offered when creating a property.</li>
                 <li>Click <strong>Save property</strong>. The Contacts, Service items and Images tabs unlock once the property is saved.</li>
               </ol>
@@ -198,7 +198,7 @@ function go(offset: number) {
               <ol>
                 <li>Open <strong>Properties</strong> and click the property.</li>
                 <li>Go to the <strong>Service items</strong> tab and click <strong>Add item</strong>.</li>
-                <li>In the panel that opens, enter the <strong>Name</strong>, the <strong>Cost</strong> (what the work costs you) and the <strong>List price</strong> (what you charge). Admins can also name the item in each language picked under <strong>Settings</strong>, such as a <strong>Spanish name</strong>; it is shared by every property with an item of that name.</li>
+                <li>In the panel that opens, enter the <strong>Name</strong>, the <strong>Cost</strong> (what the work costs you) and the <strong>List price</strong> (what you charge). Admins and Dispatchers can also name the item in each language picked under <strong>Settings</strong>, such as a <strong>Spanish name</strong>; it is shared by every property with an item of that name.</li>
                 <li>Turn on <strong>Extra (add-on item)</strong> for items that are added to an existing job rather than booked on their own, such as an extra room or a stain treatment.</li>
                 <li>Click <strong>Add item</strong> in the panel to save it. Repeat for each work type. To change an item later, click it in the list.</li>
               </ol>

@@ -46,6 +46,8 @@ const sections: GuideSection[] = [
     <template #web>
       <h3>A page or button is missing, or gives a permission error</h3>
       <p>Your role may not allow it. <strong>Current access</strong> on the dashboard shows your roles; ask an Admin if you need another.</p>
+      <h3>Can’t change a contact’s name or email</h3>
+      <p>If the contact is also on your staff, only an Admin can change those details.</p>
       <h3>A job type isn’t listed on a new job</h3>
       <p>Add it to the property as a service item first. See <strong>Getting started → Set up service items</strong>.</p>
       <h3>An unscheduled job isn’t in the queue</h3>

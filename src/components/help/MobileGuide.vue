@@ -53,7 +53,7 @@ const sections: GuideSection[] = [
 
     <template #work>
       <ol>
-        <li>Tap the job to open it. <strong>Details</strong> shows the property, gate code, unit, service, schedule and whether the unit is occupied.</li>
+        <li>Tap the job to open it. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in your phone’s language once translated.</li>
         <li>Tap <strong>Confirm</strong> to accept it. It then shows as In Progress.</li>
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
