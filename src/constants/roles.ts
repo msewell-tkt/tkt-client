@@ -24,3 +24,7 @@ export const hasAdminRole = (roles: readonly string[] | null | undefined) =>
 /** True when the roles include Dispatcher, or Admin or Super Admin, who can do what a Dispatcher does. */
 export const hasDispatcherRole = (roles: readonly string[] | null | undefined) =>
   hasAdminRole(roles) || (roles ?? []).includes(RoleEnum.DISPATCHER)
+
+/** True for office and field staff. A Property Manager is not shown what the work costs (the API sends them none). */
+export const seesCosts = (roles: readonly string[] | null | undefined) =>
+  hasDispatcherRole(roles) || (roles ?? []).some((role) => role === RoleEnum.QA || role === RoleEnum.TECHNICIAN)

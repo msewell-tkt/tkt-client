@@ -8,7 +8,7 @@ import Message from 'primevue/message'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { itemNameService } from '../services/ItemNameService'
 import { propertyService, type ServiceItem } from '../services/PropertyService'
-import { hasDispatcherRole } from '../constants/roles'
+import { hasDispatcherRole, seesCosts } from '../constants/roles'
 import { loadSession } from '../session'
 import { languageName } from '../utils/languages'
 import AutoTranslationToggle from './AutoTranslationToggle.vue'
@@ -20,6 +20,8 @@ const item = defineModel<ServiceItem | null>('item', { required: true })
 const emit = defineEmits<{ saved: [item: ServiceItem] }>()
 
 /** Dispatchers and Admins see and edit the other languages. */
+const showCosts = ref(false)
+loadSession().then((session) => { showCosts.value = seesCosts(session.roles) }).catch(() => undefined)
 const namer = ref(false)
 /** The tenant's languages, and each item's names in them by lower-case English. */
 const languages = ref<string[]>([])
@@ -174,7 +176,7 @@ onMounted(async () => {
       <small v-if="languages.length" class="-mt-3 text-[#858e9f] dark:text-[#788295]">Shared by every property with an item of this name. With Auto translation on, type the name in either language and leave the other box empty; a box left empty is filled in for you. Turn it off to keep one blank.</small>
       <small v-if="previewFailed" class="-mt-3 text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small>
       <Message v-if="namesError" severity="warn" :closable="false">{{ namesError }} You can still save the item.</Message>
-      <label>Cost<InputNumber v-model="item.cost" mode="currency" currency="USD" locale="en-US" /></label>
+      <label v-if="showCosts">Cost<InputNumber v-model="item.cost" mode="currency" currency="USD" locale="en-US" /></label>
       <label>List price<InputNumber v-model="item.list" mode="currency" currency="USD" locale="en-US" /></label>
       <label class="!flex cursor-pointer items-center"><ToggleSwitch v-model="item.extra" /> Extra (add-on item)</label>
 

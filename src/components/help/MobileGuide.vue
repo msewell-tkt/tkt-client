@@ -96,7 +96,7 @@ const sections: GuideSection[] = [
     </template>
 
     <template #managers>
-      <p>Property Managers see the jobs at their linked properties. They can add notes and photos to a job, but can’t change its status or extras. To see finished jobs too, open <strong>Filters</strong> and turn on <strong>Include closed jobs</strong>. That adds Serviced, Reviewed and Canceled jobs scheduled or changed in the last 90 days; a job leaves the app sooner once it’s ready to bill or has been archived.</p>
+      <p>Property Managers see the jobs at their linked properties. They can add notes and photos to a job, but can’t change its status or extras, and aren’t shown what the work costs. Of the job’s notes they see only Property and Office notes, so write anything meant for them as an <strong>Office</strong> note. To see finished jobs too, open <strong>Filters</strong> and turn on <strong>Include closed jobs</strong>. That adds Serviced, Reviewed and Canceled jobs scheduled or changed in the last 90 days; a job leaves the app sooner once it’s ready to bill or has been archived.</p>
       <HelpImage name="mobile-manager-jobs" caption="A Property Manager’s jobs with Include closed jobs on." alt="Jobs screen for a Property Manager listing assigned, in progress and serviced jobs at one property" :width="540" :height="1165" narrow />
       <h3>Requesting work</h3>
       <ol>

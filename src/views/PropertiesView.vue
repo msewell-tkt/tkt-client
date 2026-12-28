@@ -17,6 +17,8 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import ServiceItemDrawer from '../components/ServiceItemDrawer.vue'
+import { seesCosts } from '../constants/roles'
+import { loadSession } from '../session'
 import {
   propertyService,
   type Contact,
@@ -310,6 +312,9 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+const showCosts = ref(false)
+loadSession().then((session) => { showCosts.value = seesCosts(session.roles) }).catch(() => undefined)
 </script>
 
 <template>
@@ -436,7 +441,7 @@ onMounted(async () => {
                   <li v-for="service in services" :key="service.id ?? service.name" class="border-b border-[#edf0f4] dark:border-[#27313f] last:border-b-0">
                     <button type="button" class="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-inherit hover:bg-[#fafbff] dark:hover:bg-[#0f1215]" @click="openService(service)">
                       <span class="min-w-0 flex-1 break-words text-sm font-bold">{{ service.name }}<small v-if="service.extra" class="ml-2 font-semibold text-[#858e9f] dark:text-[#788295]">Extra</small></span>
-                      <span class="text-right text-sm"><span class="block">{{ service.list == null ? '—' : money.format(service.list) }}</span><small class="text-[#858e9f] dark:text-[#788295]">Cost {{ service.cost == null ? '—' : money.format(service.cost) }}</small></span>
+                      <span class="text-right text-sm"><span class="block">{{ service.list == null ? '—' : money.format(service.list) }}</span><small v-if="showCosts" class="text-[#858e9f] dark:text-[#788295]">Cost {{ service.cost == null ? '—' : money.format(service.cost) }}</small></span>
                       <i class="pi pi-chevron-right text-xs text-[#a1a8b5] dark:text-[#606a7b]" />
                     </button>
                   </li>

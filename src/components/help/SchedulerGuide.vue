@@ -102,7 +102,7 @@ const sections: GuideSection[] = [
       <p>The work order opens with a tab for each job. Each job has these sections:</p>
       <ul>
         <li><strong>Details</strong>: <strong>Status</strong>, <strong>PO number</strong>, <strong>Scheduled</strong> date and time, <strong>Assigned to</strong>, <strong>Cost</strong> and <strong>List price</strong>. On the right, <strong>Dispatched</strong> marks the job as sent to its assignee, and <strong>Alert</strong> flags it as needing attention (a red border on the schedule).</li>
-        <li><strong>Notes</strong>: updates for the team. Notes save as soon as you add them.</li>
+        <li><strong>Notes</strong>: updates for the team. Notes save as soon as you add them. A note added here, or saved to a job from Messages, is an <strong>Office</strong> note, which the property’s Property Managers can read. So can the note a Dispatcher or Admin types when creating a work order or setting up a recurring visit.</li>
         <li><strong>Additional items</strong>: extras (add-on service items) done on the job, such as an extra room. You can create a new service item for the property here too.</li>
         <li><strong>Attachments</strong>: photos, including those uploaded from the phone app. Add PNG, JPEG, GIF or WebP images; a very large photo is made smaller before it’s sent. Type under a photo to give it a <strong>caption</strong>, and use the pencil to replace the picture.</li>
         <li><strong>Status history</strong>: every status change, with who made it and when. <strong>System</strong> means it happened automatically.</li>
