@@ -56,14 +56,14 @@ const sections: GuideSection[] = [
 
     <template #work>
       <ol>
-        <li>Tap the job to open it. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in your phone’s language once translated.</li>
+        <li>Tap the job to open it. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in the app’s language once translated.</li>
         <li>Tap <strong>Confirm</strong> to accept it. It then shows as In Progress.</li>
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
       </ol>
       <HelpImage name="mobile-details" caption="A job that is in progress: details, the status buttons and notes." alt="Job screen showing the property, gate code, property notes, service and schedule" :width="540" :height="1165" narrow />
-      <p>A phone set to Spanish shows the app in Spanish, with service names, property notes and job notes translated.</p>
-      <HelpImage name="mobile-details-es" caption="The same job on a phone set to Spanish." alt="Job screen in Spanish with translated property notes, service and note" :width="540" :height="1165" narrow />
+      <p>The app follows the phone’s language, English or Spanish. On a phone set to Spanish, service names, property notes and job notes show translated. Just type in your own language: translation is automatic.</p>
+      <HelpImage name="mobile-details-es" caption="The same job with the app in Spanish." alt="Job screen in Spanish with translated property notes, service and note" :width="540" :height="1165" narrow />
       <h3>Turning a job down</h3>
       <p>First add a note to the job explaining why, then tap <strong>Decline</strong>. The app needs a Technician note from today before it lets you decline. The office is told and can reassign the job.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Technicians can’t change a job’s status once it’s declined or serviced. Contact the office if it was a mistake.</p></div>
@@ -77,7 +77,7 @@ const sections: GuideSection[] = [
         <li><strong>Extras</strong>: tap <strong>Add extra</strong>, choose a service item or enter one yourself, and enter the <strong>Cost</strong>.</li>
       </ul>
       <p>You can edit or delete only your own notes and extras, and delete only your own photos.</p>
-      <HelpImage name="mobile-note" caption="Writing a note. Auto translation gives it a version in the other language." alt="New note window with the note type, text and an Auto translation switch" :width="540" :height="1165" narrow />
+      <HelpImage name="mobile-note" caption="Writing a note." alt="New note window with the note type and text" :width="540" :height="1165" narrow />
       <HelpImage name="mobile-extras" caption="The extras added to a job." alt="Extras tab with an Add extra button and two extras with their costs" :width="540" :height="1165" narrow />
       <div class="help-tip"><i class="pi pi-lightbulb" /><p><strong>All extras must be approved.</strong> The office sees each extra in its inbox when you add it.</p></div>
     </template>
