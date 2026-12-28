@@ -56,7 +56,7 @@ const sections: GuideSection[] = [
 
     <template #work>
       <ol>
-        <li>Tap the job to open it. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in the app’s language once translated.</li>
+        <li>Tap the job to open it. The app updates it by itself every few minutes; pull down to check for changes right away. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in the app’s language once translated.</li>
         <li>Tap <strong>Confirm</strong> to accept it. It then shows as In Progress.</li>
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
@@ -91,12 +91,13 @@ const sections: GuideSection[] = [
         <li><strong>Create a work order</strong>, the same way a Property Manager does.</li>
       </ul>
       <h3>Finding jobs to review</h3>
-      <p>Open <strong>Filters</strong> and turn on <strong>Billed</strong>. The list then shows Serviced and Reviewed jobs instead of open ones. You can also filter by <strong>User</strong> (the technician) and <strong>Type</strong>.</p>
+      <p>Open <strong>Filters</strong> and turn on <strong>Billed</strong>. The list then shows Serviced and Reviewed jobs from the last 90 days instead of open ones. You can also filter by <strong>User</strong> (the technician) and <strong>Type</strong>.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>A job marked Go Back leaves the app until the office schedules and dispatches it again.</p></div>
     </template>
 
     <template #managers>
-      <p>Property Managers see the jobs at their linked properties. They can add notes and photos to a job, but can’t change its status or extras. To see finished jobs too, open <strong>Filters</strong> and turn on <strong>Include closed jobs</strong>.</p>
+      <p>Property Managers see the jobs at their linked properties. They can add notes and photos to a job, but can’t change its status or extras. To see finished jobs too, open <strong>Filters</strong> and turn on <strong>Include closed jobs</strong>. That adds Serviced, Reviewed and Canceled jobs scheduled or changed in the last 90 days; a job leaves the app sooner once it’s ready to bill or has been archived.</p>
+      <HelpImage name="mobile-manager-jobs" caption="A Property Manager’s jobs with Include closed jobs on." alt="Jobs screen for a Property Manager listing assigned, in progress and serviced jobs at one property" :width="540" :height="1165" narrow />
       <h3>Requesting work</h3>
       <ol>
         <li>On the Jobs screen, open the <i class="pi pi-bars text-xs" /> menu and tap <strong>New work order</strong>.</li>
