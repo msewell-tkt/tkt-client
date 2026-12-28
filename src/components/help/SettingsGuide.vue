@@ -5,7 +5,7 @@ import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'time-zone', title: 'Workspace time zone', icon: 'pi-clock' },
-  { id: 'languages', title: 'Languages and item names', icon: 'pi-language' },
+  { id: 'languages', title: 'Languages and translation', icon: 'pi-language' },
   { id: 'appearance', title: 'Appearance', icon: 'pi-palette' },
   { id: 'user-types', title: 'User types', icon: 'pi-users' },
   { id: 'quickbooks', title: 'QuickBooks', icon: 'pi-dollar' },
@@ -16,7 +16,7 @@ const sections: GuideSection[] = [
 <template>
   <GuideLayout eyebrow="Settings" :sections="sections" to="/settings" action="Open settings">
     <template #time-zone>
-      <p><strong>Settings</strong> holds options for the whole workspace. Admins and Dispatchers see it in the menu. Only Admins can change the time zone, languages, user types and QuickBooks; Dispatchers can also edit item names.</p>
+      <p><strong>Settings</strong> holds options for the whole workspace. Admins and Dispatchers see it in the menu. Only Admins can change the time zone, languages, user types and QuickBooks.</p>
       <HelpImage name="settings" caption="The General tab of Settings." alt="Settings page with the workspace time zone and languages" :width="1920" :height="1275" />
       <h3>Changing the time zone</h3>
       <ol>
@@ -30,16 +30,12 @@ const sections: GuideSection[] = [
 
     <template #languages>
       <p>Service items are named in English. You can also name them in other languages, such as Spanish. Phones set to that language then show those names, and Spanish schedule emails use the Spanish ones.</p>
-      <HelpImage name="item-names" caption="Item Names, with Spanish names filled in." alt="Item Names page with an English name and a Spanish box on each row" :width="1920" :height="1275" />
+      <p>With Spanish on, job notes can be translated too: with <strong>Auto translation</strong> on, a note typed in English also gets a Spanish version, and the other way round.</p>
       <h3>Choosing languages</h3>
       <p>An Admin opens <strong>Settings</strong> and turns on each language under <strong>Languages</strong>. Turning one off hides its names without deleting them.</p>
-      <h3>Naming your items</h3>
-      <ol>
-        <li>Open <strong>Settings</strong>, then <strong>Item Names</strong>. Admins and Dispatchers can use it.</li>
-        <li>If you have more than one language, choose the one to work on.</li>
-        <li>Type the name beside each item. It saves when you leave the box; clear the box to remove it.</li>
-      </ol>
-      <p>Tick <strong>Only missing</strong> to list the items that still need a name. One entry covers that item on every property, and items without one show in English.</p>
+      <h3>Translations</h3>
+      <p>Service items, job notes and property notes that have no translation yet are translated automatically in the background, including ones added before you turned the language on. A large backlog can take a while.</p>
+      <p>To check or change an item’s Spanish name, an Admin or Dispatcher edits the service item on its property. One name covers that item on every property. For an additional item on a job, use the pencil beside it and change <strong>Spanish name</strong>. A property’s notes have their own Spanish box and <strong>Auto translation</strong> switch on the property, and show on its work orders and in the mobile apps. To keep your own wording or leave it blank, turn <strong>Auto translation</strong> off for it.</p>
     </template>
 
     <template #appearance>

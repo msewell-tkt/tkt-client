@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { tenantSettingsService } from '../services/TenantSettingsService'
+import { useBilingual } from '../utils/bilingual'
+import AutoTranslationToggle from '../components/AutoTranslationToggle.vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
@@ -45,6 +48,22 @@ const contacts = ref<Contact[]>([])
 const services = ref<ServiceItem[]>([])
 const serviceOpen = ref(false)
 const editingService = ref<ServiceItem | null>(null)
+
+/** The workspace has Spanish on, so the notes have a Spanish box. */
+const translating = ref(false)
+tenantSettingsService.load().then((settings) => { translating.value = settings.languages.length > 0 }).catch(() => undefined)
+const noteAuto = ref(true)
+const noteEnglish = computed({ get: () => editing.value?.description ?? '', set: (text: string) => { if (editing.value) editing.value.description = text } })
+const noteBoth = useBilingual(noteEnglish, noteAuto, true)
+
+/** Puts the English notes in the Notes box and the Spanish beside it, whichever they were written in. */
+function showNotes(property: Property) {
+  noteAuto.value = property.autoTranslateDescription !== false
+  const english = translating.value ? property.descriptionTranslations?.en : undefined
+  const spanish = english ? property.description : property.descriptionTranslations?.es
+  if (english) noteEnglish.value = english
+  noteBoth.reset(spanish ?? '')
+}
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const images = ref<PropertyResource[]>([])
 const detailsLoading = ref(false)
@@ -105,6 +124,7 @@ function startEditing(property: Property) {
   services.value = []
   images.value = []
   newImageUrl.value = ''
+  if (editing.value) showNotes(editing.value)
   editorOpen.value = true
 }
 
@@ -151,10 +171,23 @@ async function saveProperty(): Promise<boolean> {
   saving.value = true
   saveError.value = ''
   try {
+    await noteBoth.settled()
+    if (!editing.value) return false
+    const english = editing.value.description?.trim() ?? ''
+    const spanish = translating.value ? noteBoth.spanish.trim() : ''
     // the server cleans these too; trimming here keeps the form in step with what is saved
-    const draft = { ...editing.value, name: editing.value.name.trim(), description: editing.value.description?.trim() ?? '', phone: editing.value.phone?.trim() ?? '' }
+    const draft = {
+      ...editing.value,
+      name: editing.value.name.trim(),
+      // Spanish alone is the note
+      description: english || spanish,
+      descriptionTranslations: english && spanish ? { es: spanish } : undefined,
+      autoTranslateDescription: translating.value ? noteAuto.value : undefined,
+      phone: editing.value.phone?.trim() ?? '',
+    }
     const saved = await propertyService.save(draft, cloneFromId.value || null)
     editing.value = cloneProperty(saved)
+    showNotes(saved)
     upsertProperty(saved)
     flashSaved()
     return true
@@ -343,7 +376,7 @@ onMounted(async () => {
       </section>
     </main>
 
-    <Drawer v-model:visible="editorOpen" position="right" class="!w-[min(760px,100vw)] [&_.p-drawer-content]:!p-0 [&_.p-drawer-header]:!hidden">
+    <Drawer v-model:visible="editorOpen" position="right" class="!w-[min(980px,100vw)] [&_.p-drawer-content]:!p-0 [&_.p-drawer-header]:!hidden">
       <template v-if="editing">
         <div class="sticky top-0 z-5 border-b border-[#e5e8ef] dark:border-[#272e3f] bg-white dark:bg-[#161b26]">
           <div class="flex items-start justify-between gap-4 px-6 pt-6 pb-5 max-[520px]:px-4">
@@ -366,7 +399,11 @@ onMounted(async () => {
             <label>Gate code <InputText v-model="editing.securityCode" /></label>
             <label>Phone <InputText v-model="editing.phone" type="tel" /></label>
             <label v-if="!editing.id" class="col-span-2 max-[620px]:col-span-1">Copy service items from<Select v-model="cloneFromId" :options="cloneSourceOptions" option-label="name" option-value="id" filter /><small class="font-normal text-[#858e9f] dark:text-[#788295]">Copies each item’s name, cost, list price and add-on setting. The copies are independent of the original.</small></label>
-            <label class="col-span-2 max-[620px]:col-span-1">Notes <Textarea v-model="editing.description" rows="4" placeholder="Access details, parking notes, or team instructions…" /></label>
+            <label class="col-span-2 max-[620px]:col-span-1">{{ translating ? 'English notes' : 'Notes' }} <Textarea v-model="editing.description" rows="4" placeholder="Access details, parking notes, or team instructions…" @blur="noteBoth.translate()" /></label>
+            <template v-if="translating">
+              <label class="col-span-2 max-[620px]:col-span-1">Spanish notes <Textarea v-model="noteBoth.spanish" rows="4" lang="es" :placeholder="noteBoth.translating ? 'Translating…' : ''" @blur="noteBoth.translate()" /><small v-if="noteBoth.failed" class="font-normal text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small></label>
+              <AutoTranslationToggle v-model="noteAuto" class="col-span-2 max-[620px]:col-span-1 !flex" />
+            </template>
             <div class="col-span-2 grid grid-cols-2 gap-3 max-[620px]:col-span-1 max-[620px]:grid-cols-1">
               <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] px-4 py-3"><div><strong class="block text-[.84rem]">Communicate with property</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Off: the property is sent nothing about its work. On: the primary contact is emailed the next day’s jobs, the afternoon before.</small><small v-if="editing.notifyDayBefore && !editing.primaryContact" class="mt-1 block font-bold text-[#b45309] dark:text-[#edc16b]">Choose a primary contact on the Contacts tab, or nothing is sent.</small></div><ToggleSwitch :model-value="editing.notifyDayBefore" aria-label="Communicate with property" @update:model-value="editing.notifyDayBefore = !!$event" /></div>
               <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e3e7ee] dark:border-[#27303f] px-4 py-3"><div><strong class="block text-[.84rem]">Archived</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Hide from active property lists.</small></div><ToggleSwitch :model-value="editing.archived" @update:model-value="editing.archived = $event ? true : false" /></div>

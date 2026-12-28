@@ -8,7 +8,7 @@ import Message from 'primevue/message'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { itemNameService } from '../services/ItemNameService'
 import { propertyService, type ServiceItem } from '../services/PropertyService'
-import { hasAdminRole } from '../constants/roles'
+import { hasDispatcherRole } from '../constants/roles'
 import { loadSession } from '../session'
 import { languageName } from '../utils/languages'
 import AutoTranslationToggle from './AutoTranslationToggle.vue'
@@ -19,7 +19,8 @@ const visible = defineModel<boolean>('visible', { required: true })
 const item = defineModel<ServiceItem | null>('item', { required: true })
 const emit = defineEmits<{ saved: [item: ServiceItem] }>()
 
-const admin = ref(false)
+/** Dispatchers and Admins see and edit the other languages. */
+const namer = ref(false)
 /** The tenant's languages, and each item's names in them by lower-case English. */
 const languages = ref<string[]>([])
 /** Null until loaded: without it, saving could wipe a name we never saw. */
@@ -97,7 +98,7 @@ async function loadNames() {
   namesError.value = ''
   names.value = null
   languages.value = []
-  if (!admin.value) return
+  if (!namer.value) return
   try {
     const loaded = await itemNameService.itemNames()
     languages.value = loaded.languages
@@ -158,7 +159,7 @@ async function save() {
 }
 
 onMounted(async () => {
-  admin.value = await loadSession().then((session) => hasAdminRole(session.roles)).catch(() => false)
+  namer.value = await loadSession().then((session) => hasDispatcherRole(session.roles)).catch(() => false)
 })
 </script>
 
@@ -170,7 +171,7 @@ onMounted(async () => {
       <label v-for="language in languages" :key="language">{{ languageName(language) }} name
         <InputText :model-value="translation(language)" :lang="language" maxlength="128" :placeholder="translatingName ? 'Translating…' : ''" @update:model-value="typed[language] = $event ?? ''" @blur="translate" />
       </label>
-      <small v-if="languages.length" class="-mt-3 text-[#858e9f] dark:text-[#788295]">Shared by every property with an item of this name. With Auto translation on, type the name in either language and leave the other box empty.</small>
+      <small v-if="languages.length" class="-mt-3 text-[#858e9f] dark:text-[#788295]">Shared by every property with an item of this name. With Auto translation on, type the name in either language and leave the other box empty; a box left empty is filled in for you. Turn it off to keep one blank.</small>
       <small v-if="previewFailed" class="-mt-3 text-[#858e9f] dark:text-[#788295]">Couldn’t translate right now. It will be tried again after you save.</small>
       <Message v-if="namesError" severity="warn" :closable="false">{{ namesError }} You can still save the item.</Message>
       <label>Cost<InputNumber v-model="item.cost" mode="currency" currency="USD" locale="en-US" /></label>

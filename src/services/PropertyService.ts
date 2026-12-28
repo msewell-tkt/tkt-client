@@ -33,6 +33,10 @@ export interface Property {
   id: string | null
   name: string
   description: string
+  /** The "Auto translation" choice for the notes (`description`). */
+  autoTranslateDescription?: boolean
+  /** The notes in another language, by language code. */
+  descriptionTranslations?: Record<string, string>
   address1: string
   address2: string
   city: string

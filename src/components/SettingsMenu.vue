@@ -10,7 +10,6 @@ const items = computed(() => {
   return [
     { to: '/settings', label: 'General', shown: true },
     { to: '/settings/user-types', label: 'User Types', shown: admin },
-    { to: '/settings/item-names', label: 'Item Names', shown: true },
     { to: '/settings/quickbooks', label: 'QuickBooks', shown: admin },
   ].filter((item) => item.shown)
 })

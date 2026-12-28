@@ -125,8 +125,8 @@ async function save() {
       <section v-if="!loading && !loadError" class="mt-6 rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
         <h2 class="mt-0 mb-1 text-base">Languages</h2>
         <p class="mt-0 mb-4 text-sm leading-6 text-[#7c8597] dark:text-[#828b9c]">
-          Service items are named in English. Pick the other languages you want to name them in too; each gets its own box on a service item.
-          Turning one off hides its names without deleting them.
+          Service items are named in English. Pick the other languages your team uses too: each gets its own name box on a service item,
+          and job notes can be translated automatically. Turning one off hides its names without deleting them.
         </p>
         <Message v-if="languageError" severity="error" :closable="false" class="mb-4">{{ languageError }}</Message>
         <label v-for="code in supportedLanguages" :key="code" class="flex items-center gap-3 text-sm font-bold text-[#323b50] dark:text-[#aeb7cc]">

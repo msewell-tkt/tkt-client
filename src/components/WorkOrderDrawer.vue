@@ -251,6 +251,8 @@ function fromOrder(order: WorkOrder): OrderDraft {
 }
 
 const activeJob = computed(() => editing.value?.jobs.find((job) => job.id === activeJobId.value) ?? null)
+/** The chosen property's notes, shown with the order. */
+const propertyNotes = computed(() => properties.value.find((item) => item.id === editing.value?.property?.id))
 const extraOptions = computed(() => (serviceItemsByProperty.value[editing.value?.property?.id ?? ''] ?? []).filter((item) => item.extra))
 /** The tenant's users, plus the job's current assignee when the list doesn't include them. */
 const assigneeOptions = computed(() => {
@@ -837,6 +839,7 @@ async function removeAttachment(id: string) {
           <form class="p-6 max-[540px]:p-4" @submit.prevent="saveOrder">
             <section v-if="activeJobId === 'overview'" class="grid grid-cols-2 gap-4 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-2 [&_label]:text-[.77rem] [&_label]:font-bold [&_label]:text-[#4c566a] [&_.p-inputtext]:w-full">
               <label>Property<Select v-if="isNew(editing.id)" :model-value="editing.property?.id" :options="selectableProperties" option-label="name" option-value="id" placeholder="Choose a property" filter @update:model-value="pickProperty" /><InputText v-else :model-value="editing.property?.name" disabled /></label><label>Unit<InputText v-model="editing.unit" placeholder="Unit or location" /></label><label>Move in<InputText v-model="editing.moveIn" type="date" /></label><label>Move out<InputText v-model="editing.moveOut" type="date" /></label><label v-if="!isNew(editing.id)" class="col-span-2 max-[620px]:col-span-1">Status<Select v-model="editing.status" :options="orderStatusOptions" /></label>
+              <div v-if="propertyNotes?.description" class="col-span-2 rounded-xl border border-[#e2e6ed] dark:border-[#27303f] bg-[#fafbfc] dark:bg-[#0f1215] p-4 text-sm max-[620px]:col-span-1"><strong class="block text-[.84rem]">Property notes</strong><p class="mt-2 mb-0 whitespace-pre-line">{{ propertyNotes.description }}</p><p v-for="(text, language) in propertyNotes.descriptionTranslations" :key="language" :lang="String(language)" class="mt-2 mb-0 whitespace-pre-line text-[#697386] dark:text-[#8c95a6]">{{ text }}</p></div>
               <label class="col-span-2 flex !flex-row items-center gap-3 rounded-xl border border-[#e2e6ed] dark:border-[#27303f] p-4 max-[620px]:col-span-1"><Checkbox v-model="editing.occupied" binary /><span><strong class="block text-[.84rem]">Occupied unit</strong><small class="mt-1 block font-normal text-[#858e9f] dark:text-[#788295]">Notify the technician before entry.</small></span></label>
               <div class="col-span-2 mt-2 max-[620px]:col-span-1"><h3 class="mb-3 text-base">Jobs in this order</h3><div class="grid gap-2"><button v-for="job in editing.jobs" :key="job.id" type="button" class="flex items-center justify-between rounded-xl border border-[#e2e6ed] dark:border-[#27303f] bg-white dark:bg-[#161b26] px-4 py-3 text-left hover:border-[#b7bcef] hover:bg-[#fafbff]" @click="selectJob(job.id)"><span><strong class="block text-sm">{{ jobName(job) }}</strong><small class="mt-1 block">{{ assignee(job) }} · {{ formatDate(job.scheduled) }}</small></span><span class="text-[.78rem] font-bold" :style="jobStatusTextStyle(job.status)">{{ job.status }}</span></button></div></div>
             </section>
