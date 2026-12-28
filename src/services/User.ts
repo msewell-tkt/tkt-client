@@ -28,6 +28,8 @@ export interface User {
   archived?: boolean
   /** ISO instants. */
   lastLogin?: string | null
+  /** The mobile app the user last synced with; null until a phone has synced. */
+  mobilePlatform?: 'ios' | 'android' | null
   created?: string | null
   /** The user's roles in the tenant. */
   roles?: RoleEnum[] | null

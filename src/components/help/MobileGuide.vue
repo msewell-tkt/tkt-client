@@ -28,7 +28,7 @@ const sections: GuideSection[] = [
       <p>There is no password. Each time you sign in you get a one-time PIN.</p>
       <ol>
         <li>Open the app, enter your email address and tap <strong>Send me a PIN</strong>.</li>
-        <li>The app tells you whether the PIN was texted or emailed. Enter it and tap <strong>Verify PIN</strong>. If it doesn’t arrive, tap <strong>Resend PIN</strong>.</li>
+        <li>The PIN is texted if you have opted in to text messages, and emailed otherwise; the app tells you which. Enter it and tap <strong>Verify PIN</strong>. If it doesn’t arrive, tap <strong>Resend PIN</strong>.</li>
         <li>If you belong to more than one workspace, choose one and tap <strong>Sign in</strong>.</li>
       </ol>
       <p>The app keeps you signed in until you log out.</p>
@@ -73,10 +73,11 @@ const sections: GuideSection[] = [
       <p>Each job has three tabs:</p>
       <ul>
         <li><strong>Details</strong>: tap <strong>New note</strong> to write down what happened.</li>
-        <li><strong>Images</strong>: tap <strong>Take photo</strong>, or <strong>Gallery</strong> to pick one from your phone.</li>
+        <li><strong>Images</strong>: tap <strong>Take photo</strong>, or <strong>Gallery</strong> to pick one from your phone. Type a <strong>caption</strong> to say what it shows, or leave it blank, and add the photo.</li>
         <li><strong>Extras</strong>: tap <strong>Add extra</strong>, choose a service item or enter one yourself, and enter the <strong>Cost</strong>.</li>
       </ul>
-      <p>You can edit or delete only your own notes and extras, and delete only your own photos.</p>
+      <p>You can edit or delete only your own notes and extras. To change what a photo of yours says, tap <strong>Add caption</strong> or <strong>Edit caption</strong> under it; clearing the text removes the caption. You can delete only your own photos.</p>
+      <HelpImage name="mobile-photos" caption="Photos on a job, with their captions." alt="Images tab showing job photos, each with a caption and an Edit caption button" :width="540" :height="1165" narrow />
       <HelpImage name="mobile-note" caption="Writing a note." alt="New note window with the note type and text" :width="540" :height="1165" narrow />
       <HelpImage name="mobile-extras" caption="The extras added to a job." alt="Extras tab with an Add extra button and two extras with their costs" :width="540" :height="1165" narrow />
       <div class="help-tip"><i class="pi pi-lightbulb" /><p><strong>All extras must be approved.</strong> The office sees each extra in its inbox when you add it.</p></div>
@@ -101,7 +102,7 @@ const sections: GuideSection[] = [
         <li>On the Jobs screen, open the <i class="pi pi-bars text-xs" /> menu and tap <strong>New work order</strong>.</li>
         <li>Choose the property, enter the unit and turn on <strong>Occupied</strong> if someone lives there.</li>
         <li>Under <strong>What is needed</strong>, choose at least one service.</li>
-        <li>Add a note for the technician and photos if they help.</li>
+        <li>Add a note for the technician and photos if they help. Each photo can have a caption.</li>
         <li>Tap <strong>Create</strong> (<strong>Create work order</strong> on Android). The office assigns and schedules it.</li>
       </ol>
       <p>You need service to create a work order; it isn’t saved for later.</p>
@@ -119,7 +120,7 @@ const sections: GuideSection[] = [
     </template>
 
     <template #offline>
-      <p>Keep working when you lose service. Status changes, notes, photos, extras and messages are saved on your phone and sent when service returns. The app tells you where things stand:</p>
+      <p>Keep working when you lose service. Status changes, notes, photos and their captions, extras and messages are saved on your phone and sent when service returns. The app tells you where things stand:</p>
       <ul>
         <li><strong>Offline. Showing what’s saved on this device.</strong> You may not be seeing the latest changes.</li>
         <li><strong>Changes are waiting to sync.</strong> Nothing to do; they send by themselves.</li>

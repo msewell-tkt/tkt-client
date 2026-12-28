@@ -4,6 +4,8 @@ import { hasDispatcherRole } from '../constants/roles'
 import { itemNameService } from '../services/ItemNameService'
 import { useBilingual } from '../utils/bilingual'
 import AutoTranslationToggle from './AutoTranslationToggle.vue'
+import PhotoImage from './PhotoImage.vue'
+import { fitPhoto } from '../utils/fitPhoto'
 import { tenantSettingsService } from '../services/TenantSettingsService'
 import { computed, nextTick, ref, watch } from 'vue'
 import Button from 'primevue/button'
@@ -770,22 +772,13 @@ async function removeServiceItem(id: string) {
   }, 'Unable to delete the item.')
 }
 
-function readAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error(`Couldn’t read ${file.name}.`))
-    reader.readAsDataURL(file)
-  })
-}
-
 async function handleAttachments(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files ?? [])
   input.value = ''
   await changeEntries(async (orderId, job) => {
-    for (const file of files) {
-      const saved = await workOrderService.saveAttachment(orderId, job.id, { data: await readAsDataUrl(file), type: file.type })
+    for (const original of files) {
+      const saved = await workOrderService.uploadAttachment(orderId, job.id, await fitPhoto(original))
       job.attachments.unshift(saved)
     }
   }, 'Unable to save the attachment.')
@@ -804,14 +797,26 @@ async function saveAttachmentUser(attachment: JobAttachment) {
   }, 'Unable to save the attachment.')
 }
 
+/** Saves what was typed under a photo, when it changed; emptying the box removes the caption. */
+async function saveCaption(attachment: JobAttachment, event: Event) {
+  const input = event.target as HTMLInputElement
+  const caption = input.value.trim()
+  if (caption === (attachment.caption ?? '')) return
+  await changeEntries(async (orderId, job) => {
+    const updated = await workOrderService.saveAttachment(orderId, job.id, { ...attachment, caption })
+    // the answer names the author by id only, so keep the one already shown
+    job.attachments = job.attachments.map((item) => (item.id === updated.id ? { ...updated, user: item.user } : item))
+  }, 'Unable to save the caption.')
+}
+
 /** Swaps an attachment's file for another one. */
 async function replaceAttachment(attachment: JobAttachment, event: Event) {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+  const original = input.files?.[0]
   input.value = ''
-  if (!file) return
+  if (!original) return
   await changeEntries(async (orderId, job) => {
-    const updated = await workOrderService.saveAttachment(orderId, job.id, { ...attachment, data: await readAsDataUrl(file), type: file.type })
+    const updated = await workOrderService.replaceAttachment(orderId, job.id, attachment.id, await fitPhoto(original))
     job.attachments = job.attachments.map((item) => (item.id === updated.id ? updated : item))
   }, 'Unable to save the attachment.')
 }
@@ -872,8 +877,8 @@ async function removeAttachment(id: string) {
               </div>
   
               <div v-else-if="activeJobSection === 'attachments'">
-                <label class="mb-5 flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#d6dbe6] dark:border-[#272e3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-5 text-center hover:border-[#9ca3ed]"><input class="hidden" type="file" accept="image/*" multiple :disabled="!activeJob.saved || entryBusy" @change="handleAttachments"><span class="grid h-10 w-10 place-items-center rounded-full bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-camera" /></span><span class="text-left"><strong class="block text-sm">Upload technician photos</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Images are saved straight away.</small></span></label>
-                <div class="grid grid-cols-2 gap-4 max-[560px]:grid-cols-1"><article v-for="attachment in activeJob.attachments" :key="attachment.id" class="overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26]"><div class="relative"><img v-if="isImage(attachment)" :src="attachmentSrc(attachment)" alt="Job attachment" class="h-44 w-full object-cover"><div v-else class="grid h-44 place-items-center bg-[#f3f5f8] dark:bg-[#101216] text-[#8a93a4] dark:text-[#727d91]"><i class="pi pi-file text-3xl" /></div></div><div class="p-4"><div class="flex items-center justify-between gap-3 text-xs text-[#7f8899] dark:text-[#808999]"><span v-if="editingAttachmentId === attachment.id" class="flex min-w-0 flex-1 items-center gap-1"><Select v-model="entryUserId" :options="entryUserOptions(attachment.user)" :option-label="authorName" option-value="id" filter placeholder="Added by" aria-label="Added by" class="min-w-0 flex-1" /><Button type="button" icon="pi pi-check" text rounded size="small" aria-label="Save user" :loading="entryBusy" @click="saveAttachmentUser(attachment)" /><Button type="button" icon="pi pi-times" severity="secondary" text rounded size="small" aria-label="Cancel" @click="editingAttachmentId = null" /></span><span v-else><i class="pi pi-user mr-1" />{{ authorName(attachment.user) }}<Button type="button" icon="pi pi-user-edit" text rounded size="small" aria-label="Change user" :disabled="entryBusy" @click="startAttachmentEdit(attachment)" /></span><span class="flex items-center gap-1"><time>{{ formatTimestamp(attachment.created) }}</time><label :class="['inline-grid h-8 w-8 place-items-center rounded-full text-[#6972ea] dark:text-[#a6abf2] hover:bg-[#eceeff]', entryBusy ? 'pointer-events-none opacity-50' : 'cursor-pointer']" title="Replace file" aria-label="Replace file"><i class="pi pi-pencil text-xs" /><input class="hidden" type="file" accept="image/*" :disabled="entryBusy" @change="replaceAttachment(attachment, $event)"></label><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete attachment" :disabled="entryBusy" @click="removeAttachment(attachment.id)" /></span></div></div></article></div>
+                <label class="mb-5 flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#d6dbe6] dark:border-[#272e3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-5 text-center hover:border-[#9ca3ed]"><input class="hidden" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple :disabled="!activeJob.saved || entryBusy" @change="handleAttachments"><span class="grid h-10 w-10 place-items-center rounded-full bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-camera" /></span><span class="text-left"><strong class="block text-sm">Upload technician photos</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Images are saved straight away.</small></span></label>
+                <div class="grid grid-cols-2 gap-4 max-[560px]:grid-cols-1"><article v-for="attachment in activeJob.attachments" :key="attachment.id" class="overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26]"><div class="relative"><PhotoImage v-if="isImage(attachment)" :src="attachmentSrc(attachment)" :alt="attachment.caption || 'Job attachment'" class="h-44 w-full" /><div v-else class="grid h-44 place-items-center bg-[#f3f5f8] dark:bg-[#101216] text-[#8a93a4] dark:text-[#727d91]"><i class="pi pi-file text-3xl" /></div></div><div class="p-4"><input type="text" :value="attachment.caption ?? ''" maxlength="500" placeholder="Add a caption" aria-label="Photo caption" :readonly="entryBusy" class="mb-3 w-full rounded-lg border border-[#d5dae6] dark:border-[#2c3548] bg-transparent px-3 py-2 text-sm text-inherit" @change="saveCaption(attachment, $event)" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"><div class="flex items-center justify-between gap-3 text-xs text-[#7f8899] dark:text-[#808999]"><span v-if="editingAttachmentId === attachment.id" class="flex min-w-0 flex-1 items-center gap-1"><Select v-model="entryUserId" :options="entryUserOptions(attachment.user)" :option-label="authorName" option-value="id" filter placeholder="Added by" aria-label="Added by" class="min-w-0 flex-1" /><Button type="button" icon="pi pi-check" text rounded size="small" aria-label="Save user" :loading="entryBusy" @click="saveAttachmentUser(attachment)" /><Button type="button" icon="pi pi-times" severity="secondary" text rounded size="small" aria-label="Cancel" @click="editingAttachmentId = null" /></span><span v-else><i class="pi pi-user mr-1" />{{ authorName(attachment.user) }}<Button type="button" icon="pi pi-user-edit" text rounded size="small" aria-label="Change user" :disabled="entryBusy" @click="startAttachmentEdit(attachment)" /></span><span class="flex items-center gap-1"><time>{{ formatTimestamp(attachment.created) }}</time><label :class="['inline-grid h-8 w-8 place-items-center rounded-full text-[#6972ea] dark:text-[#a6abf2] hover:bg-[#eceeff]', entryBusy ? 'pointer-events-none opacity-50' : 'cursor-pointer']" title="Replace file" aria-label="Replace file"><i class="pi pi-pencil text-xs" /><input class="hidden" type="file" accept="image/png,image/jpeg,image/gif,image/webp" :disabled="entryBusy" @change="replaceAttachment(attachment, $event)"></label><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete attachment" :disabled="entryBusy" @click="removeAttachment(attachment.id)" /></span></div></div></article></div>
               </div>
   
               <div v-else>

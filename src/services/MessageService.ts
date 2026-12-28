@@ -1,3 +1,4 @@
+import { fitPhoto } from '../utils/fitPhoto'
 import { BaseApiService, type ApiAuthentication } from './BaseApiService'
 import { auth } from '../auth'
 import type { User } from './User'
@@ -96,8 +97,8 @@ class MessageService extends BaseApiService {
     )
     for (const image of images) {
       const form = new FormData()
-      form.append('file', image)
       try {
+        form.append('file', await fitPhoto(image))
         message = await this.data<Message>(await this.post(`/users/${userId}/messages/${message.id}/attachments`, form), 'Couldn’t send a photo.')
       } catch (reason) {
         const detail = reason instanceof Error ? reason.message : 'Couldn’t send a photo.'

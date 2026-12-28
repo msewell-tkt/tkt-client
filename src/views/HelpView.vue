@@ -231,7 +231,7 @@ function go(offset: number) {
               <ol>
                 <li>Open <strong>Users</strong> and click the person.</li>
                 <li>Under <strong>Roles</strong>, add or remove roles. A person can have more than one.</li>
-                <li>Under <strong>Properties</strong>, link them to the properties they work at or manage. This matters most for Property Managers and Technicians.</li>
+                <li>Under <strong>Properties</strong>, link a Property Manager to the properties they manage. The section appears only for Property Managers.</li>
                 <li>Under <strong>User types</strong>, add them to the scheduling groups they belong to.</li>
                 <li>Under <strong>Scheduler color</strong>, pick the color of their row on the scheduler.</li>
               </ol>
@@ -252,11 +252,11 @@ function go(offset: number) {
               <h3>What the invited person does</h3>
               <ol>
                 <li>Opens the email and taps the registration link.</li>
-                <li>Enters their name and <strong>mobile phone number</strong>, accepts the terms and taps <strong>Create my account</strong>. Ask them to opt in to text messages so they get job assignments and schedule changes by text.</li>
+                <li>Enters their name and <strong>mobile phone number</strong>, accepts the terms and taps <strong>Create my account</strong>. Ask them to opt in to text messages if they want their sign-in PINs by text.</li>
                 <li>Installs the mobile app from the download link in the email.</li>
-                <li>Signs in to the app with their email. A one-time PIN is texted to their phone, or emailed if they have no number or have turned text messages down.</li>
+                <li>Signs in to the app with their email. A one-time PIN is texted to their phone if they have opted in to text messages, and emailed otherwise.</li>
               </ol>
-              <div class="help-tip"><i class="pi pi-lightbulb" /><p>Everyone in one batch gets the same role and color, so send Technicians and Property Managers as separate batches. After they accept, link each one to their properties (step 3).</p></div>
+              <div class="help-tip"><i class="pi pi-lightbulb" /><p>Everyone in one batch gets the same role and color, so send Technicians and Property Managers as separate batches. After they accept, link each Property Manager to their properties (step 3).</p></div>
             </template>
 
             <!-- 5. Invite web users -->

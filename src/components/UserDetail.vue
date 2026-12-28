@@ -36,6 +36,8 @@ const currentUserId = ref('')
 /** The tenant's primary user, its billing contact. */
 const primaryUserId = ref<string | null>(null)
 const isSuperAdmin = ref(false)
+/** Admin or Super Admin. */
+const isAdmin = ref(false)
 const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
@@ -47,6 +49,7 @@ onMounted(async () => {
     const matches = (item: User) => item.id === props.userId
     const session = await dashboardService.load()
     isSuperAdmin.value = session.roles.includes(RoleEnum.SUPER_ADMIN)
+    isAdmin.value = isSuperAdmin.value || session.roles.includes(RoleEnum.ADMIN)
     currentTenantId.value = session.tid
     currentUserId.value = session.id
     const found = (await userService.list()).find(matches) ?? (await userService.list(true)).find(matches) ?? null
@@ -161,8 +164,6 @@ const propertyIds = computed({
       for (const id of added) await userService.addToProperty(current.id, id)
       for (const id of removed) await userService.removeFromProperty(current.id, id)
       linked.value = allProperties.value.filter((item) => ids.includes(item.id))
-      // Linking a property also gives the Property Manager role.
-      if (added.length) current.roles = ROLES.filter((role) => role === RoleEnum.PROPERTY_MANAGER || current.roles?.includes(role))
     }, 'Unable to change the properties.')
   },
 })
@@ -322,8 +323,8 @@ function statusSeverity(value: UserStatus) {
             <MultiSelect v-model="userTypeIds" :options="allUserTypes" option-label="name" option-value="id" display="chip" placeholder="No user types" class="w-full" :disabled="busy" />
           </section>
 
-          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this user is linked to. Adding one gives them the Property Manager role.</p></div>
+          <section v-if="user.roles?.includes(RoleEnum.PROPERTY_MANAGER)" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+            <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this Property Manager is linked to.</p></div>
             <MultiSelect v-model="propertyIds" :options="allProperties" option-label="name" option-value="id" display="chip" filter placeholder="No properties" class="w-full" :disabled="busy" />
           </section>
 
@@ -331,8 +332,8 @@ function statusSeverity(value: UserStatus) {
         </div>
 
         <aside class="grid gap-5">
-          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8] dark:text-[#979de7]">{{ user.id }}</dd></div></dl></section>
-          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><h2 class="mt-0 mb-4 text-base">Account</h2><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Mobile app</dt><dd class="m-0 font-semibold">{{ user.mobilePlatform === 'ios' ? 'iPhone / iPad' : user.mobilePlatform === 'android' ? 'Android' : 'Not synced yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8] dark:text-[#979de7]">{{ user.id }}</dd></div></dl></section>
+          <section v-if="isAdmin" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <h2 class="mt-0 mb-1 text-base">Primary user</h2>
             <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698] dark:text-[#818a9b]">The workspace’s billing contact. Billing notices go to this user’s email.</p>
             <p v-if="isPrimary" class="m-0 flex items-center gap-2 text-sm font-semibold text-[#138c74] dark:text-[#74ecd4]"><i class="pi pi-check-circle" /> This is the primary user.</p>

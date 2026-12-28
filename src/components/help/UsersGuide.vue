@@ -45,7 +45,7 @@ const sections: GuideSection[] = [
       <ul>
         <li><strong>Profile information</strong>: name, email, phone, mobile and address. Click <strong>Edit</strong> to change them.</li>
         <li><strong>Scheduler color</strong>: the background of their row on the scheduler. Pick a color or click <strong>Clear</strong> for none.</li>
-        <li><strong>Account</strong>: last sign-in, when they joined, when they accepted the terms, whether they’ve opted in to text messages, and their user ID (useful for support).</li>
+        <li><strong>Account</strong>: last sign-in, whether their phone app is on Android or iPhone, when they joined, when they accepted the terms, whether they’ve opted in to text messages, and their user ID (useful for support).</li>
       </ul>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>On the scheduler, Admins can click a team member’s name to open this same page in a side panel.</p></div>
     </template>
@@ -53,7 +53,7 @@ const sections: GuideSection[] = [
     <template #access>
       <ul>
         <li><strong>Roles</strong>: what the user can do. A user can have several.</li>
-        <li><strong>Properties</strong>: the properties the user is linked to. Link Property Managers to the properties they manage, and Technicians to the sites they work at.</li>
+        <li><strong>Properties</strong>: shown for Property Managers only. Link each one to the properties they manage; give the role first to see this section.</li>
         <li><strong>User types</strong>: the scheduling groups the user belongs to, such as “Painters”. The scheduler’s type filter uses them.</li>
       </ul>
       <p>See <strong>Getting started → Set up your users</strong> for what each role is for.</p>
@@ -63,7 +63,7 @@ const sections: GuideSection[] = [
       <p>Messages live in the inbox: the <i class="pi pi-bell text-xs" /> bell in the top bar. Admins and Dispatchers can use it.</p>
       <ol>
         <li>Click <strong>New message</strong> and choose who it’s <strong>to</strong>.</li>
-        <li>Type your message and add photos if needed.</li>
+        <li>Type your message and add photos if needed. A very large photo is made smaller before it’s sent.</li>
         <li>Click <strong>Send</strong>.</li>
       </ol>
       <p>A technician can also copy a job note to you when they save it. That message shows <strong>View job note</strong>, which opens the work order on that job’s Notes tab with the note highlighted.</p>

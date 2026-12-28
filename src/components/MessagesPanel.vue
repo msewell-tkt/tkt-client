@@ -5,6 +5,7 @@ import Checkbox from 'primevue/checkbox'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Textarea from 'primevue/textarea'
+import PhotoImage from './PhotoImage.vue'
 import { messageService, PAGE_SIZE, type Message as ChatMessage } from '../services/MessageService'
 import { formatInZone } from '../utils/timeZone'
 
@@ -187,7 +188,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
             <p v-else-if="message.noteId" class="m-0 mb-1 text-xs text-[#8a93a5] dark:text-[#717c91]">Copied from a job note</p>
             <p class="m-0 break-words whitespace-pre-wrap">{{ message.data }}</p>
             <a v-for="photo in message.attachments" :key="photo.id" :href="photo.data" target="_blank" rel="noopener">
-              <img :src="photo.data" alt="Message photo" loading="lazy" decoding="async" class="mt-2 h-48 w-64 max-w-full rounded-lg bg-[#eef1f6] dark:bg-[#12151a] object-contain" />
+              <PhotoImage :src="photo.data" alt="Message photo" fit="contain" class="mt-2 h-48 w-64 max-w-full rounded-lg" />
             </a>
             <p class="m-0 mt-1 text-[11px] text-[#8a93a5] dark:text-[#717c91]">{{ formatTime(message.created) }}</p>
           </div>

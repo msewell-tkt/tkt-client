@@ -105,6 +105,8 @@ export interface JobAttachment {
   user: User | null
   data: string
   type: string
+  /** What the photo shows; left out when there is none. */
+  caption?: string | null
   /** ISO instant. */
   created: string | null
 }
@@ -311,6 +313,23 @@ class WorkOrderService extends BaseApiService {
   /** Adds an attachment to a job, or updates it when `attachment.id` is set. Requires the Admin, Super Admin or Dispatcher role. */
   async saveAttachment(workOrderId: string, jobId: string, attachment: Partial<JobAttachment>): Promise<JobAttachment> {
     return this.data<JobAttachment>(await this.post(`${jobPath(workOrderId, jobId)}/attachments`, attachment), 'Unable to save the attachment.')
+  }
+
+  /** Adds a photo to a job; the API puts the file in storage and keeps its URL. Requires the Admin, Super Admin or Dispatcher role. */
+  async uploadAttachment(workOrderId: string, jobId: string, file: File): Promise<JobAttachment> {
+    return this.sendPhoto(`${jobPath(workOrderId, jobId)}/attachments`, file)
+  }
+
+  /** Swaps an attachment's photo for another; who added it and when stay as they were. Same roles as adding one. */
+  async replaceAttachment(workOrderId: string, jobId: string, id: string, file: File): Promise<JobAttachment> {
+    return this.sendPhoto(`${jobPath(workOrderId, jobId)}/attachments/${id}`, file)
+  }
+
+  private async sendPhoto(path: string, file: File): Promise<JobAttachment> {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('type', file.type)
+    return this.data<JobAttachment>(await this.post(path, form), 'Unable to save the attachment.')
   }
 
   async removeAttachment(workOrderId: string, jobId: string, id: string): Promise<void> {

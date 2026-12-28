@@ -44,6 +44,14 @@ A user with more than one workspace gets a switcher in the header. It calls `/au
 
 `src/constants/jobStatus.ts` mirrors tkt-core's job statuses. **Archived** is set by tkt-core's nightly job on jobs untouched for 90 days, except work not yet invoiced (see "Archiving untouched jobs" in its README), and can be chosen by hand like any other status. A status history entry with no user is shown as **System**.
 
+## Photos
+
+Job photos are uploaded as files (`multipart/form-data`) and kept in storage; the API answers with their links. A photo over 7 MB is first shrunk in the browser (`src/utils/fitPhoto.ts`), as are message photos. Each job photo can have a caption, typed under it on the work order.
+
+## Help pages
+
+The guides are in `src/components/help/` and `src/views/HelpView.vue`. Their pictures are WebP files in `src/assets/help/` showing made-up sample data; the phone ones are 540 × 1165 Android screenshots.
+
 ## Recurring visits
 
 Admins and Dispatchers set up repeating work under **Jobs → Recurring visits** (`/recurring`, `src/views/RecurringView.vue`). tkt-core turns each date into a work order ahead of time; see "Recurring visits" in its README.

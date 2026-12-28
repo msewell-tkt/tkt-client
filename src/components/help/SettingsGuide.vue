@@ -67,7 +67,7 @@ const sections: GuideSection[] = [
         <li>Tick <strong>I agree to receive text messages</strong> and enter your <strong>mobile phone number</strong>. Untick it to opt out.</li>
         <li>Click <strong>Save</strong>.</li>
       </ol>
-      <p>Texts include sign-in codes, job assignments, schedule changes, appointment reminders and account alerts. You can also reply <strong>STOP</strong> to any message to opt out, or <strong>HELP</strong> for help.</p>
+      <p>At present the texts sent are sign-in PINs. If you haven’t opted in, your PIN comes by email. You can also reply <strong>STOP</strong> to any message to opt out, or <strong>HELP</strong> for help.</p>
       <p>An Admin can opt someone out from that person’s user page, but only the person can opt back in.</p>
     </template>
   </GuideLayout>
