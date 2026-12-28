@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GuideLayout from './GuideLayout.vue'
+import HelpImage from './HelpImage.vue'
 import type { GuideSection } from './guide'
 
 const sections: GuideSection[] = [
@@ -31,6 +32,7 @@ const sections: GuideSection[] = [
         <li>If you belong to more than one workspace, choose one and tap <strong>Sign in</strong>.</li>
       </ol>
       <p>The app keeps you signed in until you log out.</p>
+      <HelpImage name="mobile-sign-in" caption="Signing in on Android: enter your email address to be sent a PIN." alt="Sign-in screen with an email address box and a Send me a PIN button" :width="540" :height="1165" narrow />
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>You need an account first. New users open the registration link in their invitation email. See <strong>Getting started → Invite mobile app users</strong>.</p></div>
     </template>
 
@@ -42,6 +44,7 @@ const sections: GuideSection[] = [
         <li><strong>Property Manager</strong>: jobs at the properties you’re linked to.</li>
       </ul>
       <p>The app shows <strong>Confirmed</strong> jobs as <strong>In Progress</strong>.</p>
+      <HelpImage name="mobile-jobs" caption="A technician’s job list on Android." alt="Jobs screen with search, filter buttons and a colored card for each job" :width="540" :height="1165" narrow />
       <h3>Narrowing the list</h3>
       <ul>
         <li>Tap <strong>All</strong>, <strong>New</strong> (includes Assigned) or <strong>In Progress</strong>.</li>
@@ -58,6 +61,9 @@ const sections: GuideSection[] = [
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
       </ol>
+      <HelpImage name="mobile-details" caption="A job that is in progress: details, the status buttons and notes." alt="Job screen showing the property, gate code, property notes, service and schedule" :width="540" :height="1165" narrow />
+      <p>A phone set to Spanish shows the app in Spanish, with service names, property notes and job notes translated.</p>
+      <HelpImage name="mobile-details-es" caption="The same job on a phone set to Spanish." alt="Job screen in Spanish with translated property notes, service and note" :width="540" :height="1165" narrow />
       <h3>Turning a job down</h3>
       <p>First add a note to the job explaining why, then tap <strong>Decline</strong>. The app needs a Technician note from today before it lets you decline. The office is told and can reassign the job.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Technicians can’t change a job’s status once it’s declined or serviced. Contact the office if it was a mistake.</p></div>
@@ -71,6 +77,8 @@ const sections: GuideSection[] = [
         <li><strong>Extras</strong>: tap <strong>Add extra</strong>, choose a service item or enter one yourself, and enter the <strong>Cost</strong>.</li>
       </ul>
       <p>You can edit or delete only your own notes and extras, and delete only your own photos.</p>
+      <HelpImage name="mobile-note" caption="Writing a note. Auto translation gives it a version in the other language." alt="New note window with the note type, text and an Auto translation switch" :width="540" :height="1165" narrow />
+      <HelpImage name="mobile-extras" caption="The extras added to a job." alt="Extras tab with an Add extra button and two extras with their costs" :width="540" :height="1165" narrow />
       <div class="help-tip"><i class="pi pi-lightbulb" /><p><strong>All extras must be approved.</strong> The office sees each extra in its inbox when you add it.</p></div>
     </template>
 

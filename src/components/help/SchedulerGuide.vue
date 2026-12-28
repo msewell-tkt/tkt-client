@@ -15,6 +15,7 @@ const sections: GuideSection[] = [
   { id: 'team', title: 'Team member details', icon: 'pi-user' },
   { id: 'inbox', title: 'The inbox', icon: 'pi-bell' },
   { id: 'send', title: 'Sending the schedule', icon: 'pi-send' },
+  { id: 'day-before', title: 'Day-before notices to properties', icon: 'pi-envelope' },
 ]
 </script>
 
@@ -152,8 +153,30 @@ const sections: GuideSection[] = [
         <li>Everyone with jobs that day is listed, with how many jobs they have and how many were already sent. Tick the people who should get their schedule, or use <strong>Not yet sent</strong> to tick everyone with jobs they haven’t been sent.</li>
         <li>Click <strong>Send</strong>. Each person gets an email listing their jobs in order, with the property, address (linked to a map), primary contact, what’s to be done and the job’s notes.</li>
       </ol>
+      <p>This is what a team member receives. Someone whose app is in Spanish gets it in Spanish.</p>
+      <HelpImage name="email-schedule" caption="The schedule email: one card for each job, in time order." alt="Schedule email listing two jobs with times, properties, work to be done, addresses, contacts and notes" :width="930" :height="1799" narrow />
       <p>The jobs in each email are then marked <strong>Dispatched</strong> and show the send icon on the grid. If someone can’t be sent to (no email address, or no jobs that day) the dialog says so, and their jobs are left as they were. Finished and canceled jobs aren’t included.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Moving a job takes it off dispatch, so after rearranging a day, send that person’s schedule again.</p></div>
+    </template>
+
+    <template #day-before>
+      <p>A property can be told about its work the day before. Each afternoon its <strong>primary contact</strong> is emailed the next day’s jobs there. It works for any job on the schedule, not only recurring visits.</p>
+      <HelpImage name="email-day-before" caption="The day-before notice a property’s primary contact receives." alt="Email listing tomorrow’s two jobs at a property with their times, units, services and extras" :width="930" :height="1002" narrow />
+      <h3>Switching it on</h3>
+      <ol>
+        <li>Open <strong>Properties</strong> and click the property.</li>
+        <li>On the <strong>Contacts</strong> tab, add the person with their email address and click the star to make them the <strong>Primary contact</strong>.</li>
+        <li>On the <strong>Property info</strong> tab, switch on <strong>Communicate with property</strong> (it is off to begin with) and click <strong>Save property</strong>.</li>
+      </ol>
+      <h3>What is sent, and when</h3>
+      <ul>
+        <li>It goes out from 3 PM in your workspace’s time zone, and no later than 9 PM.</li>
+        <li>It lists each job’s time, unit, service and extras. It has no gate codes, prices or notes.</li>
+        <li>Jobs on Hold, finished and canceled jobs are left out. With no jobs or no contact email, nothing is sent.</li>
+        <li>It is sent once per property and day, so changes made after it goes out are not sent again.</li>
+        <li>A contact whose app language is Spanish gets it in Spanish, an English one in English, and one with no language recorded gets both.</li>
+      </ul>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>Replies to this email don’t reach you, and it asks the contact to get in touch with your company directly.</p></div>
     </template>
   </GuideLayout>
 </template>

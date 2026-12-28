@@ -79,7 +79,7 @@ const sections: GuideSection[] = [
       <ul>
         <li>To <strong>skip or move one visit</strong> (the client is away, say), click <strong>Upcoming</strong> on the schedule, then <strong>Skip</strong> or <strong>Move</strong>. Skipping a visit that already has a work order sets its job to Canceled; <strong>Restore</strong> brings it back. Moving a visit that isn’t created yet creates its work order right away. The rest of the schedule stays the same.</li>
         <li>To <strong>pause</strong> a schedule, switch it off. Work orders already created stay; delete any you don’t want.</li>
-        <li>To <strong>tell the client the day before</strong>, open the property and switch on <strong>Communicate with property</strong> (it is off to begin with). Each afternoon its primary contact is emailed the next day’s jobs, with times, units and services. It works for any job, recurring or not. Changes made after the email has gone are not sent again, so let the client know yourself.</li>
+        <li>To <strong>tell the client the day before</strong> (see <strong>Day-before notices to properties</strong> in the Scheduler guide), open the property and switch on <strong>Communicate with property</strong> (it is off to begin with). Each afternoon its primary contact is emailed the next day’s jobs, with times, units and services. It works for any job, recurring or not. Changes made after the email has gone are not sent again, so let the client know yourself.</li>
         <li><strong>Editing</strong> a schedule doesn’t change work orders already created. The new pattern starts after the last of them.</li>
       </ul>
     </template>
