@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -23,7 +23,7 @@ const router = useRouter()
 const users = ref<User[]>([])
 /** The tenant's primary user (billing contact), shown as a tag in the list. */
 const primaryUserId = ref<string | null>(null)
-const archivedUsers = ref<User[] | null>(null)
+const archivedUsers = ref<User[]>([])
 const loading = ref(true)
 const loadError = ref('')
 const search = ref('')
@@ -31,8 +31,11 @@ const roleFilter = persistedRef('users-role', 'All roles')
 const statusFilter = persistedRef<'All statuses' | UserStatus>('users-status', 'All statuses')
 const statuses: Array<'All statuses' | UserStatus> = ['All statuses', 'Active', 'Invited', 'Inactive', 'Archived']
 const showingArchived = computed(() => statusFilter.value === 'Archived')
-/** The users the list works from: the archived ones only when that filter is chosen. */
-const shown = computed(() => (showingArchived.value ? archivedUsers.value ?? [] : users.value))
+/** The users the list works from. The API returns archived users separately; "All statuses" shows both. */
+const shown = computed(() => {
+  if (showingArchived.value) return archivedUsers.value
+  return statusFilter.value === 'All statuses' ? [...users.value, ...archivedUsers.value] : users.value
+})
 /** Super Admin is a platform account, not one of the workspace's roles, so the filter leaves it out. */
 const roles = ['All roles', ...INVITE_ROLES]
 if (!roles.includes(roleFilter.value)) roleFilter.value = 'All roles'
@@ -41,12 +44,10 @@ async function load() {
   loading.value = true
   loadError.value = ''
   try {
-    users.value = await userService.list()
+    ;[users.value, archivedUsers.value] = await Promise.all([userService.list(), userService.list(true)])
     // The tag is a nicety: the list still works when the primary user can't be loaded.
     await loadInviteCount()
     primaryUserId.value = (await billingService.primaryUser().catch(() => null))?.id ?? null
-    archivedUsers.value = null
-    if (showingArchived.value) archivedUsers.value = await userService.list(true)
   } catch (reason) {
     loadError.value = reason instanceof Error ? reason.message : 'Couldn’t load users.'
   } finally {
@@ -56,21 +57,12 @@ async function load() {
 
 onMounted(load)
 
-watch(statusFilter, async (value) => {
-  if (value !== 'Archived' || archivedUsers.value) return
-  loadError.value = ''
-  try {
-    archivedUsers.value = await userService.list(true)
-  } catch (reason) {
-    loadError.value = reason instanceof Error ? reason.message : 'Couldn’t load archived users.'
-    statusFilter.value = 'All statuses'
-  }
-})
-
 const filteredUsers = computed(() => {
-  const term = search.value.trim().toLowerCase()
+  // Each word is matched on its own, so "Last First" and "Last, First" find the user too.
+  const words = search.value.toLowerCase().split(/[\s,]+/).filter(Boolean)
   return shown.value.filter((user) => {
-    const matchesTerm = !term || `${userName(user)} ${user.email ?? ''} ${user.phone ?? ''} ${userRoleNames(user).join(' ')}`.toLowerCase().includes(term)
+    const text = `${userName(user)} ${user.email ?? ''} ${user.phone ?? ''} ${user.mobile ?? ''} ${userRoleNames(user).join(' ')}`.toLowerCase()
+    const matchesTerm = words.every((word) => text.includes(word))
     const matchesRole = roleFilter.value === 'All roles' || userRoleNames(user).includes(roleFilter.value)
     const matchesStatus = statusFilter.value === 'All statuses' || showingArchived.value || userStatus(user) === statusFilter.value
     return matchesTerm && matchesRole && matchesStatus

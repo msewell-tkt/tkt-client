@@ -26,7 +26,7 @@ const sections: GuideSection[] = [
         <li><Tag value="Active" severity="success" />: can sign in.</li>
         <li><Tag value="Invited" severity="warn" />: hasn’t signed in yet.</li>
         <li><Tag value="Inactive" severity="secondary" />: has signed in before but the account isn’t active now.</li>
-        <li><Tag value="Archived" severity="secondary" />: can’t sign in. Archived users only show when you choose <strong>Archived</strong> in the status filter.</li>
+        <li><Tag value="Archived" severity="secondary" />: can’t sign in to this workspace. Archived users show under <strong>All statuses</strong>; choose <strong>Archived</strong> in the status filter to see only them.</li>
       </ul>
       <h3>Finding someone</h3>
       <p>Search by name, email, phone or role, or use the <strong>role</strong> and <strong>status</strong> dropdowns. The page remembers your search and filters. Click a row to open that user’s page.</p>
@@ -82,7 +82,7 @@ const sections: GuideSection[] = [
     <template #remove>
       <p>At the bottom of a user’s page there are two ways to take away someone’s access:</p>
       <ul>
-        <li><strong>Archive user</strong>: they can no longer sign in, but their roles and property links are kept. Choose <strong>Archived</strong> in the status filter to find them, then click <strong>Restore user</strong> to bring them back as they were.</li>
+        <li><strong>Archive user</strong>: they can no longer sign in to this workspace (any other workspace they belong to is unaffected), but their roles and property links are kept. Choose <strong>Archived</strong> in the status filter to find them, then click <strong>Restore user</strong> to bring them back as they were.</li>
         <li><strong>Remove from workspace</strong>: they lose access to this workspace, along with their roles and property links here. Their account and job history are kept, and they can still use any other workspaces they belong to. To bring them back, invite them again.</li>
       </ul>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Use <strong>Archive</strong> for someone who might come back, such as a seasonal technician. Use <strong>Remove</strong> for someone who has left for good.</p></div>

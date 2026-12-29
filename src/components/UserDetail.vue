@@ -371,7 +371,7 @@ function statusSeverity(value: UserStatus) {
     <UserRecordDialog v-if="recordOpen && user" :user-id="user.id" :is-self="user.id === currentUserId" @saved="recordSaved" @close="recordOpen = false" />
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive user?" :style="{ width: '28rem' }">
-      <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ user ? userName(user) : '' }}</strong> will no longer be able to sign in. Their roles and property links are kept, and you can restore them from the Archived filter on the users list.</p>
+      <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ user ? userName(user) : '' }}</strong> will no longer be able to sign in to this workspace. Their roles and property links are kept, and you can restore them from the Archived filter on the users list.</p>
       <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="archiveOpen = false" /><Button label="Archive user" :loading="busy" @click="setArchived(true)" /></template>
     </Dialog>
 
