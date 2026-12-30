@@ -56,13 +56,13 @@ const sections: GuideSection[] = [
 
     <template #work>
       <ol>
-        <li>Tap the job to open it. The app updates it by itself every few minutes; pull down to check for changes right away. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in the app’s language once translated.</li>
+        <li>Tap the job to open it. The app updates it by itself every few minutes; pull down to check for changes right away. <strong>Details</strong> shows the property, gate code, property notes, unit, service, schedule and whether the unit is occupied. Property notes show in the app’s language once translated. If the office has added <strong>Resources</strong> for the property, such as paint colors, they appear here too; tap one to enlarge it.</li>
         <li>Tap <strong>Confirm</strong> to accept it. It then shows as In Progress.</li>
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
       </ol>
       <HelpImage name="mobile-details" caption="A job that is in progress: details, the status buttons and notes." alt="Job screen showing the property, gate code, property notes, service and schedule" :width="540" :height="1165" narrow />
-      <p>The app follows the phone’s language, English or Spanish. On a phone set to Spanish, service names, property notes and job notes show translated. Just type in your own language: translation is automatic.</p>
+      <p>The app follows the phone’s language, English or Spanish. On a phone set to Spanish, service names, property notes, job notes, photo captions, resource names and messages from the office show translated, usually within a minute of being written. Just type in your own language: what you write on a Spanish phone is translated into English for the office.</p>
       <HelpImage name="mobile-details-es" caption="The same job with the app in Spanish." alt="Job screen in Spanish with translated property notes, service and note" :width="540" :height="1165" narrow />
       <h3>Turning a job down</h3>
       <p>First add a note to the job explaining why, then tap <strong>Decline</strong>. The app needs a Technician note from today before it lets you decline. The office is told and can reassign the job.</p>
@@ -121,7 +121,7 @@ const sections: GuideSection[] = [
     </template>
 
     <template #offline>
-      <p>Keep working when you lose service. Status changes, notes, photos and their captions, extras and messages are saved on your phone and sent when service returns. The app tells you where things stand:</p>
+      <p>Keep working when you lose service. Status changes, notes, photos and their captions, extras and messages are saved on your phone and sent when service returns. Resource pictures are saved when the app syncs, so sync while you have service to see them later. The app tells you where things stand:</p>
       <ul>
         <li><strong>Offline. Showing what’s saved on this device.</strong> You may not be seeing the latest changes.</li>
         <li><strong>Changes are waiting to sync.</strong> Nothing to do; they send by themselves.</li>

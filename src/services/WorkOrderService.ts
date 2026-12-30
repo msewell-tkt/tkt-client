@@ -107,6 +107,8 @@ export interface JobAttachment {
   type: string
   /** What the photo shows; left out when there is none. */
   caption?: string | null
+  /** The caption in other languages, by language code, once translated. */
+  captionTranslations?: Record<string, string> | null
   /** ISO instant. */
   created: string | null
 }

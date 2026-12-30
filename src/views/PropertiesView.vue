@@ -18,6 +18,7 @@ import { persistedRef } from '../utils/persistedRef'
 import AppHeader from '../components/AppHeader.vue'
 import ServiceItemDrawer from '../components/ServiceItemDrawer.vue'
 import { seesCosts } from '../constants/roles'
+import { fitPhoto } from '../utils/fitPhoto'
 import { loadSession } from '../session'
 import {
   propertyService,
@@ -28,7 +29,7 @@ import {
   type ServiceItem,
 } from '../services/PropertyService'
 
-type EditorTab = 'info' | 'contacts' | 'services' | 'images'
+type EditorTab = 'info' | 'contacts' | 'services' | 'resources'
 
 const search = ref('')
 const showArchived = persistedRef('properties-archived', false)
@@ -67,18 +68,23 @@ function showNotes(property: Property) {
   noteBoth.reset(spanish ?? '')
 }
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-const images = ref<PropertyResource[]>([])
+const resources = ref<PropertyResource[]>([])
+const deletingResource = ref<PropertyResource | null>(null)
+/** The property whose image, or resources, are being uploaded or removed. */
+const imageBusy = ref<string | null>(null)
+const resourcesBusy = ref<string | null>(null)
+const imageInput = ref<HTMLInputElement | null>(null)
+const resourceInput = ref<HTMLInputElement | null>(null)
 const detailsLoading = ref(false)
 const detailsError = ref('')
 const rowSaving = ref<string | null>(null)
-const newImageUrl = ref('')
 
 const states = ['Alabama', 'Florida', 'Georgia', 'North Carolina', 'South Carolina', 'Tennessee']
 const tabs: Array<{ value: EditorTab; label: string; icon: string }> = [
   { value: 'info', label: 'Property info', icon: 'pi pi-building' },
   { value: 'contacts', label: 'Contacts', icon: 'pi pi-users' },
   { value: 'services', label: 'Service items', icon: 'pi pi-wrench' },
-  { value: 'images', label: 'Images', icon: 'pi pi-images' },
+  { value: 'resources', label: 'Resources', icon: 'pi pi-images' },
 ]
 
 /** Start-empty choice of the "copy service items from" picker. */
@@ -124,8 +130,8 @@ function startEditing(property: Property) {
   cloneFromId.value = START_EMPTY
   contacts.value = []
   services.value = []
-  images.value = []
-  newImageUrl.value = ''
+  resources.value = []
+  deletingResource.value = null
   if (editing.value) showNotes(editing.value)
   editorOpen.value = true
 }
@@ -146,7 +152,7 @@ async function loadDetails(propertyId: string) {
   detailsLoading.value = true
   detailsError.value = ''
   try {
-    const [loadedContacts, loadedServices, loadedImages] = await Promise.all([
+    const [loadedContacts, loadedServices, loadedResources] = await Promise.all([
       propertyService.contacts(propertyId),
       propertyService.serviceItems(propertyId),
       propertyService.resources(propertyId),
@@ -154,7 +160,7 @@ async function loadDetails(propertyId: string) {
     if (editing.value?.id !== propertyId) return
     contacts.value = loadedContacts
     services.value = loadedServices
-    images.value = loadedImages
+    resources.value = loadedResources
   } catch (reason) {
     detailsError.value = message(reason, 'Couldn’t load property details.')
   } finally {
@@ -253,43 +259,105 @@ function upsertService(saved: ServiceItem) {
   flashSaved()
 }
 
-// Images (property resources holding an image URL)
+// The property's image and its resources. Both are saved as soon as they are chosen, apart from the form.
 
-function isImageUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:'
-  } catch {
-    return false
-  }
+const IMAGE_TYPES = 'image/png,image/jpeg,image/gif,image/webp'
+
+/** Takes the files chosen, leaving the input ready for the same ones again. */
+function chosenFiles(event: Event): File[] {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  input.value = ''
+  return files
 }
 
-async function addImage() {
+/** Takes in just the image, so what is typed in the form and not yet saved stays. */
+function showImage(propertyId: string, image: string) {
+  const listed = properties.value.find((item) => item.id === propertyId)
+  if (listed) listed.image = image
+  if (editing.value?.id === propertyId) editing.value.image = image
+}
+
+async function changeImage(action: (propertyId: string) => Promise<Property>, fallback: string) {
   const propertyId = editing.value?.id
-  const url = newImageUrl.value.trim()
-  if (!propertyId || !url) return
-  if (!isImageUrl(url)) {
-    saveError.value = 'Enter a full image URL starting with https://.'
-    return
-  }
-  rowSaving.value = 'image'
+  if (!propertyId || imageBusy.value) return
+  imageBusy.value = propertyId
   saveError.value = ''
   try {
-    images.value.push(await propertyService.saveResource(propertyId, { id: null, resource: url }))
-    newImageUrl.value = ''
+    showImage(propertyId, (await action(propertyId)).image ?? '')
     flashSaved()
   } catch (reason) {
-    saveError.value = message(reason, 'Unable to save the image.')
+    saveError.value = message(reason, fallback)
   } finally {
-    rowSaving.value = null
+    imageBusy.value = null
   }
 }
 
-async function setPrimaryImage(resource: PropertyResource) {
-  if (!editing.value || editing.value.image === resource.resource) return
-  const previous = editing.value.image
-  editing.value.image = resource.resource
-  if (!await saveProperty() && editing.value) editing.value.image = previous
+async function uploadImage(event: Event) {
+  const [file] = chosenFiles(event)
+  if (!file) return
+  await changeImage(async (propertyId) => propertyService.uploadImage(propertyId, await fitPhoto(file)), 'Unable to upload the image.')
+}
+
+async function removeImage() {
+  await changeImage((propertyId) => propertyService.removeImage(propertyId), 'Unable to remove the image.')
+}
+
+/** Uploads one at a time; one that fails is named and the rest still go. */
+async function uploadResources(event: Event) {
+  const files = chosenFiles(event)
+  const propertyId = editing.value?.id
+  if (!propertyId || !files.length || resourcesBusy.value) return
+  resourcesBusy.value = propertyId
+  saveError.value = ''
+  const failures: string[] = []
+  for (const file of files) {
+    try {
+      const saved = await propertyService.uploadResource(propertyId, await fitPhoto(file))
+      if (editing.value?.id === propertyId) resources.value.push(saved)
+    } catch (reason) {
+      failures.push(`${file.name}: ${message(reason, 'Unable to upload the image.')}`)
+    }
+  }
+  resourcesBusy.value = null
+  if (failures.length) saveError.value = failures.join(' ')
+  else flashSaved()
+}
+
+/** A name as the office reads it: the English beside the Spanish, whichever of them was typed. */
+const englishName = (resource: PropertyResource) => resource.nameTranslations?.en ?? resource.name ?? ''
+const spanishName = (resource: PropertyResource) => (resource.nameTranslations?.en ? resource.name ?? '' : resource.nameTranslations?.es ?? '')
+
+/** Saves a name, when it changed; emptying the English box removes it. New English is translated again. */
+async function nameResource(resource: PropertyResource, event: Event, language: 'en' | 'es' = 'en') {
+  const propertyId = editing.value?.id
+  const typed = (event.target as HTMLInputElement).value.trim()
+  if (!propertyId || typed === (language === 'en' ? englishName(resource) : spanishName(resource))) return
+  const name = language === 'en' ? typed : englishName(resource) || typed
+  const nameTranslations = language === 'es' && typed ? { es: typed } : undefined
+  saveError.value = ''
+  try {
+    const saved = await propertyService.saveResource(propertyId, { id: resource.id, resource: resource.resource, name, nameTranslations })
+    resources.value = resources.value.map((item) => (item.id === saved.id ? saved : item))
+    flashSaved()
+  } catch (reason) {
+    saveError.value = message(reason, 'Unable to save the name.')
+  }
+}
+
+async function deleteResource() {
+  const propertyId = editing.value?.id
+  const id = deletingResource.value?.id
+  deletingResource.value = null
+  if (!propertyId || !id) return
+  saveError.value = ''
+  try {
+    await propertyService.deleteResource(propertyId, id)
+    resources.value = resources.value.filter((item) => item.id !== id)
+    flashSaved()
+  } catch (reason) {
+    saveError.value = message(reason, 'Unable to delete the image.')
+  }
 }
 
 // Archiving (the API has no delete endpoint; archived properties are hidden from the active list)
@@ -395,6 +463,19 @@ loadSession().then((session) => { showCosts.value = seesCosts(session.roles) }).
 
         <form class="px-6 py-6 max-[520px]:px-4" @submit.prevent="saveProperty">
           <section v-if="activeTab === 'info'" class="grid grid-cols-2 gap-x-4 gap-y-5 max-[620px]:grid-cols-1 [&_label]:grid [&_label]:gap-2 [&_label]:text-[.78rem] [&_label]:font-bold [&_label]:text-[#465064] [&_.p-inputtext]:w-full [&_.p-select]:w-full [&_.p-textarea]:w-full">
+            <div class="col-span-2 flex items-center gap-4 max-[620px]:col-span-1 max-[520px]:flex-col max-[520px]:items-start">
+              <a v-if="editing.image" :href="editing.image" target="_blank" rel="noopener" class="shrink-0"><img :src="editing.image" alt="Property image" class="h-32 w-44 rounded-xl border border-[#e2e6ed] dark:border-[#27303f] bg-[#f0f2f7] dark:bg-[#111318] object-cover"></a>
+              <span v-else class="grid h-32 w-44 shrink-0 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-[#9ba3b1] dark:text-[#646f81]"><i class="pi pi-building text-2xl" /></span>
+              <div class="grid justify-items-start gap-2">
+                <strong class="text-[.84rem]">Property image</strong>
+                <small class="text-[#858e9f] dark:text-[#788295]">{{ editing.id ? 'Shown in the property list. Saved as soon as you choose it.' : 'Save the property first, then add its image.' }}</small>
+                <input ref="imageInput" type="file" :accept="IMAGE_TYPES" class="hidden" @change="uploadImage">
+                <div class="flex gap-2">
+                  <Button type="button" :label="editing.image ? 'Replace image' : 'Upload image'" icon="pi pi-upload" severity="secondary" outlined size="small" :disabled="!editing.id || imageBusy !== null" :loading="imageBusy === editing.id && imageBusy !== null" @click="imageInput?.click()" />
+                  <Button v-if="editing.image" type="button" label="Remove" icon="pi pi-trash" severity="danger" text size="small" :disabled="imageBusy !== null" @click="removeImage" />
+                </div>
+              </div>
+            </div>
             <label class="col-span-2 max-[620px]:col-span-1">Property name <InputText v-model="editing.name" placeholder="Property name" required /></label>
             <label class="col-span-2 max-[620px]:col-span-1">Street address <InputText v-model="editing.address1" placeholder="Street address" /></label>
             <label class="col-span-2 max-[620px]:col-span-1">Address line 2 <InputText v-model="editing.address2" placeholder="Suite, building, etc." /></label>
@@ -451,12 +532,17 @@ loadSession().then((session) => { showCosts.value = seesCosts(session.roles) }).
             </section>
 
             <section v-else>
-              <div class="mb-5"><h3 class="m-0 text-lg tracking-[-.02em]">Property images</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Reference photos for dispatchers and field teams. Add an image by URL.</p></div>
-              <div class="mb-5 flex gap-3 rounded-xl border border-[#e2e6ed] dark:border-[#27303f] bg-[#fafbfc] dark:bg-[#0f1215] p-4 max-[560px]:flex-col"><InputText v-model="newImageUrl" type="url" placeholder="https://…/photo.jpg" class="min-w-0 flex-1" @keydown.enter.prevent="addImage" /><Button type="button" icon="pi pi-plus" label="Add image" :disabled="!newImageUrl.trim()" :loading="rowSaving === 'image'" @click="addImage" /></div>
-              <div v-if="images.length" class="grid grid-cols-2 gap-3 max-[500px]:grid-cols-1">
-                <article v-for="item in images" :key="item.id ?? item.resource" class="overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26]"><img :src="item.resource" alt="" class="h-40 w-full bg-[#f0f2f7] dark:bg-[#111318] object-cover"><div class="flex items-center gap-2 p-3"><button type="button" :disabled="saving" class="min-w-0 flex-1 overflow-hidden border-0 bg-transparent p-0 text-left text-xs font-semibold text-ellipsis whitespace-nowrap" @click="setPrimaryImage(item)"><i :class="['pi mr-1.5', editing.image === item.resource ? 'pi-star-fill text-[#e5a527] dark:text-[#edc16b]' : 'pi-star text-[#9da5b2] dark:text-[#636e7f]']" />{{ editing.image === item.resource ? 'Primary image' : 'Make primary' }}</button></div></article>
+              <div class="mb-5 flex items-center justify-between gap-4"><div><h3 class="m-0 text-lg tracking-[-.02em]">Resources</h3><p class="mt-1 mb-0 text-sm text-[#7c8597] dark:text-[#828b9c]">Pictures to keep with this property, such as paint colors and finishes. You can choose several at once.</p></div><Button type="button" icon="pi pi-upload" label="Upload images" size="small" outlined :disabled="resourcesBusy !== null" :loading="resourcesBusy === editing.id && resourcesBusy !== null" @click="resourceInput?.click()" /></div>
+              <input ref="resourceInput" type="file" :accept="IMAGE_TYPES" multiple class="hidden" @change="uploadResources">
+              <div v-if="resources.length" class="grid grid-cols-3 gap-3 max-[700px]:grid-cols-2 max-[500px]:grid-cols-1">
+                <article v-for="item in resources" :key="item.id ?? item.resource" class="relative overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-[#f0f2f7] dark:bg-[#111318]">
+                  <a :href="item.resource" target="_blank" rel="noopener"><img :src="item.resource" :alt="englishName(item) || 'Property resource'" class="h-44 w-full object-contain"></a>
+                  <input type="text" :value="englishName(item)" maxlength="128" placeholder="Add a name" :aria-label="translating ? 'English name' : 'Resource name'" class="w-full border-0 border-t border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26] px-3 py-2 text-sm text-inherit" @change="nameResource(item, $event)" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()">
+                  <input v-if="translating && item.name" type="text" lang="es" :value="spanishName(item)" maxlength="128" placeholder="Spanish name" aria-label="Spanish name" class="w-full border-0 border-t border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26] px-3 py-2 text-sm text-inherit" @change="nameResource(item, $event, 'es')" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()">
+                  <Button type="button" icon="pi pi-trash" severity="danger" rounded size="small" aria-label="Delete resource" class="!absolute top-2 right-2" @click="deletingResource = item" />
+                </article>
               </div>
-              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-images text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No images yet</strong></div></div>
+              <div v-else-if="!detailsLoading" class="grid min-h-40 place-items-center rounded-xl border border-dashed border-[#d8dde7] dark:border-[#272f3f] text-center"><div><i class="pi pi-images text-2xl text-[#9ba3b1] dark:text-[#646f81]" /><strong class="mt-3 block">No resources yet</strong></div></div>
             </section>
           </template>
 
@@ -472,6 +558,11 @@ loadSession().then((session) => { showCosts.value = seesCosts(session.roles) }).
     </Drawer>
 
     <ServiceItemDrawer v-if="editing?.id" v-model:visible="serviceOpen" v-model:item="editingService" :property-id="editing.id" @saved="upsertService" />
+
+    <Dialog :visible="deletingResource !== null" modal header="Delete this image?" :style="{ width: '28rem' }" @update:visible="deletingResource = null">
+      <img v-if="deletingResource" :src="deletingResource.resource" alt="" class="max-h-60 w-full object-contain">
+      <template #footer><Button label="Cancel" severity="secondary" text @click="deletingResource = null" /><Button label="Delete" severity="danger" @click="deleteResource" /></template>
+    </Dialog>
 
     <Dialog v-model:visible="archiveOpen" modal header="Archive property?" :style="{ width: '28rem' }">
       <p class="mt-0 leading-6 text-[#667085] dark:text-[#7f889d]"><strong>{{ editing?.name }}</strong> will be hidden from active property lists. You can restore it from the Archived filter.</p>

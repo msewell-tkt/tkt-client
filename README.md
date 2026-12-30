@@ -46,7 +46,11 @@ A user with more than one workspace gets a switcher in the header. It calls `/au
 
 ## Photos
 
-Job photos are uploaded as files (`multipart/form-data`) and kept in storage; the API answers with their links. A photo over 7 MB is first shrunk in the browser (`src/utils/fitPhoto.ts`), as are message photos. Each job photo can have a caption, typed under it on the work order.
+Job photos are uploaded as files (`multipart/form-data`) and kept in storage; the API answers with their links. A photo over 7 MB is first shrunk in the browser (`src/utils/fitPhoto.ts`), as are message photos. Each job photo can have a caption, typed under it on the work order, with a second box for the Spanish when the workspace has Spanish on.
+
+A property has one image (on its Property info tab, shown in the property list) and any number of named resources, such as paint colors (on its Resources tab). Both are uploaded the same way.
+
+Messages in the inbox show **Read** once the recipient has opened them, and translated messages show English first with the Spanish underneath.
 
 ## Help pages
 

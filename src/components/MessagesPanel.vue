@@ -186,11 +186,13 @@ onBeforeUnmount(() => window.clearInterval(timer))
             <p v-if="message.jobId" class="m-0 mb-1 text-xs font-bold text-[#0759d9] dark:text-[#3481f8]">Job {{ message.jobNum }}</p>
             <button v-if="message.noteId && message.workOrderId" type="button" class="m-0 mb-1 flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold text-[#0759d9] dark:text-[#3481f8] hover:underline" @click="emit('openNote', { workOrderId: message.workOrderId, jobId: message.jobId ?? null, noteId: message.noteId })"><i class="pi pi-comment text-xs" />View job note</button>
             <p v-else-if="message.noteId" class="m-0 mb-1 text-xs text-[#8a93a5] dark:text-[#717c91]">Copied from a job note</p>
-            <p class="m-0 break-words whitespace-pre-wrap">{{ message.data }}</p>
+            <p class="m-0 break-words whitespace-pre-wrap">{{ message.english ?? message.data }}</p>
+            <p v-if="message.english && message.english !== message.data" lang="es" class="m-0 mt-1 break-words whitespace-pre-wrap text-[#7c8597] dark:text-[#828b9c]"><span class="font-bold">En español:</span> {{ message.data }}</p>
+            <p v-else-if="message.spanish && message.spanish !== message.data" lang="es" class="m-0 mt-1 break-words whitespace-pre-wrap text-[#7c8597] dark:text-[#828b9c]"><span class="font-bold">En español:</span> {{ message.spanish }}</p>
             <a v-for="photo in message.attachments" :key="photo.id" :href="photo.data" target="_blank" rel="noopener">
               <PhotoImage :src="photo.data" alt="Message photo" fit="contain" class="mt-2 h-48 w-64 max-w-full rounded-lg" />
             </a>
-            <p class="m-0 mt-1 text-[11px] text-[#8a93a5] dark:text-[#717c91]">{{ formatTime(message.created) }}</p>
+            <p class="m-0 mt-1 text-[11px] text-[#8a93a5] dark:text-[#717c91]">{{ formatTime(message.created) }}<span v-if="message.read && !fromUser(message)"> · <i class="pi pi-check text-[10px]" aria-hidden="true" /> Read</span></p>
           </div>
         </li>
       </ol>

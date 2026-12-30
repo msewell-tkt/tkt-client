@@ -31,9 +31,15 @@ export interface Message {
   /** Set when the message and a job note were written together: that note. */
   noteId?: string | null
   data: string
+  /** The translation of a message typed on a phone set to Spanish, once there is one. */
+  english?: string | null
+  /** The translation of a message from the office, for Spanish phones. */
+  spanish?: string | null
   /** Epoch milliseconds. */
   created: number | string
   attachments: MessageAttachment[]
+  /** Someone else wrote it and the conversation’s user has opened their messages since. */
+  read?: boolean
 }
 
 /** How many messages of a conversation are loaded at a time. */

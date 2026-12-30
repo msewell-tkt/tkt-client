@@ -30,11 +30,12 @@ const sections: GuideSection[] = [
 
     <template #languages>
       <p>Service items are named in English. You can also name them in other languages, such as Spanish. Phones set to that language then show those names, and Spanish schedule emails use the Spanish ones.</p>
-      <p>With Spanish on, job notes can be translated too: with <strong>Auto translation</strong> on, a note typed in English also gets a Spanish version, and the other way round.</p>
+      <p>With Spanish on, job notes can be translated too: with <strong>Auto translation</strong> on, a note typed in English also gets a Spanish version, and the other way round. Photo captions and property resource names are translated the same way.</p>
       <h3>Choosing languages</h3>
       <p>An Admin opens <strong>Settings</strong> and turns on each language under <strong>Languages</strong>. Turning one off hides its names without deleting them.</p>
       <h3>Translations</h3>
       <p>Service items, job notes and property notes that have no translation yet are translated automatically in the background, including ones added before you turned the language on. A large backlog can take a while.</p>
+      <p>Even with Spanish off, what someone writes on a phone set to Spanish is translated into English: job notes, messages, photo captions and extras they type in. Messages from the office are translated into Spanish for a person whose phone is set to Spanish, and resource names once anyone in the workspace uses a Spanish phone.</p>
       <p>To check or change an item’s Spanish name, an Admin or Dispatcher edits the service item on its property. One name covers that item on every property. For an additional item on a job, use the pencil beside it and change <strong>Spanish name</strong>. A property’s notes have their own Spanish box and <strong>Auto translation</strong> switch on the property, and show on its work orders and in the mobile apps. To keep your own wording or leave it blank, turn <strong>Auto translation</strong> off for it.</p>
     </template>
 

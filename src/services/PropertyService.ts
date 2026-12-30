@@ -23,10 +23,14 @@ export interface ServiceItem {
 /** The property already has a service item with that name. */
 export class DuplicateServiceItemError extends Error {}
 
-/** A property resource; today the client uses these as image URLs. */
+/** A property resource: a picture kept with the property, such as a paint color. */
 export interface PropertyResource {
   id: string | null
   resource: string
+  /** What it is, such as a room and its paint color. */
+  name?: string | null
+  /** The name in other languages, by language code, once translated. */
+  nameTranslations?: Record<string, string> | null
 }
 
 export interface Property {
@@ -56,6 +60,12 @@ export interface PropertyView {
   properties: Property[]
   activeProperties: number
   propertyContacts: number
+}
+
+function photo(file: File): FormData {
+  const form = new FormData()
+  form.append('file', file)
+  return form
 }
 
 class PropertyService extends BaseApiService {
@@ -108,14 +118,30 @@ class PropertyService extends BaseApiService {
   }
 
   async resources(propertyId: string): Promise<PropertyResource[]> {
-    return this.fetchList(`/properties/${propertyId}/resources`, 'Couldn’t load images.')
+    return this.fetchList(`/properties/${propertyId}/resources`, 'Couldn’t load resources.')
   }
 
+  /** Sets the property's image, replacing any current one; answers with the property. */
+  async uploadImage(propertyId: string, file: File): Promise<Property> {
+    return this.data<Property>(await this.post(`/properties/${propertyId}/image`, photo(file)), 'Unable to upload the image.')
+  }
+
+  async removeImage(propertyId: string): Promise<Property> {
+    return this.data<Property>(await this.delete(`/properties/${propertyId}/image`), 'Unable to remove the image.')
+  }
+
+  async uploadResource(propertyId: string, file: File): Promise<PropertyResource> {
+    return this.data<PropertyResource>(await this.post(`/properties/${propertyId}/resources`, photo(file)), 'Unable to upload the image.')
+  }
+
+  /** Saves a resource's name; an empty one removes it. */
   async saveResource(propertyId: string, resource: PropertyResource): Promise<PropertyResource> {
-    return this.data<PropertyResource>(
-      await this.post(`/properties/${propertyId}/resources`, resource),
-      'Unable to save the image.',
-    )
+    return this.data<PropertyResource>(await this.post(`/properties/${propertyId}/resources`, resource), 'Unable to save the name.')
+  }
+
+  async deleteResource(propertyId: string, resourceId: string): Promise<void> {
+    const response = await this.delete(`/properties/${propertyId}/resources/${resourceId}`)
+    if (!response.ok) throw new Error(await this.errorMessage(response, 'Unable to delete the image.'))
   }
 
   private async fetchList<T>(path: string, fallback: string): Promise<T[]> {

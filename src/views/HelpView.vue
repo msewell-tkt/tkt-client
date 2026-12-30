@@ -180,12 +180,13 @@ function go(offset: number) {
                 <li>On the <strong>Property info</strong> tab, enter the <strong>Property name</strong> (required), street address, city, state and ZIP.</li>
                 <li>Add the <strong>Gate code</strong>, phone and any <strong>Notes</strong> your team needs on site, such as parking or access instructions. If Spanish is on under <strong>Settings</strong>, notes are translated for you (you can correct the Spanish, or turn <strong>Auto translation</strong> off), and phones show them in their own language.</li>
                 <li>If another property already has the service items you want, choose it under <strong>Copy service items from</strong>. This is only offered when creating a property.</li>
-                <li>Click <strong>Save property</strong>. The Contacts, Service items and Images tabs unlock once the property is saved.</li>
+                <li>Click <strong>Save property</strong>. The property image and the Contacts, Service items and Resources tabs unlock once the property is saved.</li>
               </ol>
-              <h3>Optional: contacts and images</h3>
+              <h3>Optional: image, contacts and resources</h3>
               <ul>
                 <li><strong>Contacts</strong> are people your team may need on site, such as a manager or leasing office. Click the star on a saved contact to make it the <strong>Primary contact</strong>.</li>
-                <li><strong>Images</strong> are reference photos for dispatchers and field teams, added by URL. Star one to make it the image shown in the property list.</li>
+                <li><strong>Property image</strong>, on the Property info tab, is the picture shown in the property list. Use <strong>Upload image</strong>, <strong>Replace image</strong> or <strong>Remove</strong>.</li>
+                <li><strong>Resources</strong> are pictures to keep with the property, such as paint colors. Click <strong>Upload images</strong> and choose as many as you like. Click one to see it full size. Type a name under each one, such as the room and paint color. Technicians see them on the job in the phone app. If Spanish is on under <strong>Settings</strong>, names are translated, and you can correct the Spanish.</li>
                 <li><strong>Communicate with property</strong>, on the Property info tab, is off to begin with. Switch it on to email the primary contact the next day’s jobs each afternoon.</li>
               </ul>
               <div class="help-tip"><i class="pi pi-lightbulb" /><p>Properties are never deleted. <strong>Archive</strong> one to hide it from active lists; tick <strong>Archived</strong> on the list to find and restore it.</p></div>
