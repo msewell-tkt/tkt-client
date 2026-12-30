@@ -123,6 +123,7 @@ const messageUserId = ref<string | null>(null)
 const messageUsers = ref<User[]>([])
 const MESSAGE_ROLES = ['Technician', 'QA', 'Property Manager']
 const entryBusy = ref(false)
+const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 const editingNoteId = ref<string | null>(null)
 const noteDraft = ref('')
 const editingExtraId = ref<string | null>(null)
@@ -773,10 +774,37 @@ async function removeServiceItem(id: string) {
   }, 'Unable to delete the item.')
 }
 
-async function handleAttachments(event: Event) {
+function handleAttachments(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files ?? [])
   input.value = ''
+  void addAttachments(files)
+}
+
+/** A file is being dragged over the upload box. */
+const draggingPhotos = ref(false)
+
+function dragPhotos(event: DragEvent) {
+  draggingPhotos.value = Boolean(event.dataTransfer?.types.includes('Files'))
+}
+
+function leavePhotos(event: DragEvent) {
+  // moving onto the box's own icon or text also fires `dragleave`
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) draggingPhotos.value = false
+}
+
+/** Dropped files skip the file input's `accept`, so check the types here. */
+async function dropPhotos(event: DragEvent) {
+  draggingPhotos.value = false
+  const files = Array.from(event.dataTransfer?.files ?? [])
+  const images = files.filter((file) => PHOTO_TYPES.includes(file.type))
+  if (!activeJob.value?.saved || entryBusy.value) return
+  await addAttachments(images)
+  if (images.length < files.length) saveError.value = 'Only PNG, JPEG, GIF and WebP images can be added.'
+}
+
+async function addAttachments(files: File[]) {
+  if (!files.length) return
   await changeEntries(async (orderId, job) => {
     for (const original of files) {
       const saved = await workOrderService.uploadAttachment(orderId, job.id, await fitPhoto(original))
@@ -878,7 +906,7 @@ async function removeAttachment(id: string) {
               </div>
   
               <div v-else-if="activeJobSection === 'attachments'">
-                <label class="mb-5 flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#d6dbe6] dark:border-[#272e3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-5 text-center hover:border-[#9ca3ed]"><input class="hidden" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple :disabled="!activeJob.saved || entryBusy" @change="handleAttachments"><span class="grid h-10 w-10 place-items-center rounded-full bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-camera" /></span><span class="text-left"><strong class="block text-sm">Upload technician photos</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Images are saved straight away.</small></span></label>
+                <label class="mb-5 flex cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#d6dbe6] dark:border-[#272e3f] bg-[#fafbfc] dark:bg-[#0f1215] px-5 py-5 text-center hover:border-[#9ca3ed]" :class="{ '!border-[#6972ea]': draggingPhotos }" @dragenter.prevent="dragPhotos" @dragover.prevent="dragPhotos" @dragleave="leavePhotos" @drop.prevent="dropPhotos"><input class="hidden" type="file" :accept="PHOTO_TYPES.join()" multiple :disabled="!activeJob.saved || entryBusy" @change="handleAttachments"><span class="grid h-10 w-10 place-items-center rounded-full bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]"><i class="pi pi-camera" /></span><span class="text-left"><strong class="block text-sm">Upload technician photos</strong><small class="mt-1 block text-[#858e9f] dark:text-[#788295]">Click or drag images here. They are saved straight away.</small></span></label>
                 <div class="grid grid-cols-2 gap-4 max-[560px]:grid-cols-1"><article v-for="attachment in activeJob.attachments" :key="attachment.id" class="overflow-hidden rounded-xl border border-[#e1e5ec] dark:border-[#28303e] bg-white dark:bg-[#161b26]"><div class="relative"><PhotoImage v-if="isImage(attachment)" :src="attachmentSrc(attachment)" :alt="attachment.caption || 'Job attachment'" class="h-44 w-full" /><div v-else class="grid h-44 place-items-center bg-[#f3f5f8] dark:bg-[#101216] text-[#8a93a4] dark:text-[#727d91]"><i class="pi pi-file text-3xl" /></div></div><div class="p-4"><input type="text" :value="attachment.caption ?? ''" maxlength="500" placeholder="Add a caption" aria-label="Photo caption" :readonly="entryBusy" class="mb-3 w-full rounded-lg border border-[#d5dae6] dark:border-[#2c3548] bg-transparent px-3 py-2 text-sm text-inherit" @change="saveCaption(attachment, $event)" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"><div class="flex items-center justify-between gap-3 text-xs text-[#7f8899] dark:text-[#808999]"><span v-if="editingAttachmentId === attachment.id" class="flex min-w-0 flex-1 items-center gap-1"><Select v-model="entryUserId" :options="entryUserOptions(attachment.user)" :option-label="authorName" option-value="id" filter placeholder="Added by" aria-label="Added by" class="min-w-0 flex-1" /><Button type="button" icon="pi pi-check" text rounded size="small" aria-label="Save user" :loading="entryBusy" @click="saveAttachmentUser(attachment)" /><Button type="button" icon="pi pi-times" severity="secondary" text rounded size="small" aria-label="Cancel" @click="editingAttachmentId = null" /></span><span v-else><i class="pi pi-user mr-1" />{{ authorName(attachment.user) }}<Button type="button" icon="pi pi-user-edit" text rounded size="small" aria-label="Change user" :disabled="entryBusy" @click="startAttachmentEdit(attachment)" /></span><span class="flex items-center gap-1"><time>{{ formatTimestamp(attachment.created) }}</time><label :class="['inline-grid h-8 w-8 place-items-center rounded-full text-[#6972ea] dark:text-[#a6abf2] hover:bg-[#eceeff]', entryBusy ? 'pointer-events-none opacity-50' : 'cursor-pointer']" title="Replace file" aria-label="Replace file"><i class="pi pi-pencil text-xs" /><input class="hidden" type="file" accept="image/png,image/jpeg,image/gif,image/webp" :disabled="entryBusy" @change="replaceAttachment(attachment, $event)"></label><Button type="button" icon="pi pi-trash" severity="danger" text rounded size="small" aria-label="Delete attachment" :disabled="entryBusy" @click="removeAttachment(attachment.id)" /></span></div></div></article></div>
               </div>
   
