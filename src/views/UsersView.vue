@@ -18,8 +18,12 @@ import { userService } from '../services/UserService'
 import { billingService } from '../services/BillingService'
 import { formatTimestamp } from '../utils/workOrderFormat'
 import { persistedRef } from '../utils/persistedRef'
+import { isAdmin } from '../session'
 
 const router = useRouter()
+/** Inviting is for Admins and Super Admins; a Dispatcher only looks people up. */
+const canInvite = ref(false)
+isAdmin().then((admin) => { canInvite.value = admin })
 const users = ref<User[]>([])
 /** The tenant's primary user (billing contact), shown as a tag in the list. */
 const primaryUserId = ref<string | null>(null)
@@ -137,7 +141,7 @@ function statusSeverity(status: UserStatus) {
           <h1 class="m-0 text-[clamp(2rem,4vw,3rem)] leading-none tracking-[-.05em]">Users</h1>
           <p class="mt-3 mb-0 text-[#717b8f] dark:text-[#8c94a5] max-[580px]:hidden">Manage your team, roles, and property access.</p>
         </div>
-        <Button label="Invite users" icon="pi pi-user-plus" @click="openInvite" />
+        <Button v-if="canInvite" label="Invite users" icon="pi pi-user-plus" @click="openInvite" />
       </section>
 
       <Message v-if="loadError" severity="error" :closable="false" class="mb-5">{{ loadError }} <Button label="Try again" text size="small" @click="load" /></Message>
@@ -145,7 +149,7 @@ function statusSeverity(status: UserStatus) {
 
       <template v-else>
       <section class="mb-5 grid grid-cols-3 gap-3 max-[680px]:grid-cols-1">
-        <div v-for="stat in [{ icon: 'pi-users', value: activeCount, label: 'Active users', color: 'bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]' }, { icon: 'pi-envelope', value: inviteCount, label: 'Pending invites', color: 'bg-[#fff2d8] dark:bg-[#2c210b] text-[#b87814] dark:text-[#e9a030]' }, { icon: 'pi-shield', value: adminCount, label: 'Managers & admins', color: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#138c74] dark:text-[#74ecd4]' }]" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] dark:border-[#252e41] bg-white dark:bg-[#161b26] px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
+        <div v-for="stat in [{ icon: 'pi-users', value: activeCount, label: 'Active users', color: 'bg-[#eceeff] dark:bg-[#070a1e] text-[#5962d8] dark:text-[#979de7]' }, { icon: 'pi-envelope', value: inviteCount, label: 'Pending invites', color: 'bg-[#fff2d8] dark:bg-[#2c210b] text-[#b87814] dark:text-[#e9a030]' }, { icon: 'pi-shield', value: adminCount, label: 'Managers & admins', color: 'bg-[#e2f7f1] dark:bg-[#12241f] text-[#138c74] dark:text-[#74ecd4]' }].filter((item) => canInvite || item.label !== 'Pending invites')" :key="stat.label" class="flex items-center gap-4 rounded-2xl border border-[#e3e7ef] dark:border-[#252e41] bg-white dark:bg-[#161b26] px-5 py-4 shadow-[0_8px_24px_rgba(30,41,75,.035)]">
           <span :class="['grid h-10 w-10 place-items-center rounded-xl', stat.color]"><i :class="['pi', stat.icon]" /></span>
           <div><strong class="block text-xl tracking-[-.03em]">{{ stat.value }}</strong><small class="text-[#7d8698] dark:text-[#818a9b]">{{ stat.label }}</small></div>
         </div>

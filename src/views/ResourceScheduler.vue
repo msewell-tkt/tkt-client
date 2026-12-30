@@ -19,7 +19,7 @@ import UserDetail from '../components/UserDetail.vue'
 import WorkOrderDrawer from '../components/WorkOrderDrawer.vue'
 import SendScheduleDialog from '../components/SendScheduleDialog.vue'
 import { INITIAL_STATUS, isClosedStatus, jobStatusStyle, jobStatusTextStyle, StatusEnum } from '../constants/jobStatus'
-import { RoleEnum } from '../constants/roles'
+import { hasDispatcherRole } from '../constants/roles'
 import { loadSession } from '../session'
 import { orderRequest, type OrderFocus } from '../services/inboxNavigation'
 import { schedulerService, type DispatchResult, type ScheduleEvent, type ScheduleJob, type ScheduleUser } from '../services/SchedulerService'
@@ -613,7 +613,7 @@ onMounted(() => {
   void loadUserTypes()
   void loadWeek()
   loadSession()
-    .then((session) => { canViewUsers.value = session.roles.some((role) => role === RoleEnum.ADMIN || role === RoleEnum.SUPER_ADMIN) })
+    .then((session) => { canViewUsers.value = hasDispatcherRole(session.roles) })
     .catch(() => {})
   refreshTimer = window.setInterval(autoRefresh, REFRESH_INTERVAL_MS)
 })

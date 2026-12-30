@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
 import ColorPicker from 'primevue/colorpicker'
+import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
@@ -9,17 +11,18 @@ import MultiSelect from 'primevue/multiselect'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
-import { ROLES, RoleEnum } from '../constants/roles'
+import { hasDispatcherRole, ROLES, RoleEnum } from '../constants/roles'
 import { canBePrimaryUser, userColor, userInitials, userName, userRoleNames, userStatus, type User, type UserStatus } from '../services/User'
 import { propertyService } from '../services/PropertyService'
 import { billingService } from '../services/BillingService'
 import { dashboardService } from '../services/DashboardService'
 import { tenantService, type TenantSummary } from '../services/TenantService'
-import { userService, type UserProperty, type UserRecord, type UserType } from '../services/UserService'
+import { userService, type AccountChanges, type UserProperty, type UserRecord, type UserType } from '../services/UserService'
+import { fromWallDate, toWallDate } from '../utils/timeZone'
 import { formatTimestamp } from '../utils/workOrderFormat'
 import UserRecordDialog from './UserRecordDialog.vue'
 
-/** One user of the workspace and everything an admin can change about them. Give it a `key` to switch users. */
+/** One user of the workspace and everything an admin can change about them; a Dispatcher can only change the account. Give it a `key` to switch users. */
 const props = defineProps<{ userId: string }>()
 /** `removed`: taken out of the workspace. `back`: leaving the "not found" message. */
 const emit = defineEmits<{ removed: []; back: [] }>()
@@ -38,6 +41,8 @@ const primaryUserId = ref<string | null>(null)
 const isSuperAdmin = ref(false)
 /** Admin or Super Admin. */
 const isAdmin = ref(false)
+/** Dispatcher, Admin or Super Admin. */
+const canEditAccount = ref(false)
 const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
@@ -50,6 +55,7 @@ onMounted(async () => {
     const session = await dashboardService.load()
     isSuperAdmin.value = session.roles.includes(RoleEnum.SUPER_ADMIN)
     isAdmin.value = isSuperAdmin.value || session.roles.includes(RoleEnum.ADMIN)
+    canEditAccount.value = hasDispatcherRole(session.roles)
     currentTenantId.value = session.tid
     currentUserId.value = session.id
     const found = (await userService.list()).find(matches) ?? (await userService.list(true)).find(matches) ?? null
@@ -74,18 +80,18 @@ async function refreshPrimary() {
   primaryUserId.value = (await billingService.primaryUser().catch(() => null))?.id ?? null
 }
 
-/** Runs a change, shows its error, and leaves the page as it was when it fails. */
-/** An admin opts the user out of text messages when they ask; opting in is only for the user. */
+/** An admin or dispatcher opts the user out of text messages when they ask; opting in is only for the user. */
 async function optOutOfTextMessages() {
   const current = user.value
   if (!current || busy.value) return
   await change(async () => {
-    const saved = await userService.optOutOfTextMessages(current)
+    const saved = await userService.updateAccount(current.id, { smsTransactional: false })
     current.smsTransactional = saved.smsTransactional ?? false
     current.smsConsentAt = saved.smsConsentAt ?? null
   }, 'Unable to opt the user out.')
 }
 
+/** Runs a change, shows its error, and leaves the page as it was when it fails. */
 async function change(action: () => Promise<void>, fallback: string) {
   if (busy.value) return
   busy.value = true
@@ -205,6 +211,44 @@ async function removeUser() {
   removeOpen.value = false
 }
 
+const accountOpen = ref(false)
+const accountLastLogin = ref<Date | null>(null)
+const accountOptedIn = ref(false)
+/** What the picker was opened with: it drops seconds, so compare with this to tell whether the time was changed. */
+let openedLastLogin: number | undefined
+
+/** A Super Admin edits the whole record; Dispatchers and Admins get the few account fields they may change. */
+function openAccount() {
+  const current = user.value
+  if (!current) return
+  if (isSuperAdmin.value) {
+    recordOpen.value = true
+    return
+  }
+  accountLastLogin.value = toWallDate(current.lastLogin ? new Date(current.lastLogin) : null)
+  openedLastLogin = accountLastLogin.value?.getTime()
+  accountOptedIn.value = Boolean(current.smsTransactional)
+  actionError.value = ''
+  accountOpen.value = true
+}
+
+async function saveAccount() {
+  const current = user.value
+  if (!current) return
+  const changes: AccountChanges = {}
+  if (accountLastLogin.value?.getTime() !== openedLastLogin) changes.lastLogin = fromWallDate(accountLastLogin.value)?.toISOString() ?? ''
+  if (current.smsTransactional && !accountOptedIn.value) changes.smsTransactional = false
+  if (!Object.keys(changes).length) {
+    accountOpen.value = false
+    return
+  }
+  await change(async () => {
+    const saved = await userService.updateAccount(current.id, changes)
+    Object.assign(current, { lastLogin: saved.lastLogin ?? null, smsTransactional: saved.smsTransactional ?? false, smsConsentAt: saved.smsConsentAt ?? null })
+    accountOpen.value = false
+  }, 'Unable to save the account.')
+}
+
 const PROFILE_FIELDS = ['firstName', 'lastName', 'phone', 'address', 'address2', 'city', 'state', 'postal'] as const
 type ProfileForm = Record<(typeof PROFILE_FIELDS)[number], string>
 
@@ -289,7 +333,7 @@ function statusSeverity(value: UserStatus) {
       <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(280px,.8fr)] items-start gap-5 max-[850px]:grid-cols-1">
         <div class="grid gap-5">
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
-            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Contact details on file.</p></div><Button label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
+            <div class="mb-5 flex items-start justify-between gap-3"><div><h2 class="m-0 text-lg tracking-[-.02em]">Profile information</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Contact details on file.</p></div><Button v-if="isAdmin" label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" :disabled="busy" @click="openEdit" /></div>
             <dl class="m-0 grid grid-cols-2 gap-5 text-sm max-[560px]:grid-cols-1">
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">First name</dt><dd class="m-0 font-semibold">{{ user.firstName || '—' }}</dd></div>
               <div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last name</dt><dd class="m-0 font-semibold">{{ user.lastName || '—' }}</dd></div>
@@ -301,15 +345,15 @@ function statusSeverity(value: UserStatus) {
 
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Roles</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">What this user can do in your workspace. Super Admin gives access to every workspace.</p></div>
-            <MultiSelect v-model="userRoles" :options="roleOptions" option-label="name" option-value="name" option-disabled="locked" display="chip" placeholder="No roles assigned" class="w-full" :disabled="busy" />
+            <MultiSelect v-model="userRoles" :options="roleOptions" option-label="name" option-value="name" option-disabled="locked" display="chip" placeholder="No roles assigned" class="w-full" :disabled="busy || !isAdmin" />
           </section>
 
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Scheduler color</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">Background color of this user’s row on the scheduler.</p></div>
             <div class="flex items-center gap-3">
-              <ColorPicker v-model="rowColor" format="hex" :disabled="busy" input-id="user-color" aria-label="Scheduler row color" />
+              <ColorPicker v-model="rowColor" format="hex" :disabled="busy || !isAdmin" input-id="user-color" aria-label="Scheduler row color" />
               <span class="rounded-md border border-[#e2e6ef] dark:border-[#242d42] px-3 py-1 text-sm font-semibold" :style="user.color ? { backgroundColor: user.color } : undefined">{{ user.color ?? 'No color' }}</span>
-              <Button v-if="user.color" label="Clear" severity="secondary" text size="small" :disabled="busy" @click="saveColor(null)" />
+              <Button v-if="user.color && isAdmin" label="Clear" severity="secondary" text size="small" :disabled="busy" @click="saveColor(null)" />
             </div>
           </section>
 
@@ -320,19 +364,19 @@ function statusSeverity(value: UserStatus) {
 
           <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">User types</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The scheduling groups this user belongs to.</p></div>
-            <MultiSelect v-model="userTypeIds" :options="allUserTypes" option-label="name" option-value="id" display="chip" placeholder="No user types" class="w-full" :disabled="busy" />
+            <MultiSelect v-model="userTypeIds" :options="allUserTypes" option-label="name" option-value="id" display="chip" placeholder="No user types" class="w-full" :disabled="busy || !isAdmin" />
           </section>
 
           <section v-if="user.roles?.includes(RoleEnum.PROPERTY_MANAGER)" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-6 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <div class="mb-4"><h2 class="m-0 text-lg tracking-[-.02em]">Properties</h2><p class="mt-1 mb-0 text-sm text-[#7d8698] dark:text-[#818a9b]">The properties this Property Manager is linked to.</p></div>
-            <MultiSelect v-model="propertyIds" :options="allProperties" option-label="name" option-value="id" display="chip" filter placeholder="No properties" class="w-full" :disabled="busy" />
+            <MultiSelect v-model="propertyIds" :options="allProperties" option-label="name" option-value="id" display="chip" filter placeholder="No properties" class="w-full" :disabled="busy || !isAdmin" />
           </section>
 
           <Message v-if="actionError" severity="error" :closable="false">{{ actionError }}</Message>
         </div>
 
         <aside class="grid gap-5">
-          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><div class="mb-4 flex items-center justify-between gap-3"><h2 class="m-0 text-base">Account</h2><Button v-if="isSuperAdmin" label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" aria-label="Edit account" :disabled="busy" @click="recordOpen = true" /></div><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Mobile app</dt><dd class="m-0 font-semibold">{{ user.mobilePlatform === 'ios' ? 'iPhone / iPad' : user.mobilePlatform === 'android' ? 'Android' : 'Not synced yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8] dark:text-[#979de7]">{{ user.id }}</dd></div></dl></section>
+          <section class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]"><div class="mb-4 flex items-center justify-between gap-3"><h2 class="m-0 text-base">Account</h2><Button v-if="canEditAccount" label="Edit" icon="pi pi-pencil" severity="secondary" outlined size="small" aria-label="Edit account" :disabled="busy" @click="openAccount" /></div><dl class="m-0 grid gap-4 text-sm"><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Last sign-in</dt><dd class="m-0 font-semibold">{{ user.lastLogin ? formatTimestamp(user.lastLogin) : 'Never' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Mobile app</dt><dd class="m-0 font-semibold">{{ user.mobilePlatform === 'ios' ? 'iPhone / iPad' : user.mobilePlatform === 'android' ? 'Android' : 'Not synced yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Member since</dt><dd class="m-0 font-semibold">{{ formatTimestamp(user.created ?? null) }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Terms accepted</dt><dd class="m-0 font-semibold">{{ user.termsAcceptedAt ? formatTimestamp(user.termsAcceptedAt) : 'Not yet' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text messages</dt><dd class="m-0 flex flex-wrap items-center gap-2 font-semibold"><Tag :value="user.smsTransactional ? 'Opted in' : 'Not opted in'" :severity="user.smsTransactional ? 'success' : 'secondary'" /><Button v-if="user.smsTransactional" label="Opt out" severity="danger" text size="small" :disabled="busy" @click="optOutOfTextMessages" /></dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">Text message consent</dt><dd class="m-0 font-semibold">{{ user.smsConsentAt ? formatTimestamp(user.smsConsentAt) : 'Never asked' }}</dd></div><div><dt class="mb-1 text-xs font-bold tracking-[.06em] text-[#8a93a5] dark:text-[#717c91] uppercase">User ID</dt><dd class="m-0 font-mono text-xs break-all text-[#5962d8] dark:text-[#979de7]">{{ user.id }}</dd></div></dl></section>
           <section v-if="isAdmin" class="rounded-2xl border border-[#e2e6ef] dark:border-[#242d42] bg-white dark:bg-[#161b26] p-5 shadow-[0_10px_30px_rgba(30,41,75,.04)]">
             <h2 class="mt-0 mb-1 text-base">Primary user</h2>
             <p class="mt-0 mb-4 text-sm leading-6 text-[#7d8698] dark:text-[#818a9b]">The workspace’s billing contact. Billing notices go to this user’s email.</p>
@@ -342,9 +386,11 @@ function statusSeverity(value: UserStatus) {
               <p v-if="!canBePrimaryUser(user)" class="mt-3 mb-0 text-xs text-[#7d8698] dark:text-[#818a9b]">Only an active Admin can be the primary user.</p>
             </template>
           </section>
+          <template v-if="isAdmin">
           <Button v-if="!user.archived" label="Archive user" icon="pi pi-inbox" severity="secondary" outlined :disabled="busy" @click="archiveOpen = true" />
           <Button v-else label="Restore user" icon="pi pi-replay" severity="secondary" outlined :loading="busy" @click="setArchived(false)" />
           <Button label="Remove from workspace" icon="pi pi-user-minus" severity="danger" outlined :disabled="busy" @click="removeOpen = true" />
+          </template>
         </aside>
       </div>
     </template>
@@ -366,6 +412,17 @@ function statusSeverity(value: UserStatus) {
       </form>
       <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
       <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="editOpen = false" /><Button label="Save" :loading="busy" @click="saveProfile" /></template>
+    </Dialog>
+
+    <Dialog v-model:visible="accountOpen" modal header="Edit account" :style="{ width: '28rem', maxWidth: 'calc(100vw - 2rem)' }">
+      <form class="grid gap-4" @submit.prevent="saveAccount">
+        <label class="grid gap-1 text-sm font-semibold">Last sign-in<DatePicker v-model="accountLastLogin" show-time hour-format="12" show-button-bar /></label>
+        <label class="flex items-center gap-2 text-sm font-semibold"><Checkbox v-model="accountOptedIn" binary :disabled="!user?.smsTransactional" />Opted in to text messages</label>
+        <p class="m-0 text-xs text-[#7d8698] dark:text-[#818a9b]">Clear the box to opt them out. Only the user can opt in.</p>
+        <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
+      </form>
+      <Message v-if="actionError" severity="error" :closable="false" class="mt-4">{{ actionError }}</Message>
+      <template #footer><Button label="Cancel" severity="secondary" text :disabled="busy" @click="accountOpen = false" /><Button label="Save" :loading="busy" @click="saveAccount" /></template>
     </Dialog>
 
     <UserRecordDialog v-if="recordOpen && user" :user-id="user.id" :is-self="user.id === currentUserId" @saved="recordSaved" @close="recordOpen = false" />

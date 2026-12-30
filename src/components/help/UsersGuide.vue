@@ -40,14 +40,14 @@ const sections: GuideSection[] = [
     </template>
 
     <template #profile>
-      <p>A user’s page has everything about them in one place. Admins can change it; changes save as soon as you make them.</p>
+      <p>A user’s page has everything about them in one place. Admins can change it; changes save as soon as you make them. Dispatchers can view it and change only the <strong>Account</strong> details.</p>
       <HelpImage name="user-page" caption="The top of a user’s page." alt="A technician’s page with profile information and account details" :width="1920" :height="783" />
       <ul>
         <li><strong>Profile information</strong>: name, email, phone, mobile and address. Click <strong>Edit</strong> to change them.</li>
         <li><strong>Scheduler color</strong>: the background of their row on the scheduler. Pick a color or click <strong>Clear</strong> for none.</li>
-        <li><strong>Account</strong>: last sign-in, whether their phone app is on Android or iPhone, when they joined, when they accepted the terms, whether they’ve opted in to text messages, and their user ID (useful for support).</li>
+        <li><strong>Account</strong>: last sign-in, whether their phone app is on Android or iPhone, when they joined, when they accepted the terms, whether they’ve opted in to text messages, and their user ID (useful for support). Click <strong>Edit</strong> to change the last sign-in or to opt them out of text messages.</li>
       </ul>
-      <div class="help-tip"><i class="pi pi-lightbulb" /><p>On the scheduler, Admins can click a team member’s name to open this same page in a side panel.</p></div>
+      <div class="help-tip"><i class="pi pi-lightbulb" /><p>On the scheduler, Admins and Dispatchers can click a team member’s name to open this same page in a side panel.</p></div>
     </template>
 
     <template #access>

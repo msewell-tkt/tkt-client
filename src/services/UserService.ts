@@ -37,6 +37,12 @@ export interface UserRecord {
 /** Changes to a `UserRecord`; an empty string clears an optional field. `pin` sets a new PIN. */
 export type UserRecordChanges = Partial<Record<keyof UserRecord | 'pin', string | boolean>>
 
+/** What office staff may change on a user's account. */
+export interface AccountChanges {
+  lastLogin?: string
+  smsTransactional?: false
+}
+
 /** A property a user is linked to (only the fields the client reads). */
 export interface UserProperty {
   id: string
@@ -53,7 +59,7 @@ class UserService extends BaseApiService {
     if (!response.ok) throw new Error(await this.errorMessage(response, fallback))
   }
 
-  /** Users of the tenant, each with their roles (`GET /api/users`); `archived` lists only the archived ones instead. Requires the Admin or Super Admin role. */
+  /** Users of the tenant, each with their roles (`GET /api/users`); `archived` lists only the archived ones instead. Requires the Dispatcher, Admin or Super Admin role. */
   async list(archived = false): Promise<User[]> {
     const payload = await this.data<User[] | { users?: User[] } | null>(await this.get(archived ? '/users?archived=true' : '/users'), 'Couldn’t load users.')
     const users = Array.isArray(payload) ? payload : payload?.users
@@ -71,7 +77,7 @@ class UserService extends BaseApiService {
    * user as loaded with the edits applied. Requires the Admin or Super Admin role.
    */
   async update(user: User): Promise<User> {
-    // The consent fields are the user's own; an admin can only opt them out, with `optOutOfTextMessages`.
+    // The consent fields are the user's own; staff can only opt them out, with `updateAccount`.
     const { roles: _roles, termsAcceptedAt: _terms, smsTransactional: _sms, smsConsentAt: _consent, ...profile } = user
     return this.data<User>(await this.post(`/users/${user.id}`, profile), 'Unable to save the user.')
   }
@@ -86,10 +92,12 @@ class UserService extends BaseApiService {
     return this.data<UserRecord>(await this.post(`/users/${userId}/record`, changes), 'Unable to save the user.')
   }
 
-  /** Opts the user out of transactional text messages, as an admin does when they ask (`POST /users/{id}`). */
-  async optOutOfTextMessages(user: User): Promise<User> {
-    const { roles: _roles, termsAcceptedAt: _terms, smsConsentAt: _consent, ...profile } = user
-    return this.data<User>(await this.post(`/users/${user.id}`, { ...profile, smsTransactional: false }), 'Unable to opt the user out.')
+  /**
+   * Sets the last sign-in (an empty string clears it) or opts the user out of text messages (`POST /users/{id}/account`).
+   * Requires the Dispatcher, Admin or Super Admin role. Opting in is only for the user.
+   */
+  async updateAccount(userId: string, changes: AccountChanges): Promise<User> {
+    return this.data<User>(await this.post(`/users/${userId}/account`, changes), 'Unable to save the account.')
   }
 
   /** Archives the user (`POST /api/users/{id}/archive`); they can no longer sign in. You can't archive yourself. */
