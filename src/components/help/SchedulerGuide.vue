@@ -140,7 +140,7 @@ const sections: GuideSection[] = [
         <li>a technician <strong>declines</strong> a job, which then needs reassigning,</li>
         <li>a technician <strong>adds an extra</strong> to a job.</li>
       </ul>
-      <p>Replies are under <strong>Messages</strong>, one row per conversation. Click one to answer, or <strong>New message</strong> to write to someone.</p>
+      <p>Replies are under <strong>Messages</strong>, one row per conversation. Click one to answer, or <strong>New message</strong> to write to someone. Your message shows <strong>Read</strong> once it’s been seen, and translated messages show the English first (see the Users guide).</p>
       <p>Declined jobs and extras are under <strong>Field updates</strong>. Click one to open its work order. On the scheduler or Jobs page it opens right there; from anywhere else it takes you to Jobs.</p>
       <p>The badge counts what you haven’t read. A conversation stays unread until you open it; job events are read once you’ve viewed <strong>Field updates</strong>.</p>
     </template>

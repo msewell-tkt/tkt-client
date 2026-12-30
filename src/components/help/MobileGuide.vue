@@ -61,9 +61,9 @@ const sections: GuideSection[] = [
         <li>Add notes, photos and extras as you go.</li>
         <li>Tap <strong>Serviced</strong> when the work is done. The job then leaves your list.</li>
       </ol>
-      <HelpImage name="mobile-details" caption="A job that is in progress: details, the status buttons and notes." alt="Job screen showing the property, gate code, property notes, service and schedule" :width="540" :height="1165" narrow />
+      <HelpImage name="mobile-details" caption="A job that is in progress: details, resources, the status buttons and notes." alt="Job screen showing the property, gate code, property notes, service, schedule and resource pictures" :width="540" :height="1165" narrow />
       <p>The app follows the phone’s language, English or Spanish. On a phone set to Spanish, service names, property notes, job notes, photo captions, resource names and messages from the office show translated, usually within a minute of being written. Just type in your own language: what you write on a Spanish phone is translated into English for the office.</p>
-      <HelpImage name="mobile-details-es" caption="The same job with the app in Spanish." alt="Job screen in Spanish with translated property notes, service and note" :width="540" :height="1165" narrow />
+      <HelpImage name="mobile-details-es" caption="The same job with the app in Spanish." alt="Job screen in Spanish with translated property notes, service and resource names" :width="540" :height="1165" narrow />
       <h3>Turning a job down</h3>
       <p>First add a note to the job explaining why, then tap <strong>Decline</strong>. The app needs a Technician note from today before it lets you decline. The office is told and can reassign the job.</p>
       <div class="help-tip"><i class="pi pi-lightbulb" /><p>Technicians can’t change a job’s status once it’s declined or serviced. Contact the office if it was a mistake.</p></div>
@@ -111,10 +111,13 @@ const sections: GuideSection[] = [
 
     <template #messages>
       <p>You share one conversation with the office. Tap <strong>Messages</strong> at the top of the Jobs screen; a badge shows how many are unread.</p>
+      <HelpImage name="mobile-messages" caption="A conversation with the office, with a message the office has read." alt="Messages screen with two messages from the office and one of yours marked Read" :width="540" :height="1165" narrow />
       <ul>
         <li>Type your message, add photos if needed, and send it.</li>
         <li>To write about a job, choose it under <strong>About a job</strong>, or tap an earlier message about that job.</li>
         <li>Tap <strong>Load older messages</strong> to see further back. This needs service.</li>
+        <li>Your message shows <strong>Read</strong> once someone in the office has opened it.</li>
+        <li>The office sees when you’ve read theirs: when you open <strong>Messages</strong>, or when a message that is also a job note is on screen with that job’s <strong>Details</strong>.</li>
       </ul>
       <h3>Notifications</h3>
       <p>Allow notifications to be alerted to new messages. If they’re off, the app shows a banner; tap <strong>Turn on</strong>.</p>

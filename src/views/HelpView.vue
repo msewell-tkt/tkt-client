@@ -189,6 +189,7 @@ function go(offset: number) {
                 <li><strong>Resources</strong> are pictures to keep with the property, such as paint colors. Click <strong>Upload images</strong> and choose as many as you like. Click one to see it full size. Type a name under each one, such as the room and paint color. Technicians see them on the job in the phone app. If Spanish is on under <strong>Settings</strong>, names are translated, and you can correct the Spanish.</li>
                 <li><strong>Communicate with property</strong>, on the Property info tab, is off to begin with. Switch it on to email the primary contact the next day’s jobs each afternoon.</li>
               </ul>
+              <HelpImage name="property-resources" caption="A property’s resources, each named in English and Spanish." alt="Property panel on the Resources tab with four paint color pictures and their names" :width="1470" :height="1275" />
               <div class="help-tip"><i class="pi pi-lightbulb" /><p>Properties are never deleted. <strong>Archive</strong> one to hide it from active lists; tick <strong>Archived</strong> on the list to find and restore it.</p></div>
             </template>
 

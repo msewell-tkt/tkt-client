@@ -68,7 +68,8 @@ const sections: GuideSection[] = [
       </ol>
       <p>A technician can also copy a job note to you when they save it. That message shows <strong>View job note</strong>, which opens the work order on that job’s Notes tab with the note highlighted.</p>
       <p>The inbox’s <strong>Messages</strong> tab lists every conversation with its latest message, newest first. Click one to read it and reply. Click <strong>Load older messages</strong> to see further back.</p>
-      <p>A message from the office shows <strong>Read</strong> once the person has opened their messages in the phone app.</p>
+      <HelpImage name="inbox-conversation" caption="A conversation in the inbox, with read and translated messages." alt="Inbox conversation showing each message in English with Spanish beneath, and Read on messages from the office" :width="768" :height="1410" narrow />
+      <p>A message from the office shows <strong>Read</strong> once the person has opened their messages in the phone app, or has seen it in the job’s notes there.</p>
       <p>A message typed on a phone set to Spanish shows in English with the Spanish underneath, usually within a minute. Office messages are translated into Spanish too, when the workspace has Spanish on or the person’s phone is set to Spanish.</p>
       <p>To write about a job, open the job’s notes, type the note, tick <strong>Copy to Messages</strong> and choose who gets it. The assigned technician is picked for you.</p>
       <p>When a conversation includes a recent job note, from you or from them, a ticked box above <strong>Send</strong> names that job, and your reply is added to its notes too. Untick it for messages about something else.</p>
